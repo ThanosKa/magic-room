@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
 function pageText(): string {
   const html = renderToString(<PricingContent />);
   const doc = new DOMParser().parseFromString(html, "text/html");
-  return doc.body.textContent!.replace(/\s+/g, " ");
+  return (doc.body.textContent ?? "").replace(/\s+/g, " ");
 }
 
 describe("Pricing page", () => {

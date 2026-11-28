@@ -244,7 +244,7 @@ export async function sendWelcomeEmail(params: {
 
   if (error) {
     logger.error({ err: error }, "Failed to send welcome email");
-    throw error;
+    throw new Error(error.message, { cause: error });
   }
 
   logger.info({}, "Welcome email sent");
@@ -272,7 +272,7 @@ export async function sendPurchaseEmail(params: {
       { err: error, packageName: params.packageName },
       "Failed to send purchase email",
     );
-    throw error;
+    throw new Error(error.message, { cause: error });
   }
 
   logger.info(

@@ -67,6 +67,7 @@ export function ControlPanel({
   };
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteFocused, setNoteFocused] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
@@ -87,6 +88,16 @@ export function ControlPanel({
     if (target === noteRef.current)
       noteRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [noteOpen]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!expanded || !panel) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    panel.addEventListener("keydown", onKeyDown);
+    return () => panel.removeEventListener("keydown", onKeyDown);
+  }, [expanded]);
 
   useEffect(() => {
     if (!expanded || window.matchMedia?.(DESKTOP).matches) return;
@@ -127,12 +138,10 @@ export function ControlPanel({
       )}
     >
       <aside
+        ref={panelRef}
         data-control-panel
         data-sheet={expanded ? "expanded" : "collapsed"}
         aria-label="Your choices"
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && expanded) setExpanded(false);
-        }}
         style={
           keyboardInset
             ? {
@@ -320,14 +329,13 @@ export function ControlPanel({
             </span>
           </button>
 
-          <div
+          <output
             id="generate-message"
-            role="status"
             aria-live="polite"
-            className="empty:hidden mb-3 space-y-2"
+            className="empty:hidden mb-3 block space-y-2"
           >
             {messages}
-          </div>
+          </output>
 
           <Button
             size="lg"

@@ -11,7 +11,12 @@ import {
   Section,
 } from "@/components/seo/comparison-layout";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Github, Twitter, Linkedin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import {
+  GithubIcon,
+  LinkedinIcon,
+  TwitterIcon,
+} from "@/components/seo/brand-icons";
 
 const PROSE = "mt-5 text-lg leading-relaxed text-ink-2 text-pretty";
 const STRONG = "font-medium text-ink";
@@ -64,7 +69,7 @@ export function AboutContent() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Twitter className="size-4" />
+                <TwitterIcon className="size-4" />
                 @KazakisThanos
               </Link>
             </Button>
@@ -74,7 +79,7 @@ export function AboutContent() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Github className="size-4" />
+                <GithubIcon className="size-4" />
                 GitHub
               </Link>
             </Button>
@@ -84,7 +89,7 @@ export function AboutContent() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Linkedin className="size-4" />
+                <LinkedinIcon className="size-4" />
                 LinkedIn
               </Link>
             </Button>

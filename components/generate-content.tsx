@@ -151,7 +151,7 @@ function GenerateTool() {
       setMessage(NETWORK_MESSAGE);
     } finally {
       setGenerationStartedAt(null);
-      if (!balanceRead && clerkUser?.id) refreshUser();
+      if (!balanceRead && clerkUser?.id) void refreshUser();
     }
   }, [
     photo,
@@ -220,7 +220,7 @@ function GenerateTool() {
           generationStartedAt={generationStartedAt}
           fullscreen={fullscreen}
           onFullscreenChange={setFullscreen}
-          onFile={handleFile}
+          onFile={(file) => void handleFile(file)}
           onReject={(reason) =>
             setMessage(
               reason === "too-many"
@@ -228,7 +228,7 @@ function GenerateTool() {
                 : PHOTO_MESSAGES.wrongType,
             )
           }
-          onDownload={handleDownload}
+          onDownload={() => void handleDownload()}
           className="flex-1"
         />
       </div>
@@ -246,7 +246,7 @@ function GenerateTool() {
         generating={isGenerating}
         hasResult={resultUrl !== null}
         canGenerate={canGenerate}
-        onGenerate={handleGenerate}
+        onGenerate={() => void handleGenerate()}
         className="lg:col-start-2 lg:row-start-2"
         messages={
           <>

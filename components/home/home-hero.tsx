@@ -228,10 +228,9 @@ export function HomeHero() {
             </figure>
           </div>
 
-          <div
-            role="group"
+          <fieldset
             aria-label="Choose a style"
-            className="mt-3.5 flex gap-x-0.5 gap-y-1 [scrollbar-width:none] max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 sm:flex-wrap [&::-webkit-scrollbar]:hidden"
+            className="mt-3.5 flex min-w-0 gap-x-0.5 gap-y-1 [scrollbar-width:none] max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 sm:flex-wrap [&::-webkit-scrollbar]:hidden"
           >
             {DIAL.map((d, i) => {
               const isActive = i === active;
@@ -264,7 +263,7 @@ export function HomeHero() {
                 </button>
               );
             })}
-          </div>
+          </fieldset>
         </div>
       </div>
     </section>

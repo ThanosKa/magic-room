@@ -83,25 +83,8 @@ const page = (
   </>
 );
 
-function pageArrivingLate(): PromiseLike<ReactNode> {
-  const waiting: Array<(value: ReactNode) => void> = [];
-  let ready = false;
-  return {
-    then(onFulfilled) {
-      if (ready) {
-        onFulfilled?.(page);
-      } else {
-        if (waiting.length === 0) {
-          queueMicrotask(() => {
-            ready = true;
-            waiting.splice(0).forEach((resolve) => resolve(page));
-          });
-        }
-        waiting.push((value) => onFulfilled?.(value));
-      }
-      return this as never;
-    },
-  };
+function pageArrivingLate(): Promise<ReactNode> {
+  return new Promise((resolve) => queueMicrotask(() => resolve(page)));
 }
 
 describe("hydration (ticket 22)", () => {

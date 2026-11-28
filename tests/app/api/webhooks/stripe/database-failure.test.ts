@@ -61,7 +61,7 @@ function checkoutEvent(userId: string): Stripe.Event {
     pending_webhooks: 1,
     request: { id: "req_test", idempotency_key: null },
     type: "checkout.session.completed",
-  } as Stripe.Event;
+  };
 }
 
 describe("Stripe webhook during a database failure", () => {
