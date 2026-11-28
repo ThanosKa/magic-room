@@ -571,7 +571,12 @@ describe("Generate Route - Quality Feature", () => {
       vi.mocked(openrouterLib.generateDesign).mockImplementation(
         ({ signal }) =>
           new Promise((_resolve, reject) => {
-            signal?.addEventListener("abort", () => reject(signal.reason));
+            signal?.addEventListener("abort", () => reject(
+                signal.reason instanceof Error
+                  ? signal.reason
+                  : new Error("aborted"),
+              ),
+            );
           }),
       );
 

@@ -107,7 +107,11 @@ describe("designRoom", () => {
       "fetch",
       vi.fn((_url: string, init?: RequestInit) =>
         init?.signal?.aborted
-          ? Promise.reject(init.signal.reason)
+          ? Promise.reject(
+              init.signal.reason instanceof Error
+                ? init.signal.reason
+                : new Error("aborted"),
+            )
           : Promise.resolve(
               new Response(
                 JSON.stringify({ choices: [{ message: IMAGE_MESSAGE }] }),

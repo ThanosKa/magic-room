@@ -74,8 +74,13 @@ describe("generateDesign: how long it waits for OpenRouter", () => {
   const hangingFetch = vi.fn(
     (_url: string, init?: RequestInit) =>
       new Promise<Response>((_resolve, reject) => {
-        init?.signal?.addEventListener("abort", () =>
-          reject(init.signal?.reason),
+        const signal = init?.signal;
+        signal?.addEventListener("abort", () =>
+          reject(
+            signal.reason instanceof Error
+              ? signal.reason
+              : new Error("aborted"),
+          ),
         );
       }),
   );
