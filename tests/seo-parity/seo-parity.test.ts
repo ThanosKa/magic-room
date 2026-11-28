@@ -214,20 +214,20 @@ function snapshot(pages: Record<string, unknown>[], sitemap = ["/pricing"]) {
 
 describe("diffSnapshots", () => {
   it("reports nothing for identical snapshots", () => {
-    const result = diffSnapshots(
-      snapshot([pricingRecord()]),
-      snapshot([pricingRecord()]),
-      [],
-    );
+    const result = diffSnapshots({
+      baseline: snapshot([pricingRecord()]),
+      current: snapshot([pricingRecord()]),
+      allowList: [],
+    });
     expect(result).toEqual({ differences: [], failed: false });
   });
 
   it("fails on a changed title and says what changed", () => {
-    const result = diffSnapshots(
-      snapshot([pricingRecord()]),
-      snapshot([pricingRecord({ title: "Plans | Magic Room" })]),
-      [],
-    );
+    const result = diffSnapshots({
+      baseline: snapshot([pricingRecord()]),
+      current: snapshot([pricingRecord({ title: "Plans | Magic Room" })]),
+      allowList: [],
+    });
     expect(result.failed).toBe(true);
     expect(result.differences).toEqual([
       {
@@ -241,32 +241,32 @@ describe("diffSnapshots", () => {
   });
 
   it("ignores whitespace-only changes in H1 and body text (a restyle may rewrap words)", () => {
-    const result = diffSnapshots(
-      snapshot([
+    const result = diffSnapshots({
+      baseline: snapshot([
         pricingRecord({
           h1: ["AI interior design for rooms"],
           bodyText: "Pricing Starter Pro",
         }),
       ]),
-      snapshot([
+      current: snapshot([
         pricingRecord({
           h1: ["AI interior design for  rooms"],
           bodyText: "Pricing StarterPro",
         }),
       ]),
-      [],
-    );
+      allowList: [],
+    });
     expect(result).toEqual({ differences: [], failed: false });
   });
 
   it("reports a page that disappeared and a page that appeared", () => {
     const home = pricingRecord({ path: "/", finalPath: "/" });
     const blog = pricingRecord({ path: "/blog", finalPath: "/blog" });
-    const result = diffSnapshots(
-      snapshot([pricingRecord(), home]),
-      snapshot([home, blog]),
-      [],
-    );
+    const result = diffSnapshots({
+      baseline: snapshot([pricingRecord(), home]),
+      current: snapshot([home, blog]),
+      allowList: [],
+    });
     expect(result.failed).toBe(true);
     expect(result.differences).toEqual([
       {
@@ -292,7 +292,11 @@ describe("diffSnapshots", () => {
       ...snapshot([pricingRecord()], ["/", "/new-page"]),
       robotsTxt: "User-agent: *\nDisallow: /",
     };
-    const result = diffSnapshots(before, after, []);
+    const result = diffSnapshots({
+      baseline: before,
+      current: after,
+      allowList: [],
+    });
     expect(result.differences).toEqual([
       {
         path: "/sitemap.xml",
@@ -317,9 +321,9 @@ describe("diffSnapshots", () => {
       finalPath: "/",
       title: "AI Interior Design | Magic Room",
     });
-    const result = diffSnapshots(
-      snapshot([home]),
-      snapshot([
+    const result = diffSnapshots({
+      baseline: snapshot([home]),
+      current: snapshot([
         {
           ...home,
           h1: ["AI interior design. One room, every style."],
@@ -327,8 +331,8 @@ describe("diffSnapshots", () => {
           title: "Changed title",
         },
       ]),
-      committedAllowList,
-    );
+      allowList: committedAllowList,
+    });
     expect(result.differences.map((d) => [d.field, d.allowed])).toEqual([
       ["title", false],
       ["h1", true],

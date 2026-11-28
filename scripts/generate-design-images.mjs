@@ -142,7 +142,7 @@ const BEFORE_PROMPTS = {
     "A plain walk-in closet with basic hanging rails and shelves, standard lighting, no styling, ordinary wardrobe room photo",
 };
 
-function buildAfterPrompt(themeKey, roomKey) {
+function buildAfterPrompt({ themeKey, roomKey }) {
   const themeMod = THEME_MODIFIERS[themeKey];
   const roomMod = ROOM_MODIFIERS[roomKey];
   const themeName = ALL_THEMES[themeKey];
@@ -150,7 +150,7 @@ function buildAfterPrompt(themeKey, roomKey) {
   return `Professional interior design photography of a ${themeName.toLowerCase()} style ${roomName.toLowerCase()}, ${themeMod}, ${roomMod}, wide angle shot from a corner showing the full space, natural and artificial lighting perfectly balanced, photorealistic, high quality, magazine-worthy, no people`;
 }
 
-async function generateImage(prompt, outputPath, label) {
+async function generateImage({ prompt, outputPath, label }) {
   const startTime = Date.now();
   process.stdout.write(`  Generating: ${label}... `);
 
@@ -258,7 +258,11 @@ if (!onlyAfter) {
     }
 
     const prompt = BEFORE_PROMPTS[roomKey];
-    const ok = await generateImage(prompt, outputPath, `before-${roomKey}`);
+    const ok = await generateImage({
+      prompt,
+      outputPath,
+      label: `before-${roomKey}`,
+    });
     if (ok) totalGenerated++;
     else totalFailed++;
 
@@ -290,9 +294,9 @@ if (!onlyBefore) {
         continue;
       }
 
-      const prompt = buildAfterPrompt(themeKey, roomKey);
+      const prompt = buildAfterPrompt({ themeKey, roomKey });
       const label = `[${i}/${total}] ${slug}`;
-      const ok = await generateImage(prompt, outputPath, label);
+      const ok = await generateImage({ prompt, outputPath, label });
       if (ok) totalGenerated++;
       else totalFailed++;
 
