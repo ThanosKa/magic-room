@@ -173,7 +173,7 @@ function internalLinks({ doc, baseOrigin }) {
     const keepQuery = !QUERY_INSENSITIVE_PATHS.has(url.pathname);
     paths.add(url.pathname + (keepQuery ? url.search : ""));
   }
-  return [...paths].sort();
+  return [...paths].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 function visibleText(body) {

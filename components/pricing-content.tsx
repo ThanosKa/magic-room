@@ -299,7 +299,7 @@ export function PricingContent() {
                   <Button
                     variant={pkg.popular ? "cream" : "default"}
                     className="w-full"
-                    onClick={() => handlePurchase(pkg.id)}
+                    onClick={() => void handlePurchase(pkg.id)}
                     disabled={loading === pkg.id}
                   >
                     {loading === pkg.id ? "Loading..." : `Purchase ${pkg.name}`}
