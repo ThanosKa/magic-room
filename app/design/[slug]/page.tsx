@@ -25,9 +25,9 @@ import {
 import { DesignPageContent } from "@/components/seo/design-page-content";
 import { JsonLd } from "@/components/seo/json-ld";
 
-interface Props {
+type Props = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return getAllDesignSlugs().map((slug) => ({ slug }));

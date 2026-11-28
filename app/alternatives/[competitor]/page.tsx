@@ -24,9 +24,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 const ENTRY_PACK = CREDIT_PACKAGES[0];
 const ENTRY_PRICE = `€${(ENTRY_PACK.priceCents / 100).toFixed(2)}`;
 
-interface Props {
+type Props = {
   params: Promise<{ competitor: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return getAllCompetitorSlugs().map((slug) => ({ competitor: slug }));

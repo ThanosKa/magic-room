@@ -12,7 +12,7 @@ import type { RoomPhoto } from "@/lib/room-photo";
 
 export type ToolState = "empty" | "ready" | "generating" | "result";
 
-interface PhotoPanelProps {
+type PhotoPanelProps = {
   state: ToolState;
   photo: RoomPhoto | null;
   resultUrl: string | null;
@@ -25,7 +25,7 @@ interface PhotoPanelProps {
   onReject: (reason: "wrong-type" | "too-many") => void;
   onDownload: () => void;
   className?: string;
-}
+};
 
 function frameStyle(photo: RoomPhoto): React.CSSProperties {
   return { "--ratio": photo.width / photo.height };

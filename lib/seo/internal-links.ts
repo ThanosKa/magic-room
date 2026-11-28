@@ -16,11 +16,11 @@ import {
 } from "@/lib/seo/priority-pages";
 import { humanizeDesignSlug } from "@/lib/seo/slug-format";
 
-export interface IContextualLink {
+export type IContextualLink = {
   href: string;
   label: string;
   description?: string;
-}
+};
 
 function rotatingSlice<T>({
   items,

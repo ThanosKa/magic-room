@@ -11,7 +11,7 @@ export function graphSchema(schemas: Record<string, unknown>[]) {
   };
 }
 
-interface AggregateOfferSchemaInput {
+type AggregateOfferSchemaInput = {
   name: string;
   description: string;
   lowPrice: number;
@@ -19,7 +19,7 @@ interface AggregateOfferSchemaInput {
   priceCurrency?: string;
   offerCount: number;
   url?: string;
-}
+};
 
 export function aggregateOfferSchema(input: AggregateOfferSchemaInput) {
   return {
@@ -42,7 +42,7 @@ export function aggregateOfferSchema(input: AggregateOfferSchemaInput) {
   };
 }
 
-interface BlogPostingSchemaInput {
+type BlogPostingSchemaInput = {
   title: string;
   description: string;
   authorName: string;
@@ -51,7 +51,7 @@ interface BlogPostingSchemaInput {
   url: string;
   image?: string;
   wordCount?: number;
-}
+};
 
 export function blogPostingSchema(input: BlogPostingSchemaInput) {
   return {
@@ -82,11 +82,11 @@ export function blogPostingSchema(input: BlogPostingSchemaInput) {
   };
 }
 
-interface OrganizationSchemaInput {
+type OrganizationSchemaInput = {
   name?: string;
   url?: string;
   logo?: string;
-}
+};
 
 export function organizationSchema(input?: OrganizationSchemaInput) {
   return {
@@ -111,11 +111,11 @@ export function organizationSchema(input?: OrganizationSchemaInput) {
   };
 }
 
-interface WebSiteSchemaInput {
+type WebSiteSchemaInput = {
   name?: string;
   url?: string;
   description?: string;
-}
+};
 
 export function webSiteSchema(input?: WebSiteSchemaInput) {
   return {
@@ -130,10 +130,10 @@ export function webSiteSchema(input?: WebSiteSchemaInput) {
   };
 }
 
-interface FaqItem {
+type FaqItem = {
   question: string;
   answer: string;
-}
+};
 
 export function faqSchema({
   items,
@@ -159,10 +159,10 @@ export function faqSchema({
   };
 }
 
-interface BreadcrumbItem {
+type BreadcrumbItem = {
   name: string;
   url: string;
-}
+};
 
 export function breadcrumbSchema(items: BreadcrumbItem[]) {
   return {
@@ -177,7 +177,7 @@ export function breadcrumbSchema(items: BreadcrumbItem[]) {
   };
 }
 
-interface ImageObjectSchemaInput {
+type ImageObjectSchemaInput = {
   url: string;
   contentUrl?: string;
   caption?: string;
@@ -185,7 +185,7 @@ interface ImageObjectSchemaInput {
   height?: number;
   creditText?: string;
   creator?: { name: string; url?: string };
-}
+};
 
 export function imageObjectSchema(input: ImageObjectSchemaInput) {
   return {
@@ -209,14 +209,14 @@ export function imageObjectSchema(input: ImageObjectSchemaInput) {
   };
 }
 
-interface WebPageSchemaInput {
+type WebPageSchemaInput = {
   url: string;
   name: string;
   description: string;
   datePublished?: string;
   dateModified?: string;
   primaryImage?: string;
-}
+};
 
 export function webPageSchema(input: WebPageSchemaInput) {
   return {
@@ -241,18 +241,18 @@ export function webPageSchema(input: WebPageSchemaInput) {
   };
 }
 
-interface ItemListSchemaItem {
+type ItemListSchemaItem = {
   position: number;
   name: string;
   url: string;
   description?: string;
-}
+};
 
-interface ItemListSchemaInput {
+type ItemListSchemaInput = {
   name: string;
   description?: string;
   items: ItemListSchemaItem[];
-}
+};
 
 export function itemListSchema(input: ItemListSchemaInput) {
   return {
@@ -270,13 +270,13 @@ export function itemListSchema(input: ItemListSchemaInput) {
   };
 }
 
-interface PersonSchemaInput {
+type PersonSchemaInput = {
   name: string;
   url: string;
   description?: string;
   sameAs?: string[];
   jobTitle?: string;
-}
+};
 
 export function personSchema(input: PersonSchemaInput) {
   return {
@@ -291,13 +291,13 @@ export function personSchema(input: PersonSchemaInput) {
   };
 }
 
-interface SoftwareApplicationSchemaInput {
+type SoftwareApplicationSchemaInput = {
   name?: string;
   description?: string;
   applicationCategory?: string;
   operatingSystem?: string;
   includeOffers?: boolean;
-}
+};
 
 export function softwareApplicationSchema(
   input?: SoftwareApplicationSchemaInput,

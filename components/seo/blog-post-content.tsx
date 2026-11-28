@@ -20,11 +20,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
-interface BlogPostContentProps {
+type BlogPostContentProps = {
   post: IBlogPost;
   relatedPostLinks?: IContextualLink[];
   comparisonLinks?: IContextualLink[];
-}
+};
 
 const MEASURE = "max-w-[68ch]";
 

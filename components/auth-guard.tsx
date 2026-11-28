@@ -5,10 +5,10 @@ import { RedirectToSignIn } from "@clerk/nextjs";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface AuthGuardProps {
+type AuthGuardProps = {
   children: ReactNode;
   fallback?: ReactNode;
-}
+};
 
 export function AuthGuard({ children, fallback }: AuthGuardProps) {
   const { isSignedIn, isLoaded } = useHydratedUser();

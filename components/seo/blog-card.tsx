@@ -4,9 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { IBlogPost } from "@/lib/seo/blog-data";
 import { formatPostDate } from "@/lib/seo/post-date";
 
-interface BlogCardProps {
+type BlogCardProps = {
   post: IBlogPost;
-}
+};
 
 export function BlogCard({ post }: BlogCardProps) {
   return (

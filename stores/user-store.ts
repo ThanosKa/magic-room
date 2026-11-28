@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { IUser } from "@/types";
 
-interface UserStore {
+type UserStore = {
   user: IUser | null;
   credits: number;
   isLoading: boolean;
@@ -16,7 +16,7 @@ interface UserStore {
   deductCredit: () => void;
   addCredits: (amount: number) => void;
   reset: () => void;
-}
+};
 
 export const useUserStore = create<UserStore>((set) => ({
   user: null,

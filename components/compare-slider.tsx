@@ -10,13 +10,13 @@ import {
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export interface CompareImage {
+export type CompareImage = {
   src: string;
   alt: string;
   fallback?: string;
-}
+};
 
-export interface CompareSliderProps {
+export type CompareSliderProps = {
   before: CompareImage;
   after: CompareImage;
   aspectRatio?: number;
@@ -24,7 +24,7 @@ export interface CompareSliderProps {
   priority?: boolean;
   label?: string;
   className?: string;
-}
+};
 
 const STEP = 5;
 const BIG_STEP = 10;

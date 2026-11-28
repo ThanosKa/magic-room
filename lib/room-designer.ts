@@ -2,13 +2,13 @@ import { buildDesignPrompt, generateDesign } from "@/lib/openrouter";
 import { logger } from "@/lib/logger";
 import type { Quality, RoomType, Theme } from "@/types";
 
-export interface RoomDesignRequest {
+export type RoomDesignRequest = {
   photo: string;
   roomType: RoomType;
   theme: Theme;
   quality: Quality;
   note?: string;
-}
+};
 
 export type RoomDesign =
   | { ok: true; images: string[] }

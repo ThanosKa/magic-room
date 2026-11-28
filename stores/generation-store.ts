@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { IGenerationResult } from "@/types";
 
-interface GenerationStore {
+type GenerationStore = {
   activeGeneration: IGenerationResult | null;
   uploadedImageUrl: string | null;
   uploadedImagePath: string | null;
@@ -12,7 +12,7 @@ interface GenerationStore {
 
   updateGenerationStatus: (generation: IGenerationResult) => void;
   reset: () => void;
-}
+};
 
 export const useGenerationStore = create<GenerationStore>((set) => ({
   activeGeneration: null,

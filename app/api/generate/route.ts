@@ -15,10 +15,10 @@ import {
   THEME_IDS,
 } from "@/lib/constants";
 
-interface NoImage {
+type NoImage = {
   kind: "no-image";
   message?: string;
-}
+};
 
 const GenerateSchema = z.object({
   base64Image: z.string().min(1, "Image is required"),

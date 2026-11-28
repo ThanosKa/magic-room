@@ -2,15 +2,15 @@ import React from "react";
 
 import type { ICompetitorData } from "@/lib/seo/competitor-data";
 
-interface ComparisonRow {
+type ComparisonRow = {
   feature: string;
   magicRoom: string;
   competitor: string;
-}
+};
 
-interface FeatureComparisonTableProps {
+type FeatureComparisonTableProps = {
   competitor: ICompetitorData;
-}
+};
 
 function buildRows(competitor: ICompetitorData): ComparisonRow[] {
   return [

@@ -12,13 +12,13 @@ export type DesignAnswer =
   | { kind: "failed" }
   | { kind: "offline" };
 
-export interface DesignChoices {
+export type DesignChoices = {
   photo: string;
   roomType: RoomType;
   theme: Theme;
   quality: Quality;
   note?: string;
-}
+};
 
 type GenerateBody = Partial<IGenerateResponse> & { resetAt?: unknown };
 

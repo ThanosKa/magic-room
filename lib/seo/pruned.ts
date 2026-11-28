@@ -1,23 +1,23 @@
-export interface IPrunedGsc {
+export type IPrunedGsc = {
   clicks: number;
   impressions: number;
-}
+};
 
-interface IPrunedBase {
+type IPrunedBase = {
   path: string;
   reason: string;
   gsc: IPrunedGsc;
   gscJuly: IPrunedGsc;
-}
+};
 
-export interface INoindexPruned extends IPrunedBase {
+export type INoindexPruned = {
   action: "noindex";
-}
+} & IPrunedBase;
 
-export interface IRedirectPruned extends IPrunedBase {
+export type IRedirectPruned = {
   action: "redirect";
   target: string;
-}
+} & IPrunedBase;
 
 export type PrunedEntry = INoindexPruned | IRedirectPruned;
 

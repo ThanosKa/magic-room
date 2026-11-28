@@ -10,10 +10,10 @@ export type Work<T, F> = () => Promise<
   { ok: true; value: T } | { ok: false; failure: F }
 >;
 
-export interface Threw {
+export type Threw = {
   kind: "threw";
   error: unknown;
-}
+};
 
 export type Spend<T, F> =
   | { kind: "not-charged" }
@@ -21,11 +21,11 @@ export type Spend<T, F> =
   | { kind: "refunded"; failure: F | Threw }
   | { kind: "refund-failed"; failure: F | Threw };
 
-export interface Charge {
+export type Charge = {
   userId: string;
   amount: number;
   generationId: string;
-}
+};
 
 /**
  * Charges the User and writes the `usage` row in one step (both or neither),
@@ -77,12 +77,12 @@ export async function spendCredits<T, F>({
   return { kind: "refunded", failure };
 }
 
-export interface PurchaseGrant {
+export type PurchaseGrant = {
   userId: string;
   paymentId: string;
   credits: number;
   metadata: Record<string, unknown>;
-}
+};
 
 /**
  * Adds a purchase's credits and writes its `purchase` row, at most once per

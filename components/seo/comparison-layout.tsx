@@ -73,12 +73,12 @@ export function ComparisonHero({ children }: { children: React.ReactNode }) {
   );
 }
 
-interface SectionProps {
+type SectionProps = {
   children: React.ReactNode;
   tone?: "paper" | "band";
   rule?: boolean;
   className?: string;
-}
+};
 
 export function Section({
   children,
@@ -117,11 +117,11 @@ export function Rule() {
   );
 }
 
-interface SplitProps {
+type SplitProps = {
   heading: React.ReactNode;
   intro?: React.ReactNode;
   children: React.ReactNode;
-}
+};
 
 export function Split({ heading, intro, children }: SplitProps) {
   return (
@@ -135,24 +135,24 @@ export function Split({ heading, intro, children }: SplitProps) {
   );
 }
 
-export interface CompareColumn {
+export type CompareColumn = {
   label: React.ReactNode;
   mobileLabel: string;
   highlight?: boolean;
   className?: string;
-}
+};
 
-export interface CompareRow {
+export type CompareRow = {
   key: string;
   cells: React.ReactNode[];
   highlight?: boolean;
-}
+};
 
-interface CompareTableProps {
+type CompareTableProps = {
   columns: CompareColumn[];
   rows: CompareRow[];
   minWidthClass?: string;
-}
+};
 
 export function CompareTable({
   columns,

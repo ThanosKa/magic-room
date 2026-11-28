@@ -14,11 +14,11 @@ export const redis = new Redis({
   token: redisToken,
 });
 
-interface RateLimitResult {
+type RateLimitResult = {
   success: boolean;
   remaining: number;
   resetAt?: number;
-}
+};
 
 /** Throws when Redis cannot be reached. Always allows when NODE_ENV is development. */
 export async function checkRateLimit(userId: string): Promise<RateLimitResult> {
@@ -126,10 +126,10 @@ export async function getRateLimitStatus(userId: string) {
 
 const WEBHOOK_DEDUP_TTL = 24 * 60 * 60;
 
-interface WebhookEvent {
+type WebhookEvent = {
   webhookType: "stripe" | "clerk";
   eventId: string;
-}
+};
 
 export async function isWebhookProcessed({
   webhookType,

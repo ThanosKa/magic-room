@@ -1,15 +1,15 @@
 import { isPrunedPath } from "@/lib/seo/pruned";
 
-export interface IPricingModel {
+export type IPricingModel = {
   billing: string;
   freeTier: string;
   creditsExpire: string;
   commercialRights: string;
   ifYouStopPaying: string;
   officialPricingUrl: string;
-}
+};
 
-export interface ICompetitorData {
+export type ICompetitorData = {
   slug: string;
   name: string;
   searchName?: string;
@@ -26,7 +26,7 @@ export interface ICompetitorData {
   magicRoomAdvantages: string[];
   faqs: { question: string; answer: string }[];
   keywords: string[];
-}
+};
 
 export const COMPETITORS: ICompetitorData[] = [
   {

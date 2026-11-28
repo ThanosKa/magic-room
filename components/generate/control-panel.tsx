@@ -23,7 +23,7 @@ const DESKTOP = "(min-width: 1024px)";
 const FLICK_VELOCITY = 0.11;
 const DRAG_SLOP = 6;
 
-interface ControlPanelProps {
+type ControlPanelProps = {
   roomType: RoomType;
   onRoomTypeChange: (value: RoomType) => void;
   theme: Theme;
@@ -39,7 +39,7 @@ interface ControlPanelProps {
   onGenerate: () => void;
   messages: React.ReactNode;
   className?: string;
-}
+};
 
 export function ControlPanel({
   roomType,
