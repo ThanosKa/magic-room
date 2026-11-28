@@ -64,10 +64,16 @@ describe("credit ledger", () => {
         },
       });
 
-      expect(result).toEqual({ kind: "refunded", failure: { kind: "threw", error } });
+      expect(result).toEqual({
+        kind: "refunded",
+        failure: { kind: "threw", error },
+      });
       expect(inMemoryLedger.balanceOf(USER_ID)).toBe(5);
       expect(inMemoryLedger.rowsOf(USER_ID, "refund")).toEqual([
-        expect.objectContaining({ amount: 2, metadata: { generationId: GENERATION_ID } }),
+        expect.objectContaining({
+          amount: 2,
+          metadata: { generationId: GENERATION_ID },
+        }),
       ]);
     });
 
@@ -85,15 +91,18 @@ describe("credit ledger", () => {
         },
         { kind: "threw", error: OUTAGE },
       ],
-    ])("never says refunded when the Refund fails after %s", async (_name, work, failure) => {
-      inMemoryLedger.failNext("addCredits");
+    ])(
+      "never says refunded when the Refund fails after %s",
+      async (_name, work, failure) => {
+        inMemoryLedger.failNext("addCredits");
 
-      const result = await spendCredits({ charge: CHARGE, work });
+        const result = await spendCredits({ charge: CHARGE, work });
 
-      expect(result).toEqual({ kind: "refund-failed", failure });
-      expect(inMemoryLedger.balanceOf(USER_ID)).toBe(3);
-      expect(inMemoryLedger.rowsOf(USER_ID, "refund")).toEqual([]);
-    });
+        expect(result).toEqual({ kind: "refund-failed", failure });
+        expect(inMemoryLedger.balanceOf(USER_ID)).toBe(3);
+        expect(inMemoryLedger.rowsOf(USER_ID, "refund")).toEqual([]);
+      },
+    );
 
     it("does not charge, write a row or run the work when the usage row cannot be written", async () => {
       inMemoryLedger.refuseNextUsageRow();
@@ -129,7 +138,10 @@ describe("credit ledger", () => {
         spendCredits({ charge: { ...charge, generationId: "gen_b" }, work }),
       ]);
 
-      expect(results.map((result) => result.kind).sort()).toEqual(["delivered", "not-charged"]);
+      expect(results.map((result) => result.kind).sort()).toEqual([
+        "delivered",
+        "not-charged",
+      ]);
       expect(inMemoryLedger.balanceOf(USER_ID)).toBe(0);
       expect(inMemoryLedger.rowsOf(USER_ID, "usage")).toHaveLength(1);
     });

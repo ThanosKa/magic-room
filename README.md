@@ -119,20 +119,20 @@ Quick preview: Upload room photo → Select design theme → AI generates variat
 
 ## Built With
 
-| Category         | Technology                               |
-| ---------------- | ---------------------------------------- |
-| Framework        | Next.js 15 (App Router)                  |
-| Language         | TypeScript (strict)                      |
-| Styling          | Tailwind CSS v4 + shadcn/ui              |
-| State Management | Zustand                                  |
-| Auth             | Clerk                                    |
-| Database         | Supabase (PostgreSQL)                    |
+| Category         | Technology                                                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework        | Next.js 15 (App Router)                                                                                                                |
+| Language         | TypeScript (strict)                                                                                                                    |
+| Styling          | Tailwind CSS v4 + shadcn/ui                                                                                                            |
+| State Management | Zustand                                                                                                                                |
+| Auth             | Clerk                                                                                                                                  |
+| Database         | Supabase (PostgreSQL)                                                                                                                  |
 | AI Model         | Quick: google/gemini-nano-banana-2.1 (1 credit), Pro: google/gemini-3-pro-image (2), Ultra: openai/gpt-5.4-image-2 (3), via OpenRouter |
-| Rate Limiting    | Upstash Redis                            |
-| Payments         | Stripe                                   |
-| Validation       | Zod                                      |
-| Logging          | Pino                                     |
-| Hosting          | Cloudflare Workers (vinext)              |
+| Rate Limiting    | Upstash Redis                                                                                                                          |
+| Payments         | Stripe                                                                                                                                 |
+| Validation       | Zod                                                                                                                                    |
+| Logging          | Pino                                                                                                                                   |
+| Hosting          | Cloudflare Workers (vinext)                                                                                                            |
 
 ## Getting Started
 

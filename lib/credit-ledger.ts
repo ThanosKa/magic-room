@@ -6,7 +6,9 @@ import {
 } from "@/lib/supabase";
 import { logger } from "@/lib/logger";
 
-export type Work<T, F> = () => Promise<{ ok: true; value: T } | { ok: false; failure: F }>;
+export type Work<T, F> = () => Promise<
+  { ok: true; value: T } | { ok: false; failure: F }
+>;
 
 export interface Threw {
   kind: "threw";
@@ -38,9 +40,15 @@ export async function spendCredits<T, F>({
   charge: Charge;
   work: Work<T, F>;
 }): Promise<Spend<T, F>> {
-  const charged = await deductCreditsWithUsage({ userId: charge.userId, amount: charge.amount });
+  const charged = await deductCreditsWithUsage({
+    userId: charge.userId,
+    amount: charge.amount,
+  });
   if (!charged) {
-    logger.error({ userId: charge.userId }, "[Generate] Failed to deduct credits");
+    logger.error(
+      { userId: charge.userId },
+      "[Generate] Failed to deduct credits",
+    );
     return { kind: "not-charged" };
   }
   logger.info({ creditCost: charge.amount }, "[Generate] Credits deducted");
@@ -58,7 +66,11 @@ export async function spendCredits<T, F>({
   }
 
   try {
-    await refundCredits({ userId: charge.userId, amount: charge.amount, generationId: charge.generationId });
+    await refundCredits({
+      userId: charge.userId,
+      amount: charge.amount,
+      generationId: charge.generationId,
+    });
   } catch {
     return { kind: "refund-failed", failure };
   }
@@ -77,7 +89,7 @@ export interface PurchaseGrant {
  * payment id (`grant_purchase_credits`, migration 004).
  */
 export async function grantPurchase(
-  purchase: PurchaseGrant
+  purchase: PurchaseGrant,
 ): Promise<"granted" | "already-granted" | "failed"> {
   const result = await grantPurchaseCredits({
     userId: purchase.userId,
@@ -102,5 +114,10 @@ async function refundCredits({
   if (!refunded) {
     throw new Error("Credit refund failed");
   }
-  await createTransaction({ userId, type: "refund", amount, metadata: { generationId } });
+  await createTransaction({
+    userId,
+    type: "refund",
+    amount,
+    metadata: { generationId },
+  });
 }

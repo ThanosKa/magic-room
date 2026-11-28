@@ -1,6 +1,8 @@
 export type CheckoutReturn = "success" | "cancelled";
 
-export function readCheckoutReturn(params: URLSearchParams): CheckoutReturn | null {
+export function readCheckoutReturn(
+  params: URLSearchParams,
+): CheckoutReturn | null {
   const value = params.get("success");
   if (value === "true") return "success";
   if (value === "false") return "cancelled";
@@ -14,7 +16,8 @@ interface WaitOptions {
   signal?: AbortSignal;
 }
 
-const sleepFor = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const sleepFor = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * After a paid return, the Stripe webhook may add the credits a few seconds

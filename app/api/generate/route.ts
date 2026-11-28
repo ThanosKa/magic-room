@@ -7,7 +7,13 @@ import { checkRateLimit } from "@/lib/redis";
 import { designRoom } from "@/lib/room-designer";
 import { keepAliveUntilSettled } from "@/lib/keep-alive";
 import { logger } from "@/lib/logger";
-import { NOTE_MAX_LENGTH, QUALITY_IDS, QUALITY_OPTIONS, ROOM_TYPE_IDS, THEME_IDS } from "@/lib/constants";
+import {
+  NOTE_MAX_LENGTH,
+  QUALITY_IDS,
+  QUALITY_OPTIONS,
+  ROOM_TYPE_IDS,
+  THEME_IDS,
+} from "@/lib/constants";
 
 interface NoImage {
   kind: "no-image";
@@ -51,14 +57,14 @@ async function handleGenerate(request: Request): Promise<Response> {
     if (!parsed.success) {
       logger.warn(
         { issues: parsed.error.issues },
-        "[Generate] Validation failed"
+        "[Generate] Validation failed",
       );
       return new Response(
         JSON.stringify({ error: "Invalid input", issues: parsed.error.issues }),
         {
           status: 400,
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -66,7 +72,7 @@ async function handleGenerate(request: Request): Promise<Response> {
     const creditCost = QUALITY_OPTIONS[quality].credits;
     logger.info(
       { roomType, theme, quality, creditCost, hasCustomPrompt: !!customPrompt },
-      "[Generate] Request validated"
+      "[Generate] Request validated",
     );
 
     const user = await ensureUserExists(clerkUserId);
@@ -78,10 +84,16 @@ async function handleGenerate(request: Request): Promise<Response> {
       });
     }
 
-    logger.info({ credits: user.credits, required: creditCost }, "[Generate] User loaded");
+    logger.info(
+      { credits: user.credits, required: creditCost },
+      "[Generate] User loaded",
+    );
 
     if (user.credits < creditCost) {
-      logger.warn({ credits: user.credits, required: creditCost }, "[Generate] Insufficient credits");
+      logger.warn(
+        { credits: user.credits, required: creditCost },
+        "[Generate] Insufficient credits",
+      );
       return new Response(JSON.stringify({ error: "Insufficient credits" }), {
         status: 402,
         headers: { "Content-Type": "application/json" },
@@ -92,7 +104,7 @@ async function handleGenerate(request: Request): Promise<Response> {
     if (!rateLimitResult.success) {
       logger.warn(
         { remaining: rateLimitResult.remaining },
-        "[Generate] Rate limit exceeded"
+        "[Generate] Rate limit exceeded",
       );
       return new Response(
         JSON.stringify({
@@ -104,7 +116,7 @@ async function handleGenerate(request: Request): Promise<Response> {
         {
           status: 429,
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
     }
     logger.info({}, "[Generate] Rate limit check passed");
@@ -116,11 +128,18 @@ async function handleGenerate(request: Request): Promise<Response> {
       charge: { userId: user.id, amount: creditCost, generationId: designId },
       work: async () => {
         const design = await designRoom({
-          req: { photo: base64Image, roomType, theme, quality, note: customPrompt },
+          req: {
+            photo: base64Image,
+            roomType,
+            theme,
+            quality,
+            note: customPrompt,
+          },
           signal: request.signal,
         });
         if (design.ok) return { ok: true, value: design.images };
-        if (design.failure.kind === "provider-error") throw design.failure.cause;
+        if (design.failure.kind === "provider-error")
+          throw design.failure.cause;
         return { ok: false, failure: design.failure };
       },
     });
@@ -132,14 +151,18 @@ async function handleGenerate(request: Request): Promise<Response> {
           {
             status: 500,
             headers: { "Content-Type": "application/json" },
-          }
+          },
         );
 
       case "delivered": {
         const totalDuration = Date.now() - startTime;
         logger.info(
-          { generationId: designId, totalDuration, imagesCount: spend.value.length },
-          "[Generate] Request complete"
+          {
+            generationId: designId,
+            totalDuration,
+            imagesCount: spend.value.length,
+          },
+          "[Generate] Request complete",
         );
 
         const response: IGenerateResponse = {
@@ -157,34 +180,48 @@ async function handleGenerate(request: Request): Promise<Response> {
       case "refunded": {
         const { failure } = spend;
         if (failure.kind === "threw") {
-          logRouteError({ startTime, generationId: designId, err: failure.error });
-          logger.warn({ generationId: designId, creditCost }, "[Generate] Route error - credits refunded");
+          logRouteError({
+            startTime,
+            generationId: designId,
+            err: failure.error,
+          });
+          logger.warn(
+            { generationId: designId, creditCost },
+            "[Generate] Route error - credits refunded",
+          );
           return new Response(
-            JSON.stringify({ error: "Failed to generate images", success: false }),
-            { status: 500, headers: { "Content-Type": "application/json" } }
+            JSON.stringify({
+              error: "Failed to generate images",
+              success: false,
+            }),
+            { status: 500, headers: { "Content-Type": "application/json" } },
           );
         }
 
         logger.warn(
           { generationId: designId, error: failure.message, creditCost },
-          "[Generate] Generation failed - credits refunded"
+          "[Generate] Generation failed - credits refunded",
         );
         return new Response(
           JSON.stringify({
             error: failure.message || "Failed to generate images",
-            success: false
+            success: false,
           }),
           {
             status: 500,
             headers: { "Content-Type": "application/json" },
-          }
+          },
         );
       }
 
       case "refund-failed": {
         const { failure } = spend;
         if (failure.kind === "threw") {
-          logRouteError({ startTime, generationId: designId, err: failure.error });
+          logRouteError({
+            startTime,
+            generationId: designId,
+            err: failure.error,
+          });
           logger.error({ generationId: designId }, "[Generate] Refund failed");
         } else {
           logRouteError({ startTime, generationId: designId });

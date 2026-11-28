@@ -86,7 +86,7 @@ export const QUALITY_OPTIONS = {
     credits: 1,
     waitSeconds: 60,
     waitText: "30 to 60 seconds",
-    model: "google/gemini-nano-banana-2.1"
+    model: "google/gemini-nano-banana-2.1",
   },
   premium: {
     id: "premium" as const,
@@ -95,7 +95,7 @@ export const QUALITY_OPTIONS = {
     credits: 2,
     waitSeconds: 60,
     waitText: "30 to 60 seconds",
-    model: "google/gemini-3-pro-image"
+    model: "google/gemini-3-pro-image",
   },
   ultra: {
     id: "ultra" as const,
@@ -104,8 +104,8 @@ export const QUALITY_OPTIONS = {
     credits: 3,
     waitSeconds: 120,
     waitText: "about 2 minutes",
-    model: "openai/gpt-5.4-image-2"
-  }
+    model: "openai/gpt-5.4-image-2",
+  },
 } as const;
 
 export const QUALITY_IDS = ["standard", "premium", "ultra"] as const;

@@ -20,7 +20,12 @@ const HOME_SOFTWARE = softwareApplicationSchema({
 export default function Home() {
   return (
     <>
-      <JsonLd schemas={[HOME_SOFTWARE, faqSchema({ items: HOME_FAQ, pageUrl: SITE_URL })]} />
+      <JsonLd
+        schemas={[
+          HOME_SOFTWARE,
+          faqSchema({ items: HOME_FAQ, pageUrl: SITE_URL }),
+        ]}
+      />
       <HomeContent />
     </>
   );

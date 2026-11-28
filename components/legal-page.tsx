@@ -12,7 +12,7 @@ const proseClasses = cn(
   "[&_section>h3]:mt-8 [&_section>h2+h3]:mt-6 [&_section>h3+*]:mt-3",
   "[&_ul]:list-disc [&_ul]:pl-5 [&_ul]:marker:text-ink-3 [&_li]:pl-1 [&_li+li]:mt-2",
   "[&_strong]:font-medium [&_strong]:text-ink",
-  "[&_a]:text-ink [&_a]:underline [&_a]:decoration-ink/30 [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-160 [&_a]:ease-out [&_a]:hover:decoration-ink motion-reduce:[&_a]:transition-none"
+  "[&_a]:text-ink [&_a]:underline [&_a]:decoration-ink/30 [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-160 [&_a]:ease-out [&_a]:hover:decoration-ink motion-reduce:[&_a]:transition-none",
 );
 
 interface LegalPageProps {

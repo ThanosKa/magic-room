@@ -30,6 +30,7 @@
 ## Related Issues
 
 **Issues this PR addresses:**
+
 - Closes #123
 - Related to #456
 

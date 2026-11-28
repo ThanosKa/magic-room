@@ -1,18 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": [
-    "./tooling/oxlint/base.json"
-  ],
-  "plugins": [
-    "typescript",
-    "import",
-    "react",
-    "nextjs",
-    "jsx-a11y"
-  ],
-  "jsPlugins": [
-    "./tooling/oxlint/plugins/local-rules.js"
-  ],
+  "extends": ["./tooling/oxlint/base.json"],
+  "plugins": ["typescript", "import", "react", "nextjs", "jsx-a11y"],
+  "jsPlugins": ["./tooling/oxlint/plugins/local-rules.js"],
   "env": {
     "builtin": true,
     "es2024": true,
@@ -88,12 +78,8 @@
     "jsx-a11y/alt-text": [
       "warn",
       {
-        "elements": [
-          "img"
-        ],
-        "img": [
-          "Image"
-        ]
+        "elements": ["img"],
+        "img": ["Image"]
       }
     ],
     "jsx-a11y/aria-props": "warn",
@@ -104,12 +90,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.mts",
-        "**/*.cts"
-      ],
+      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
       "rules": {
         "typescript/consistent-type-assertions": [
           "error",

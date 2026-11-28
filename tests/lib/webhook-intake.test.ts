@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import {
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from "vitest";
 import Stripe from "stripe";
 import { Webhook } from "svix";
 
@@ -29,7 +37,8 @@ let parseSpy: MockInstance<typeof import("@/lib/stripe").parseWebhookEvent>;
 beforeAll(async () => {
   const stripeLib = await import("@/lib/stripe");
   parseSpy = vi.spyOn(stripeLib, "parseWebhookEvent");
-  ({ receiveStripeEvent, receiveClerkEvent } = await import("@/lib/webhook-intake"));
+  ({ receiveStripeEvent, receiveClerkEvent } =
+    await import("@/lib/webhook-intake"));
 });
 
 function stripeRequest(signature?: string): Request {
@@ -42,16 +51,21 @@ function stripeRequest(signature?: string): Request {
 
 describe("receiveStripeEvent", () => {
   it("returns the typed event and its id for a real signature, through a promise", async () => {
-    const header = new Stripe("sk_test_fake").webhooks.generateTestHeaderString({
-      payload: STRIPE_BODY,
-      secret: STRIPE_SECRET,
-    });
+    const header = new Stripe("sk_test_fake").webhooks.generateTestHeaderString(
+      {
+        payload: STRIPE_BODY,
+        secret: STRIPE_SECRET,
+      },
+    );
 
     const result = await receiveStripeEvent(stripeRequest(header));
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.event).toMatchObject({ id: "evt_intake", type: "customer.updated" });
+    expect(result.event).toMatchObject({
+      id: "evt_intake",
+      type: "customer.updated",
+    });
     expect(result.deliveryId).toBe("evt_intake");
     const call = parseSpy.mock.results[parseSpy.mock.results.length - 1];
     expect(call?.value).toBeInstanceOf(Promise);
@@ -79,7 +93,10 @@ describe("receiveStripeEvent", () => {
 describe("receiveClerkEvent", () => {
   const wh = new Webhook(CLERK_SECRET);
 
-  function signed(payload: unknown, id = "msg_1"): { request: Request; headers: Headers } {
+  function signed(
+    payload: unknown,
+    id = "msg_1",
+  ): { request: Request; headers: Headers } {
     const body = JSON.stringify(payload);
     const timestamp = new Date();
     const h = new Headers({
@@ -87,7 +104,13 @@ describe("receiveClerkEvent", () => {
       "svix-timestamp": String(Math.floor(timestamp.getTime() / 1000)),
       "svix-signature": wh.sign(id, timestamp, body),
     });
-    return { request: new Request("http://localhost/api/webhooks/clerk", { method: "POST", body }), headers: h };
+    return {
+      request: new Request("http://localhost/api/webhooks/clerk", {
+        method: "POST",
+        body,
+      }),
+      headers: h,
+    };
   }
 
   beforeEach(() => {
@@ -95,14 +118,20 @@ describe("receiveClerkEvent", () => {
   });
 
   it("returns a typed event and the svix id for a real signature", async () => {
-    const { request, headers } = signed({ type: "user.created", data: { id: "user_1", first_name: "Ada" } });
+    const { request, headers } = signed({
+      type: "user.created",
+      data: { id: "user_1", first_name: "Ada" },
+    });
     currentHeaders = headers;
 
     const result = await receiveClerkEvent(request);
 
     expect(result).toEqual({
       ok: true,
-      event: { type: "user.created", data: { id: "user_1", first_name: "Ada" } },
+      event: {
+        type: "user.created",
+        data: { id: "user_1", first_name: "Ada" },
+      },
       deliveryId: "msg_1",
     });
   });
@@ -110,7 +139,14 @@ describe("receiveClerkEvent", () => {
   it("keeps a user event whose optional fields have the wrong type, dropping those fields", async () => {
     const { request, headers } = signed({
       type: "user.updated",
-      data: { id: "user_3", first_name: 7, last_name: "Lovelace", email_addresses: "none", image_url: null, extra: "x" },
+      data: {
+        id: "user_3",
+        first_name: 7,
+        last_name: "Lovelace",
+        email_addresses: "none",
+        image_url: null,
+        extra: "x",
+      },
     });
     currentHeaders = headers;
 
@@ -123,34 +159,55 @@ describe("receiveClerkEvent", () => {
   });
 
   it("returns user.deleted with only the id", async () => {
-    const { request, headers } = signed({ type: "user.deleted", data: { id: "user_2", deleted: true } });
+    const { request, headers } = signed({
+      type: "user.deleted",
+      data: { id: "user_2", deleted: true },
+    });
     currentHeaders = headers;
 
     const result = await receiveClerkEvent(request);
 
-    expect(result.ok && result.event).toEqual({ type: "user.deleted", data: { id: "user_2" } });
+    expect(result.ok && result.event).toEqual({
+      type: "user.deleted",
+      data: { id: "user_2" },
+    });
   });
 
   it("gives other for an unknown type, carrying the raw type", async () => {
-    const { request, headers } = signed({ type: "session.created", data: { id: "s_1" } });
+    const { request, headers } = signed({
+      type: "session.created",
+      data: { id: "s_1" },
+    });
     currentHeaders = headers;
 
     const result = await receiveClerkEvent(request);
 
-    expect(result.ok && result.event).toEqual({ type: "other", rawType: "session.created" });
+    expect(result.ok && result.event).toEqual({
+      type: "other",
+      rawType: "session.created",
+    });
   });
 
   it("gives other when a known type has no string data.id", async () => {
-    const { request, headers } = signed({ type: "user.created", data: { id: 5 } });
+    const { request, headers } = signed({
+      type: "user.created",
+      data: { id: 5 },
+    });
     currentHeaders = headers;
 
     const result = await receiveClerkEvent(request);
 
-    expect(result.ok && result.event).toEqual({ type: "other", rawType: "user.created" });
+    expect(result.ok && result.event).toEqual({
+      type: "other",
+      rawType: "user.created",
+    });
   });
 
   it("rejects a bad signature with 400 Webhook verification failed", async () => {
-    const { request, headers } = signed({ type: "user.created", data: { id: "user_1" } });
+    const { request, headers } = signed({
+      type: "user.created",
+      data: { id: "user_1" },
+    });
     headers.set("svix-signature", "v1,AAAA");
     currentHeaders = headers;
 
@@ -163,7 +220,10 @@ describe("receiveClerkEvent", () => {
   });
 
   it("rejects missing svix headers with 400 before reading the body", async () => {
-    const { request } = signed({ type: "user.created", data: { id: "user_1" } });
+    const { request } = signed({
+      type: "user.created",
+      data: { id: "user_1" },
+    });
 
     const result = await receiveClerkEvent(request);
 

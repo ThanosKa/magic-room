@@ -41,7 +41,7 @@ describe("logger on the Workers runtime", () => {
         headers: { authorization: "Bearer fake", cookie: "session=fake" },
         imageBytes: 1024,
       },
-      "request"
+      "request",
     );
 
     const line = consoleLog.mock.calls[0][0];
@@ -59,11 +59,16 @@ describe("logger on the Workers runtime", () => {
 
     logger.error(
       {
-        err: { message: "boom", config: { headers: { Authorization: "Bearer fake-key" } } },
+        err: {
+          message: "boom",
+          config: { headers: { Authorization: "Bearer fake-key" } },
+        },
         provider: { apiKey: "fake-api-key", token: "fake-token" },
-        request: { headers: { authorization: "Bearer fake", cookie: "session=fake" } },
+        request: {
+          headers: { authorization: "Bearer fake", cookie: "session=fake" },
+        },
       },
-      "provider failed"
+      "provider failed",
     );
 
     expect(consoleLog.mock.calls[0][0]).not.toContain("fake");
@@ -72,7 +77,10 @@ describe("logger on the Workers runtime", () => {
   it("includes the error message and stack when logging a failure", async () => {
     const { logger, consoleLog } = await loadLoggerOnWorkers();
 
-    logger.error({ err: new Error("OpenRouter timed out") }, "generation failed");
+    logger.error(
+      { err: new Error("OpenRouter timed out") },
+      "generation failed",
+    );
 
     expect(loggedLine(consoleLog)).toMatchObject({
       level: 50,

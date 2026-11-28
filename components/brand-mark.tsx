@@ -15,7 +15,9 @@ export function BrandMark({ priority = false }: { priority?: boolean }) {
         priority={priority}
         className="size-[26px] rounded-[7px] object-contain"
       />
-      <span className="text-base font-semibold tracking-[-0.02em]">Magic Room</span>
+      <span className="text-base font-semibold tracking-[-0.02em]">
+        Magic Room
+      </span>
     </Link>
   );
 }

@@ -47,7 +47,7 @@ describe("Checkout route during a database failure", () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ packageId: "starter" }),
-      })
+      }),
     );
 
     expect(response.status).toBe(500);

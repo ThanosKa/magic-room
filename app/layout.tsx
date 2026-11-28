@@ -154,23 +154,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider
-      appearance={clerkAppearance}
-    >
+    <ClerkProvider appearance={clerkAppearance}>
       <html lang="en">
         <body
           className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} flex flex-col antialiased`}
         >
           <JsonLd schemas={[globalSchema]} />
-            <UserDataProvider>
-              <div className="flex min-h-screen flex-col">
-                <Header />
-                <SiteMain>{children}</SiteMain>
-                <Footer />
-              </div>
-              <ToastProvider />
-            </UserDataProvider>
-            <CloudflareWebAnalytics />
+          <UserDataProvider>
+            <div className="flex min-h-screen flex-col">
+              <Header />
+              <SiteMain>{children}</SiteMain>
+              <Footer />
+            </div>
+            <ToastProvider />
+          </UserDataProvider>
+          <CloudflareWebAnalytics />
         </body>
       </html>
     </ClerkProvider>

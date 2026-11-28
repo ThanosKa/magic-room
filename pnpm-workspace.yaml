@@ -13,7 +13,7 @@ allowBuilds:
   # Downloads and validates the local Workers runtime used by the vinext preview.
   workerd: true
   # Only prints a telemetry notice; not needed.
-  '@clerk/shared': false
+  "@clerk/shared": false
 
 strictDepBuilds: true
 

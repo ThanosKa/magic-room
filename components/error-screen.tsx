@@ -25,7 +25,7 @@ export function ErrorScreen({
     <div
       className={cn(
         "container-page flex items-center justify-center py-16 md:py-24",
-        className
+        className,
       )}
     >
       <meta name="robots" content="noindex" />
