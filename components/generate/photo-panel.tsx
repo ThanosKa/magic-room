@@ -185,7 +185,7 @@ export function PhotoPanel({
                 <Dialog open={fullscreen} onOpenChange={onFullscreenChange}>
                     <DialogContent className="left-0 top-0 grid h-[100svh] w-screen max-w-none translate-x-0 translate-y-0 grid-rows-[minmax(0,1fr)] place-items-center rounded-none border-0 bg-night p-3 sm:max-w-none sm:rounded-none sm:p-6 [&>[data-slot=dialog-close]]:bg-paper [&>[data-slot=dialog-close]]:text-ink">
                         <DialogTitle className="sr-only">Your redesign, full screen</DialogTitle>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- a data URL shown at its natural size */}
+                        {/* oxlint-disable-next-line nextjs/no-img-element -- a data URL shown at its natural size */}
                         <img
                             src={resultUrl}
                             alt={`Your room redesigned in the ${styleName} style`}

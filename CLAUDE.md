@@ -20,7 +20,8 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 - Run tests once with `pnpm test:run`; `pnpm test` is watch mode.
 - `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite): no database needed, never point it at a real one.
 - `pnpm test:coverage` fails today: `@vitest/coverage-v8` is not installed.
-- A `pnpm type-check` error that points only into `.next/types/` is a stale generated file: run `pnpm build`, then type-check again.
+- Before declaring done, run `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm test:run`. Lint is Oxlint (`.oxlintrc.json`, which extends `tooling/oxlint/base.json`; type-aware rules on; custom rules in `tooling/oxlint/plugins/`) and the formatter is oxfmt (`.oxfmtrc.json`). `tooling/` is a copy of the home repo's shared setup, so change it there too. `pnpm format` and `pnpm lint:fix` fix what they can.
+- A `pnpm typecheck` error that points only into `.next/types/` is a stale generated file: run `pnpm build`, then run typecheck again.
 - Leave to the developer: `scripts/generate-design-images.mjs` and `scripts/test-image-gen.mjs` (spend OpenRouter money, overwrite `public/images/designs`), `scripts/indexnow.mjs` (submits the live sitemap, after a deploy to the Worker).
 
 ## Before working on
@@ -40,7 +41,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 - The scheduled SEO autopilot is the exception: its runbook lives in the private `ThanosKa/seo-hub` repo and it opens `autopilot/seo-YYYY-MM-DD` PRs against `main`.
 - Commits are Conventional Commits with a scope, lowercase and imperative: `fix(copy): ...`, `feat(generate): ...`. Types in use: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `seo`.
 - PR bodies say what changed and why, with the evidence for each change.
-- CI (lint, type-check, `test:run`, the Next build and the Worker build) runs on PRs into `main` and `dev` and on pushes to `main`.
+- CI (lint, format check, typecheck, `test:run`, the Next build and the Worker build) runs on PRs into `main` and `dev` and on pushes to `main`.
 - If your change makes a line in these docs false, fix that line in the same PR.
 - The owner merges.
 

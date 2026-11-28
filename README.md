@@ -183,8 +183,9 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 
 ### Testing
 
-- `pnpm lint` — ESLint quality checks
-- `pnpm type-check` — TypeScript compilation check
+- `pnpm lint` — Oxlint quality checks (`pnpm lint:fix` fixes what it can)
+- `pnpm format` — format with oxfmt; `pnpm format:check` only checks
+- `pnpm typecheck` — TypeScript compilation check
 - `pnpm test:run` — Run Vitest test suite
 - `pnpm test:coverage` — Run tests with coverage report
 
@@ -273,7 +274,8 @@ pnpm start
 
 `.github/workflows/ci.yml` runs on pull requests into `main` and `dev` and on pushes to `main`:
 
-- ESLint for code quality
+- Oxlint for code quality
+- oxfmt format check
 - TypeScript type checking
 - Vitest test suite execution
 - The Next build (`pnpm build`) and the Worker build (`pnpm build:vinext`), with placeholder values only

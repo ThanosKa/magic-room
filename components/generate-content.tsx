@@ -122,7 +122,7 @@ function GenerateTool() {
             setGenerationStartedAt(null);
             if (!balanceRead && clerkUser?.id) refreshUser();
         }
-    }, [photo, isGenerating, credits, cost, note, roomType, theme, quality, setActiveGeneration, clerkUser?.id, refreshUser, showPhoto, signInAgain]);
+    }, [photo, isGenerating, credits, cost, note, roomType, theme, quality, setActiveGeneration, clerkUser, refreshUser, showPhoto, signInAgain]);
 
     const handleDownload = useCallback(async () => {
         if (!resultUrl) return;
