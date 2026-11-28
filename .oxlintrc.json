@@ -1,15 +1,22 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./tooling/oxlint/base.json", "./tooling/oxlint/style.json"],
-  "plugins": ["typescript", "import", "react", "nextjs", "jsx-a11y"],
+  "extends": [
+    "./tooling/oxlint/base.json",
+    "./tooling/oxlint/style.json",
+    "./tooling/oxlint/bugs.json"
+  ],
+  "plugins": [
+    "typescript",
+    "import",
+    "react",
+    "nextjs",
+    "jsx-a11y"
+  ],
   "env": {
     "builtin": true,
     "es2024": true,
     "browser": true,
     "node": true
-  },
-  "options": {
-    "typeAware": true
   },
   "ignorePatterns": [
     ".next/**",
@@ -76,8 +83,12 @@
     "jsx-a11y/alt-text": [
       "warn",
       {
-        "elements": ["img"],
-        "img": ["Image"]
+        "elements": [
+          "img"
+        ],
+        "img": [
+          "Image"
+        ]
       }
     ],
     "jsx-a11y/aria-props": "warn",
@@ -88,20 +99,9 @@
   },
   "overrides": [
     {
-      "files": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
-      "rules": {
-        "typescript/consistent-type-assertions": [
-          "error",
-          {
-            "assertionStyle": "never"
-          }
-        ],
-        "typescript/no-non-null-assertion": "error",
-        "typescript/switch-exhaustiveness-check": "error"
-      }
-    },
-    {
-      "files": ["worker/index.ts"],
+      "files": [
+        "worker/index.ts"
+      ],
       "rules": {
         "import/no-default-export": "off"
       }
@@ -116,9 +116,7 @@
         "**/__tests__/**"
       ],
       "rules": {
-        "typescript/no-explicit-any": "off",
-        "typescript/consistent-type-assertions": "off",
-        "typescript/no-non-null-assertion": "off"
+        "typescript/no-explicit-any": "off"
       }
     }
   ]
