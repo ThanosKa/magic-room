@@ -23,12 +23,16 @@ describe("checkRateLimit", () => {
   it("allows a user under the limit", async () => {
     incr.mockResolvedValue(1);
 
-    await expect(checkRateLimit("user_1")).resolves.toMatchObject({ success: true });
+    await expect(checkRateLimit("user_1")).resolves.toMatchObject({
+      success: true,
+    });
   });
 
   it("throws when Redis cannot be reached instead of letting the request through", async () => {
     incr.mockRejectedValue(new Error("Upstash unreachable"));
 
-    await expect(checkRateLimit("user_1")).rejects.toThrow("Upstash unreachable");
+    await expect(checkRateLimit("user_1")).rejects.toThrow(
+      "Upstash unreachable",
+    );
   });
 });

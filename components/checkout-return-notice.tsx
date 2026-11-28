@@ -7,7 +7,10 @@ import { useUser } from "@clerk/nextjs";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserStore } from "@/stores/user-store";
-import { readCheckoutReturn, waitForPurchasedCredits } from "@/lib/checkout-return";
+import {
+  readCheckoutReturn,
+  waitForPurchasedCredits,
+} from "@/lib/checkout-return";
 
 /** Must sit inside <Suspense>: it reads the query string. */
 export function CheckoutReturnNotice() {
@@ -18,7 +21,11 @@ export function CheckoutReturnNotice() {
 
   useEffect(() => {
     if (status && window.location.search) {
-      window.history.replaceState(window.history.state, "", window.location.pathname);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname,
+      );
     }
   }, [status]);
 

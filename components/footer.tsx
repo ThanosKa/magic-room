@@ -53,7 +53,11 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "https://github.com/ThanosKa/magic-room", label: "GitHub" },
       { href: "https://x.com/KazakisThanos", label: "Twitter / X" },
       { href: "mailto:kazakis.th@gmail.com", label: "Support" },
-      { href: "https://thanoska.betteruptime.com", label: "Status", newTab: true },
+      {
+        href: "https://thanoska.betteruptime.com",
+        label: "Status",
+        newTab: true,
+      },
     ],
   },
 ];
@@ -69,7 +73,13 @@ function ColumnTitle({ children }: { children: ReactNode }) {
   );
 }
 
-function LinkList({ links, children }: { links: FooterLink[]; children?: ReactNode }) {
+function LinkList({
+  links,
+  children,
+}: {
+  links: FooterLink[];
+  children?: ReactNode;
+}) {
   return (
     <ul className="grid gap-1">
       {links.map((l) => (
@@ -110,7 +120,9 @@ export function Footer() {
               <li>
                 <button
                   type="button"
-                  onClick={() => (isSignedIn ? router.push("/generate") : openSignIn())}
+                  onClick={() =>
+                    isSignedIn ? router.push("/generate") : openSignIn()
+                  }
                   className={linkClass}
                 >
                   Generate

@@ -8,18 +8,26 @@ import {
 } from "@/lib/supabase";
 import { logger } from "@/lib/logger";
 
-const { mockRpc, mockSingle, mockEq, mockSelect, mockFrom, mockInsert } = vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.co";
-  process.env.SUPABASE_SERVICE_ROLE_KEY ??= "test-key";
-  const mockSingle = vi.fn();
-  const mockEq = vi.fn(() => ({ single: mockSingle }));
-  const mockSelect = vi.fn(() => ({ eq: mockEq }));
-  const mockInsert = vi.fn(() => ({
-    select: () => ({ single: mockSingle }),
-  }));
-  const mockFrom = vi.fn(() => ({ select: mockSelect, insert: mockInsert }));
-  return { mockRpc: vi.fn(), mockSingle, mockEq, mockSelect, mockFrom, mockInsert };
-});
+const { mockRpc, mockSingle, mockEq, mockSelect, mockFrom, mockInsert } =
+  vi.hoisted(() => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??= "test-key";
+    const mockSingle = vi.fn();
+    const mockEq = vi.fn(() => ({ single: mockSingle }));
+    const mockSelect = vi.fn(() => ({ eq: mockEq }));
+    const mockInsert = vi.fn(() => ({
+      select: () => ({ single: mockSingle }),
+    }));
+    const mockFrom = vi.fn(() => ({ select: mockSelect, insert: mockInsert }));
+    return {
+      mockRpc: vi.fn(),
+      mockSingle,
+      mockEq,
+      mockSelect,
+      mockFrom,
+      mockInsert,
+    };
+  });
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ rpc: mockRpc, from: mockFrom }),
@@ -47,7 +55,9 @@ describe("balance writes", () => {
     it("asks the database to take the amount and write the usage row", async () => {
       mockRpc.mockResolvedValue({ data: true, error: null });
 
-      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(true);
+      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(
+        true,
+      );
       expect(mockRpc).toHaveBeenCalledWith("deduct_credits_with_usage", {
         p_user_id: USER_ID,
         p_amount: 2,
@@ -57,17 +67,24 @@ describe("balance writes", () => {
     it("reports false when the balance is too low", async () => {
       mockRpc.mockResolvedValue({ data: false, error: null });
 
-      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(false);
+      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(
+        false,
+      );
     });
 
     it("reports false and logs the error when the database call fails", async () => {
-      const error = { message: "insert or update on table \"transactions\" violates a constraint" };
+      const error = {
+        message:
+          'insert or update on table "transactions" violates a constraint',
+      };
       mockRpc.mockResolvedValue({ data: null, error });
 
-      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(false);
+      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(
+        false,
+      );
       expect(logger.error).toHaveBeenCalledWith(
         expect.objectContaining({ err: error, userId: USER_ID, amount: 2 }),
-        expect.any(String)
+        expect.any(String),
       );
     });
   });

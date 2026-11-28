@@ -2,22 +2,28 @@ import { describe, it, expect } from "vitest";
 import { generateHref, readDesignSelection } from "@/lib/design-selection";
 
 function selectionFrom(href: string) {
-  return readDesignSelection(new URL(href, "https://magic-room.test").searchParams);
+  return readDesignSelection(
+    new URL(href, "https://magic-room.test").searchParams,
+  );
 }
 
 describe("generateHref", () => {
   it("names the style and the room type", () => {
     expect(generateHref({ theme: "japandi", roomType: "bedroom" })).toBe(
-      "/generate?style=japandi&room=bedroom"
+      "/generate?style=japandi&room=bedroom",
     );
   });
 
   it("names only the style when no room type is given", () => {
-    expect(generateHref({ theme: "art-deco" })).toBe("/generate?style=art-deco");
+    expect(generateHref({ theme: "art-deco" })).toBe(
+      "/generate?style=art-deco",
+    );
   });
 
   it("leaves out a value the tool does not offer", () => {
-    expect(generateHref({ theme: "gothic", roomType: "bedroom" })).toBe("/generate?room=bedroom");
+    expect(generateHref({ theme: "gothic", roomType: "bedroom" })).toBe(
+      "/generate?room=bedroom",
+    );
   });
 
   it("is the plain tool URL when nothing is given", () => {
@@ -27,7 +33,9 @@ describe("generateHref", () => {
 
 describe("readDesignSelection", () => {
   it("reads back a style and room type from a design page link", () => {
-    expect(selectionFrom("/generate?style=japandi&room=walk-in-closet")).toEqual({
+    expect(
+      selectionFrom("/generate?style=japandi&room=walk-in-closet"),
+    ).toEqual({
       theme: "japandi",
       roomType: "walk-in-closet",
     });
@@ -53,11 +61,15 @@ describe("readDesignSelection", () => {
   });
 
   it("ignores values that only differ in case or spacing", () => {
-    expect(selectionFrom("/generate?style=Japandi&room=%20bedroom")).toEqual({});
+    expect(selectionFrom("/generate?style=Japandi&room=%20bedroom")).toEqual(
+      {},
+    );
   });
 
   it("ignores inherited object keys", () => {
-    expect(selectionFrom("/generate?style=constructor&room=toString")).toEqual({});
+    expect(selectionFrom("/generate?style=constructor&room=toString")).toEqual(
+      {},
+    );
   });
 
   it("is empty with no query", () => {

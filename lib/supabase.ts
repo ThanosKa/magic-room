@@ -18,7 +18,7 @@ export const supabase = createClient(supabaseUrl, supabaseServiceKey, {
 });
 
 export async function getUserByClerkId(
-  clerkUserId: string
+  clerkUserId: string,
 ): Promise<IUser | null> {
   const { data, error } = await supabase
     .from("users")
@@ -85,7 +85,7 @@ export async function createUser({
         clerkUserId,
         email,
       },
-      "Error creating user"
+      "Error creating user",
     );
     return null;
   }
@@ -94,7 +94,7 @@ export async function createUser({
 }
 
 export async function ensureUserExists(
-  clerkUserId: string
+  clerkUserId: string,
 ): Promise<IUser | null> {
   const user = await getUserByClerkId(clerkUserId);
 
@@ -104,7 +104,7 @@ export async function ensureUserExists(
 
   logger.warn(
     { clerkUserId },
-    "User missing in Supabase - webhook may have failed, creating from Clerk API"
+    "User missing in Supabase - webhook may have failed, creating from Clerk API",
   );
 
   try {
@@ -118,21 +118,24 @@ export async function ensureUserExists(
     if (!email) {
       logger.error(
         { clerkUserId },
-        "No email found for Clerk user - cannot create user"
+        "No email found for Clerk user - cannot create user",
       );
       return null;
     }
 
-    const newUser = await createUser({ clerkUserId, email, initialCredits: FREE_SIGNUP_CREDITS });
+    const newUser = await createUser({
+      clerkUserId,
+      email,
+      initialCredits: FREE_SIGNUP_CREDITS,
+    });
 
     if (newUser) {
       logger.info(
         { clerkUserId, userId: newUser.id },
-        "User created from Clerk API fallback"
+        "User created from Clerk API fallback",
       );
       return newUser;
     }
-
   } catch (error) {
     logger.error({ err: error, clerkUserId }, "Fallback user creation failed");
     return null;
@@ -180,7 +183,7 @@ export async function updateUser({
         clerkUserId,
         updates,
       },
-      "Error updating user"
+      "Error updating user",
     );
     return null;
   }
@@ -203,21 +206,36 @@ export async function deleteUser(clerkUserId: string) {
   return true;
 }
 
-export async function deductCreditsWithUsage({ userId, amount }: { userId: string; amount: number }) {
+export async function deductCreditsWithUsage({
+  userId,
+  amount,
+}: {
+  userId: string;
+  amount: number;
+}) {
   const { data, error } = await supabase.rpc("deduct_credits_with_usage", {
     p_user_id: userId,
     p_amount: amount,
   });
 
   if (error) {
-    logger.error({ err: error, userId, amount }, "Error deducting credits with usage row");
+    logger.error(
+      { err: error, userId, amount },
+      "Error deducting credits with usage row",
+    );
     return false;
   }
 
   return data === true;
 }
 
-export async function addCredits({ userId, amount }: { userId: string; amount: number }) {
+export async function addCredits({
+  userId,
+  amount,
+}: {
+  userId: string;
+  amount: number;
+}) {
   const { data, error } = await supabase.rpc("add_credits", {
     p_user_id: userId,
     p_amount: amount,
@@ -261,7 +279,7 @@ export async function createTransaction({
   if (error) {
     logger.error(
       { err: error, userId, type, amount },
-      "Error creating transaction"
+      "Error creating transaction",
     );
     return null;
   }
@@ -290,7 +308,7 @@ export async function grantPurchaseCredits({
   if (error) {
     logger.error(
       { err: error, userId, stripePaymentId, credits },
-      "Error granting purchased credits"
+      "Error granting purchased credits",
     );
     return null;
   }
@@ -316,7 +334,7 @@ export async function hasRefundForPrediction({
   if (error) {
     logger.error(
       { err: error, userId, predictionId },
-      "Error checking refund transaction"
+      "Error checking refund transaction",
     );
     return false;
   }
@@ -324,14 +342,19 @@ export async function hasRefundForPrediction({
   return Array.isArray(data) && data.length > 0;
 }
 
-
-export async function deleteImageFromStorage({ bucketName, path }: { bucketName: string; path: string }) {
+export async function deleteImageFromStorage({
+  bucketName,
+  path,
+}: {
+  bucketName: string;
+  path: string;
+}) {
   const { error } = await supabase.storage.from(bucketName).remove([path]);
 
   if (error) {
     logger.error(
       { err: error, bucketName, path },
-      "Error deleting image from storage"
+      "Error deleting image from storage",
     );
     return false;
   }

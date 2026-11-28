@@ -119,20 +119,20 @@ Quick preview: Upload room photo → Select design theme → AI generates variat
 
 ## Built With
 
-| Category         | Technology                               |
-| ---------------- | ---------------------------------------- |
-| Framework        | Next.js 15 (App Router)                  |
-| Language         | TypeScript (strict)                      |
-| Styling          | Tailwind CSS v4 + shadcn/ui              |
-| State Management | Zustand                                  |
-| Auth             | Clerk                                    |
-| Database         | Supabase (PostgreSQL)                    |
+| Category         | Technology                                                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework        | Next.js 15 (App Router)                                                                                                                |
+| Language         | TypeScript (strict)                                                                                                                    |
+| Styling          | Tailwind CSS v4 + shadcn/ui                                                                                                            |
+| State Management | Zustand                                                                                                                                |
+| Auth             | Clerk                                                                                                                                  |
+| Database         | Supabase (PostgreSQL)                                                                                                                  |
 | AI Model         | Quick: google/gemini-nano-banana-2.1 (1 credit), Pro: google/gemini-3-pro-image (2), Ultra: openai/gpt-5.4-image-2 (3), via OpenRouter |
-| Rate Limiting    | Upstash Redis                            |
-| Payments         | Stripe                                   |
-| Validation       | Zod                                      |
-| Logging          | Pino                                     |
-| Hosting          | Cloudflare Workers (vinext)              |
+| Rate Limiting    | Upstash Redis                                                                                                                          |
+| Payments         | Stripe                                                                                                                                 |
+| Validation       | Zod                                                                                                                                    |
+| Logging          | Pino                                                                                                                                   |
+| Hosting          | Cloudflare Workers (vinext)                                                                                                            |
 
 ## Getting Started
 
@@ -183,8 +183,9 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 
 ### Testing
 
-- `pnpm lint` — ESLint quality checks
-- `pnpm type-check` — TypeScript compilation check
+- `pnpm lint` — Oxlint quality checks (`pnpm lint:fix` fixes what it can)
+- `pnpm format` — format with oxfmt; `pnpm format:check` only checks
+- `pnpm typecheck` — TypeScript compilation check
 - `pnpm test:run` — Run Vitest test suite
 - `pnpm test:coverage` — Run tests with coverage report
 
@@ -273,7 +274,8 @@ pnpm start
 
 `.github/workflows/ci.yml` runs on pull requests into `main` and `dev` and on pushes to `main`:
 
-- ESLint for code quality
+- Oxlint for code quality
+- oxfmt format check
 - TypeScript type checking
 - Vitest test suite execution
 - The Next build (`pnpm build`) and the Worker build (`pnpm build:vinext`), with placeholder values only

@@ -6,7 +6,11 @@ import * as redisLib from "@/lib/redis";
 import { sendPurchaseEmail } from "@/lib/email";
 import { logger } from "@/lib/logger";
 import { after } from "next/server";
-import { createMockCheckoutSession, TEST_USER, TEST_PACKAGES } from "@/lib/test-utils";
+import {
+  createMockCheckoutSession,
+  TEST_USER,
+  TEST_PACKAGES,
+} from "@/lib/test-utils";
 import type Stripe from "stripe";
 
 vi.mock("@/lib/supabase", async () => {
@@ -82,8 +86,10 @@ describe("Stripe Webhook Route", () => {
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
       vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
-      vi.mocked(supabaseLib.getUserById).mockResolvedValue(TEST_USER );
-      vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({ granted: true });
+      vi.mocked(supabaseLib.getUserById).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({
+        granted: true,
+      });
 
       const body = JSON.stringify(event);
       const request = new Request("http://localhost:3000/api/webhooks/stripe", {
@@ -100,11 +106,17 @@ describe("Stripe Webhook Route", () => {
         userId: TEST_USER.id,
         stripePaymentId: "pi_paid_test",
         credits: TEST_PACKAGES.starter.credits,
-        metadata: { packageId: "starter", packageName: TEST_PACKAGES.starter.name },
+        metadata: {
+          packageId: "starter",
+          packageName: TEST_PACKAGES.starter.name,
+        },
       });
       expect(sendPurchaseEmail).toHaveBeenCalledTimes(1);
       expect(redisLib.markWebhookProcessed).toHaveBeenCalledTimes(1);
-      expect(redisLib.markWebhookProcessed).toHaveBeenCalledWith({ webhookType: "stripe", eventId: "evt_test" });
+      expect(redisLib.markWebhookProcessed).toHaveBeenCalledWith({
+        webhookType: "stripe",
+        eventId: "evt_test",
+      });
     });
 
     it("answers Stripe without waiting for the receipt, and logs a receipt that fails", async () => {
@@ -123,10 +135,15 @@ describe("Stripe Webhook Route", () => {
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
       vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
       vi.mocked(supabaseLib.getUserById).mockResolvedValue(TEST_USER);
-      vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({ granted: true });
+      vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({
+        granted: true,
+      });
       let failReceipt: (error: Error) => void = () => {};
       vi.mocked(sendPurchaseEmail).mockImplementationOnce(
-        () => new Promise((_resolve, reject) => { failReceipt = reject; })
+        () =>
+          new Promise((_resolve, reject) => {
+            failReceipt = reject;
+          }),
       );
 
       const response = await POST(
@@ -134,7 +151,7 @@ describe("Stripe Webhook Route", () => {
           method: "POST",
           headers: { "stripe-signature": "test_signature" },
           body: JSON.stringify(event),
-        })
+        }),
       );
 
       expect(response.status).toBe(200);
@@ -142,7 +159,7 @@ describe("Stripe Webhook Route", () => {
       await vi.mocked(after).mock.calls[0]?.[0];
       expect(logger.error).toHaveBeenCalledWith(
         expect.objectContaining({ err: expect.any(Error) }),
-        "Failed to send purchase email"
+        "Failed to send purchase email",
       );
     });
 
@@ -174,8 +191,10 @@ describe("Stripe Webhook Route", () => {
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
       vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
-      vi.mocked(supabaseLib.getUserById).mockResolvedValue(TEST_USER );
-      vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({ granted: true });
+      vi.mocked(supabaseLib.getUserById).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({
+        granted: true,
+      });
 
       const body = JSON.stringify(event);
       const request = new Request("http://localhost:3000/api/webhooks/stripe", {
@@ -411,7 +430,7 @@ describe("Stripe Webhook Route", () => {
             method: "POST",
             headers: { "stripe-signature": "test_signature" },
             body: "{}",
-          })
+          }),
         );
       }
 
@@ -426,15 +445,19 @@ describe("Stripe Webhook Route", () => {
       });
 
       it("answers 200 without a second email when the payment was already granted", async () => {
-        vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({ granted: false });
+        vi.mocked(supabaseLib.grantPurchaseCredits).mockResolvedValue({
+          granted: false,
+        });
 
         const response = await deliverPaidSession();
 
         expect(response.status).toBe(200);
-        expect(redisLib.markWebhookProcessed).toHaveBeenCalledWith({ webhookType: "stripe", eventId: "evt_grant" });
+        expect(redisLib.markWebhookProcessed).toHaveBeenCalledWith({
+          webhookType: "stripe",
+          eventId: "evt_grant",
+        });
         expect(sendPurchaseEmail).not.toHaveBeenCalled();
       });
     });
   });
 });
-

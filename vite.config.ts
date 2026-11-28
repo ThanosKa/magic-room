@@ -6,9 +6,13 @@ import { findPublicEnvProblems } from "./lib/public-env";
 
 export default defineConfig(({ command, mode }) => {
   if (command === "build") {
-    const problems = findPublicEnvProblems(loadEnv(mode, process.cwd(), "NEXT_PUBLIC_"));
+    const problems = findPublicEnvProblems(
+      loadEnv(mode, process.cwd(), "NEXT_PUBLIC_"),
+    );
     if (problems.length > 0) {
-      throw new Error(`Worker build stopped, fix .env.${mode}.local:\n- ${problems.join("\n- ")}`);
+      throw new Error(
+        `Worker build stopped, fix .env.${mode}.local:\n- ${problems.join("\n- ")}`,
+      );
     }
   }
 

@@ -53,7 +53,7 @@ const options: LoggerOptions = {
 // https://developers.cloudflare.com/workers/runtime-apis/nodejs/fs/ (pino's default destination calls fs.writeSync, which throws on Workers)
 const consoleDestination: DestinationStream = {
   write(line) {
-    // eslint-disable-next-line no-console -- the one place server logs reach the console
+    // oxlint-disable-next-line no-console -- the one place server logs reach the console
     console.log(line.trimEnd());
   },
 };

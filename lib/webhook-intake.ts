@@ -40,7 +40,9 @@ function toClerkEvent(value: unknown): ClerkEvent {
     const data = clerkUserDataSchema.safeParse(value["data"]);
     if (
       data.success &&
-      (type === "user.created" || type === "user.updated" || type === "user.deleted")
+      (type === "user.created" ||
+        type === "user.updated" ||
+        type === "user.deleted")
     ) {
       if (type === "user.deleted") {
         return { type, data: { id: data.data.id } };
@@ -48,11 +50,14 @@ function toClerkEvent(value: unknown): ClerkEvent {
       return { type, data: data.data };
     }
   }
-  return { type: "other", rawType: isRecord(value) ? value["type"] : "unknown" };
+  return {
+    type: "other",
+    rawType: isRecord(value) ? value["type"] : "unknown",
+  };
 }
 
 export async function receiveStripeEvent(
-  request: Request
+  request: Request,
 ): Promise<Intake<Stripe.Event>> {
   const body = await request.text();
   const signature = request.headers.get("stripe-signature");
@@ -80,7 +85,7 @@ export async function receiveStripeEvent(
 }
 
 export async function receiveClerkEvent(
-  request: Request
+  request: Request,
 ): Promise<Intake<ClerkEvent>> {
   const headerPayload = await headers();
   const svixId = headerPayload.get("svix-id");

@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 
 export function createMockCheckoutSession(
-  overrides?: Partial<Stripe.Checkout.Session>
+  overrides?: Partial<Stripe.Checkout.Session>,
 ): Stripe.Checkout.Session {
   const session: Stripe.Checkout.Session = {
     id: "cs_test_" + Math.random().toString(36).substring(7),
@@ -35,7 +35,12 @@ export function createMockCheckoutSession(
     wallet_options: null,
     after_expiration: null,
     allow_promotion_codes: true,
-    automatic_tax: { enabled: false, liability: null, provider: null, status: null },
+    automatic_tax: {
+      enabled: false,
+      liability: null,
+      provider: null,
+      status: null,
+    },
     billing_address_collection: null,
     cancel_url: "http://localhost:3000/pricing?success=false",
     client_reference_id: "user_test_123",
@@ -113,4 +118,3 @@ export const TEST_PACKAGES = {
     active: true,
   },
 };
-

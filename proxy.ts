@@ -1,4 +1,8 @@
-import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server";
+import {
+  type NextFetchEvent,
+  type NextRequest,
+  NextResponse,
+} from "next/server";
 
 export async function proxy(req: NextRequest, event: NextFetchEvent) {
   if (
@@ -9,9 +13,8 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
   }
 
   try {
-    const { clerkMiddleware, createRouteMatcher } = await import(
-      "@clerk/nextjs/server"
-    );
+    const { clerkMiddleware, createRouteMatcher } =
+      await import("@clerk/nextjs/server");
     const isProtected = createRouteMatcher(["/generate(.*)", "/profile(.*)"]);
 
     return clerkMiddleware(async (auth, request) => {

@@ -7,7 +7,7 @@ We take security seriously and actively maintain the following versions with sec
 | Version | Supported          |
 | ------- | ------------------ |
 | main    | :white_check_mark: |
-| < 1.0  | :x:                |
+| < 1.0   | :x:                |
 
 ## Reporting a Vulnerability
 

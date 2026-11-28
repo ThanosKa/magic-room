@@ -4,9 +4,15 @@ import Image from "vinext/shims/image";
 
 const DATA_URL = "data:image/jpeg;base64,AAAA";
 
-function renderedImg(props: { fill?: boolean; width?: number; height?: number }) {
+function renderedImg(props: {
+  fill?: boolean;
+  width?: number;
+  height?: number;
+}) {
   const host = document.createElement("div");
-  host.innerHTML = renderToString(<Image src={DATA_URL} alt="Your room" {...props} />);
+  host.innerHTML = renderToString(
+    <Image src={DATA_URL} alt="Your room" {...props} />,
+  );
   return host.querySelector("img");
 }
 

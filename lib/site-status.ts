@@ -4,7 +4,12 @@ export const STATUS_PAGE_URL = "https://thanoska.betteruptime.com";
 
 const STATUS_RESOURCE_NAME = "Magic Room";
 
-const siteStateSchema = z.enum(["operational", "degraded", "downtime", "maintenance"]);
+const siteStateSchema = z.enum([
+  "operational",
+  "degraded",
+  "downtime",
+  "maintenance",
+]);
 
 export type SiteState = z.infer<typeof siteStateSchema>;
 
@@ -30,7 +35,10 @@ const SITE_STATE_DISPLAY = {
   maintenance: { label: "Under maintenance", dotClass: "bg-sky-600" },
 } satisfies Record<SiteState, SiteStateDisplay>;
 
-const UNKNOWN_DISPLAY: SiteStateDisplay = { label: "Status", dotClass: "invisible" };
+const UNKNOWN_DISPLAY: SiteStateDisplay = {
+  label: "Status",
+  dotClass: "invisible",
+};
 
 /** Picks this site's state out of a Better Stack status page `index.json`, or null when the body is not one. */
 export function readSiteState(body: unknown): SiteState | null {
@@ -38,7 +46,11 @@ export function readSiteState(body: unknown): SiteState | null {
   if (!page.success) return null;
   const ownResource = page.data.included
     .map((item) => statusResourceSchema.safeParse(item))
-    .find((item) => item.success && item.data.attributes.public_name === STATUS_RESOURCE_NAME);
+    .find(
+      (item) =>
+        item.success &&
+        item.data.attributes.public_name === STATUS_RESOURCE_NAME,
+    );
   const rawState = ownResource?.success
     ? ownResource.data.attributes.status
     : page.data.data.attributes.aggregate_state;
@@ -47,9 +59,14 @@ export function readSiteState(body: unknown): SiteState | null {
 }
 
 /** Fetches the live state from the public status page; null on any network, HTTP or shape error. */
-export async function fetchSiteState(signal: AbortSignal): Promise<SiteState | null> {
+export async function fetchSiteState(
+  signal: AbortSignal,
+): Promise<SiteState | null> {
   try {
-    const response = await fetch(`${STATUS_PAGE_URL}/index.json`, { signal, cache: "no-store" });
+    const response = await fetch(`${STATUS_PAGE_URL}/index.json`, {
+      signal,
+      cache: "no-store",
+    });
     if (!response.ok) return null;
     const body: unknown = await response.json();
     return readSiteState(body);

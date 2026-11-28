@@ -7,7 +7,7 @@ import { logger } from "@/lib/logger";
 import { after } from "next/server";
 
 const verifyMock = vi.hoisted(() =>
-  vi.fn<(payload: string, headers: Record<string, string>) => unknown>()
+  vi.fn<(payload: string, headers: Record<string, string>) => unknown>(),
 );
 
 const { mockSingle } = vi.hoisted(() => {
@@ -47,9 +47,8 @@ vi.mock("@/lib/email", () => ({
 }));
 
 vi.mock("@/lib/supabase", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/supabase")>(
-    "@/lib/supabase"
-  );
+  const actual =
+    await vi.importActual<typeof import("@/lib/supabase")>("@/lib/supabase");
   return {
     ...actual,
     createUser: vi.fn(),
@@ -133,7 +132,9 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
         vi.mocked(supabaseLib.updateUser).mockResolvedValue(TEST_USER);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
         expect(supabaseLib.createUser).toHaveBeenCalledWith({
           clerkUserId: TEST_CLERK_USER_ID,
@@ -152,7 +153,10 @@ describe("Clerk Webhook Route", () => {
       it("answers Clerk without waiting for the welcome email, and logs one that fails", async () => {
         const eventPayload = {
           type: "user.created",
-          data: { id: TEST_CLERK_USER_ID, email_addresses: [{ email_address: TEST_EMAIL }] },
+          data: {
+            id: TEST_CLERK_USER_ID,
+            email_addresses: [{ email_address: TEST_EMAIL }],
+          },
         };
         await mockSvixHeaders({
           "svix-id": "msg_welcome",
@@ -165,24 +169,32 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
         let failWelcome: (error: Error) => void = () => {};
         vi.mocked(sendWelcomeEmail).mockImplementationOnce(
-          () => new Promise((_resolve, reject) => { failWelcome = reject; })
+          () =>
+            new Promise((_resolve, reject) => {
+              failWelcome = reject;
+            }),
         );
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
 
         expect(response.status).toBe(200);
         failWelcome(new Error("Resend unreachable"));
         await vi.mocked(after).mock.calls[0]?.[0];
         expect(logger.error).toHaveBeenCalledWith(
           expect.objectContaining({ err: expect.any(Error) }),
-          "Failed to send welcome email"
+          "Failed to send welcome email",
         );
       });
 
       it("never writes the user's email address to the logs", async () => {
         const eventPayload = {
           type: "user.created",
-          data: { id: TEST_CLERK_USER_ID, email_addresses: [{ email_address: TEST_EMAIL }] },
+          data: {
+            id: TEST_CLERK_USER_ID,
+            email_addresses: [{ email_address: TEST_EMAIL }],
+          },
         };
         await mockSvixHeaders({
           "svix-id": "msg_privacy",
@@ -191,7 +203,9 @@ describe("Clerk Webhook Route", () => {
         });
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
-        vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValueOnce(null).mockResolvedValueOnce(TEST_USER);
+        vi.mocked(supabaseLib.getUserByClerkId)
+          .mockResolvedValueOnce(null)
+          .mockResolvedValueOnce(TEST_USER);
         vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
 
         await POST(createRequest(JSON.stringify(eventPayload)));
@@ -226,7 +240,9 @@ describe("Clerk Webhook Route", () => {
 
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
         expect(supabaseLib.createUser).not.toHaveBeenCalled();
       });
@@ -234,7 +250,10 @@ describe("Clerk Webhook Route", () => {
       it("answers a second delivery of the same svix id with 200 and creates the User once", async () => {
         const eventPayload = {
           type: "user.created",
-          data: { id: TEST_CLERK_USER_ID, email_addresses: [{ email_address: TEST_EMAIL }] },
+          data: {
+            id: TEST_CLERK_USER_ID,
+            email_addresses: [{ email_address: TEST_EMAIL }],
+          },
         };
         await mockSvixHeaders({
           "svix-id": "msg_twice",
@@ -276,7 +295,9 @@ describe("Clerk Webhook Route", () => {
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(400);
         expect(await response.text()).toBe("No email found");
       });
@@ -302,7 +323,9 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
         vi.mocked(supabaseLib.createUser).mockResolvedValue(null);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error creating user");
       });
@@ -334,7 +357,9 @@ describe("Clerk Webhook Route", () => {
           email: newEmail,
         });
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
         expect(supabaseLib.updateUser).toHaveBeenCalledWith({
           clerkUserId: TEST_CLERK_USER_ID,
@@ -370,7 +395,9 @@ describe("Clerk Webhook Route", () => {
           profile_image_url: "https://example.com/newavatar.jpg",
         });
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
         expect(supabaseLib.updateUser).toHaveBeenCalledWith({
           clerkUserId: TEST_CLERK_USER_ID,
@@ -401,7 +428,9 @@ describe("Clerk Webhook Route", () => {
 
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(404);
         expect(await response.text()).toBe("User not found");
       });
@@ -428,7 +457,9 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
         vi.mocked(supabaseLib.updateUser).mockResolvedValue(null);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error updating user");
       });
@@ -455,7 +486,9 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
         vi.mocked(supabaseLib.deleteUser).mockResolvedValue(true);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
         expect(supabaseLib.deleteUser).toHaveBeenCalledWith(TEST_CLERK_USER_ID);
       });
@@ -479,7 +512,9 @@ describe("Clerk Webhook Route", () => {
 
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
         expect(await response.text()).toBe("User already deleted");
       });
@@ -504,7 +539,9 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
         vi.mocked(supabaseLib.deleteUser).mockResolvedValue(false);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error deleting user");
       });
@@ -522,10 +559,10 @@ describe("Clerk Webhook Route", () => {
       }) {
         const actual =
           await vi.importActual<typeof import("@/lib/supabase")>(
-            "@/lib/supabase"
+            "@/lib/supabase",
           );
         vi.mocked(supabaseLib.getUserByClerkId).mockImplementation(
-          actual.getUserByClerkId
+          actual.getUserByClerkId,
         );
         mockSingle.mockResolvedValue(result);
       }
@@ -551,7 +588,9 @@ describe("Clerk Webhook Route", () => {
           error: { code: "08006", message: "connection failure" },
         });
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
 
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error deleting user");
@@ -559,7 +598,7 @@ describe("Clerk Webhook Route", () => {
         expect(redisLib.markWebhookProcessed).not.toHaveBeenCalled();
         expect(logger.error).toHaveBeenCalledWith(
           expect.objectContaining({ clerkUserId: TEST_CLERK_USER_ID }),
-          "Error deleting user in Supabase"
+          "Error deleting user in Supabase",
         );
       });
 
@@ -567,7 +606,9 @@ describe("Clerk Webhook Route", () => {
         await stubSupabaseLookup({ data: TEST_USER, error: null });
         vi.mocked(supabaseLib.deleteUser).mockResolvedValue(true);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
 
         expect(response.status).toBe(200);
         expect(await response.text()).toBe("User deleted successfully");
@@ -581,7 +622,9 @@ describe("Clerk Webhook Route", () => {
           error: { code: "PGRST116", message: "no rows" },
         });
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
 
         expect(response.status).toBe(200);
         expect(await response.text()).toBe("User already deleted");
@@ -598,10 +641,10 @@ describe("Clerk Webhook Route", () => {
       async function failTheLookup() {
         const actual =
           await vi.importActual<typeof import("@/lib/supabase")>(
-            "@/lib/supabase"
+            "@/lib/supabase",
           );
         vi.mocked(supabaseLib.getUserByClerkId).mockImplementation(
-          actual.getUserByClerkId
+          actual.getUserByClerkId,
         );
         mockSingle.mockResolvedValue({
           data: null,
@@ -626,7 +669,9 @@ describe("Clerk Webhook Route", () => {
         verifyMock.mockReturnValue(eventPayload);
         await failTheLookup();
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
 
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error creating user");
@@ -646,7 +691,9 @@ describe("Clerk Webhook Route", () => {
         verifyMock.mockReturnValue(eventPayload);
         await failTheLookup();
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
 
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error updating user");
@@ -671,10 +718,11 @@ describe("Clerk Webhook Route", () => {
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
 
-        const response = await POST(createRequest(JSON.stringify(eventPayload)));
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
         expect(response.status).toBe(200);
       });
     });
   });
 });
-

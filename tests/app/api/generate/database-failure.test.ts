@@ -71,7 +71,7 @@ describe("Generate route during a database failure", () => {
           theme: "modern",
           quality: "standard",
         }),
-      })
+      }),
     );
 
     expect(response.status).toBe(500);

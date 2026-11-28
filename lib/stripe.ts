@@ -47,13 +47,16 @@ export async function createCheckoutSession({
 
     logger.info(
       { sessionId: session.id, userId, packageId },
-      "Checkout session created"
+      "Checkout session created",
     );
     return session;
   } catch (error) {
     logger.error(
-      { err: error, errorMessage: error instanceof Error ? error.message : String(error) },
-      "Error creating checkout session"
+      {
+        err: error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+      },
+      "Error creating checkout session",
     );
     throw error;
   }
@@ -81,4 +84,3 @@ export function parseWebhookEvent({
 }): Promise<Stripe.Event> {
   return stripe.webhooks.constructEventAsync(body, signature, secret);
 }
-

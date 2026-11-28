@@ -4,11 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { CtaSection } from "@/components/seo/cta-section";
 import {
-    ComparisonHero,
-    H1_CLASS,
-    H2_CLASS,
-    PageBreadcrumb,
-    Section,
+  ComparisonHero,
+  H1_CLASS,
+  H2_CLASS,
+  PageBreadcrumb,
+  Section,
 } from "@/components/seo/comparison-layout";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Github, Twitter, Linkedin } from "lucide-react";
@@ -97,8 +97,10 @@ export function AboutContent() {
           <h2 className={H2_CLASS}>How It Works</h2>
           <p className={PROSE}>
             Magic Room is powered by{" "}
-            <strong className={STRONG}>Google Gemini and OpenAI image models</strong> —
-            state-of-the-art multimodal AI that understands both images and
+            <strong className={STRONG}>
+              Google Gemini and OpenAI image models
+            </strong>{" "}
+            — state-of-the-art multimodal AI that understands both images and
             text. When you upload a photo, it&apos;s sent directly to the model
             alongside your chosen style. The AI analyzes the room&apos;s
             structure, lighting, and proportions, then generates a redesigned

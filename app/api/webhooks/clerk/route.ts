@@ -42,20 +42,24 @@ export async function POST(request: Request) {
       if (existingUser) {
         logger.info(
           { clerkUserId: id },
-          "User already exists, skipping creation"
+          "User already exists, skipping creation",
         );
         await markWebhookProcessed({ webhookType: "clerk", eventId: svixId });
         return new Response("User already exists", { status: 200 });
       }
 
-      const fullName = buildFullName({ firstName: first_name, lastName: last_name });
-      const newUser = await createUser({ clerkUserId: id, email: primaryEmail, initialCredits: FREE_SIGNUP_CREDITS });
+      const fullName = buildFullName({
+        firstName: first_name,
+        lastName: last_name,
+      });
+      const newUser = await createUser({
+        clerkUserId: id,
+        email: primaryEmail,
+        initialCredits: FREE_SIGNUP_CREDITS,
+      });
 
       if (!newUser) {
-        logger.error(
-          { clerkUserId: id },
-          "Failed to create user in Supabase"
-        );
+        logger.error({ clerkUserId: id }, "Failed to create user in Supabase");
         return new Response("Error creating user", { status: 500 });
       }
 
@@ -77,19 +81,22 @@ export async function POST(request: Request) {
           firstName: first_name,
           lastName: last_name,
         }).catch((err) => {
-          logger.error({ err, userId: newUser.id }, "Failed to send welcome email");
-        })
+          logger.error(
+            { err, userId: newUser.id },
+            "Failed to send welcome email",
+          );
+        }),
       );
 
       logger.info(
         { clerkUserId: id, userId: newUser.id },
-        "User created successfully via webhook"
+        "User created successfully via webhook",
       );
       return new Response("User created successfully", { status: 200 });
     } catch (error) {
       logger.error(
         { err: error, clerkUserId: id },
-        "Error creating user in Supabase"
+        "Error creating user in Supabase",
       );
       return new Response("Error creating user", { status: 500 });
     }
@@ -104,13 +111,16 @@ export async function POST(request: Request) {
       if (!existingUser) {
         logger.warn(
           { clerkUserId: id },
-          "User not found for update in Supabase"
+          "User not found for update in Supabase",
         );
         return new Response("User not found", { status: 404 });
       }
 
       const primaryEmail = email_addresses?.[0]?.email_address;
-      const fullName = buildFullName({ firstName: first_name, lastName: last_name });
+      const fullName = buildFullName({
+        firstName: first_name,
+        lastName: last_name,
+      });
 
       const updates = {
         ...(primaryEmail && { email: primaryEmail }),
@@ -123,20 +133,24 @@ export async function POST(request: Request) {
 
         if (!updatedUser) {
           logger.error(
-            { clerkUserId: id, fields: Object.keys(updates), err: "updateUser returned null" },
-            "Failed to update user in Supabase"
+            {
+              clerkUserId: id,
+              fields: Object.keys(updates),
+              err: "updateUser returned null",
+            },
+            "Failed to update user in Supabase",
           );
           return new Response("Error updating user", { status: 500 });
         }
 
         logger.info(
           { clerkUserId: id, updates },
-          "User updated successfully via webhook"
+          "User updated successfully via webhook",
         );
       } else {
         logger.info(
           { clerkUserId: id },
-          "User update event with no changes to sync"
+          "User update event with no changes to sync",
         );
       }
 
@@ -146,7 +160,7 @@ export async function POST(request: Request) {
     } catch (error) {
       logger.error(
         { err: error, clerkUserId: id },
-        "Error updating user in Supabase"
+        "Error updating user in Supabase",
       );
       return new Response("Error updating user", { status: 500 });
     }
@@ -161,7 +175,7 @@ export async function POST(request: Request) {
       if (!existingUser) {
         logger.info(
           { clerkUserId: id },
-          "User already deleted or never created in Supabase"
+          "User already deleted or never created in Supabase",
         );
         await markWebhookProcessed({ webhookType: "clerk", eventId: svixId });
         return new Response("User already deleted", { status: 200 });
@@ -181,7 +195,7 @@ export async function POST(request: Request) {
     } catch (error) {
       logger.error(
         { err: error, clerkUserId: id },
-        "Error deleting user in Supabase"
+        "Error deleting user in Supabase",
       );
       return new Response("Error deleting user", { status: 500 });
     }
@@ -189,7 +203,7 @@ export async function POST(request: Request) {
 
   logger.info(
     { eventType: evt.rawType },
-    "Unknown Clerk webhook event type, ignoring"
+    "Unknown Clerk webhook event type, ignoring",
   );
   return new Response("Event processed", { status: 200 });
 }

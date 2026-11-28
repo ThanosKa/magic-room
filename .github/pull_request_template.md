@@ -4,8 +4,9 @@
 
 ## Testing Checklist
 
-- [ ] `pnpm lint` - ESLint quality checks pass
-- [ ] `pnpm type-check` - TypeScript compilation succeeds
+- [ ] `pnpm lint` - Oxlint quality checks pass
+- [ ] `pnpm format:check` - oxfmt finds nothing to format
+- [ ] `pnpm typecheck` - TypeScript compilation succeeds
 - [ ] `pnpm test:run` - All tests pass
 - [ ] Manual testing completed for:
   - [ ] Happy path functionality
@@ -29,6 +30,7 @@
 ## Related Issues
 
 **Issues this PR addresses:**
+
 - Closes #123
 - Related to #456
 

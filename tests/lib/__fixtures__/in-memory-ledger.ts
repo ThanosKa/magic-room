@@ -47,7 +47,10 @@ function createInMemoryLedger() {
   }
 
   const supabaseFunctions = {
-    async deductCreditsWithUsage({ userId, amount }: Parameters<typeof deductCreditsWithUsage>[0]): Promise<boolean> {
+    async deductCreditsWithUsage({
+      userId,
+      amount,
+    }: Parameters<typeof deductCreditsWithUsage>[0]): Promise<boolean> {
       if (await roundTrip("deductCreditsWithUsage")) return false;
       const balance = balances.get(userId);
       if (balance === undefined || balance < amount) return false;
@@ -57,7 +60,10 @@ function createInMemoryLedger() {
       return true;
     },
 
-    async addCredits({ userId, amount }: Parameters<typeof addCredits>[0]): Promise<boolean> {
+    async addCredits({
+      userId,
+      amount,
+    }: Parameters<typeof addCredits>[0]): Promise<boolean> {
       if (await roundTrip("addCredits")) return false;
       const balance = balances.get(userId);
       if (balance === undefined) return false;
@@ -75,7 +81,13 @@ function createInMemoryLedger() {
       if (await roundTrip("createTransaction")) return null;
       if (!balances.has(userId)) return null;
       if (type === "usage" && refusesUsageRow()) return null;
-      const row: LedgerRow = { userId, type, amount, stripePaymentId, metadata };
+      const row: LedgerRow = {
+        userId,
+        type,
+        amount,
+        stripePaymentId,
+        metadata,
+      };
       rows.push(row);
       return row;
     },
@@ -85,15 +97,24 @@ function createInMemoryLedger() {
       stripePaymentId,
       credits,
       metadata,
-    }: Parameters<typeof grantPurchaseCredits>[0]): Promise<{ granted: boolean } | null> {
+    }: Parameters<typeof grantPurchaseCredits>[0]): Promise<{
+      granted: boolean;
+    } | null> {
       if (await roundTrip("grantPurchaseCredits")) return null;
       const balance = balances.get(userId);
       if (balance === undefined) return null;
       const alreadyGranted = rows.some(
-        (row) => row.type === "purchase" && row.stripePaymentId === stripePaymentId
+        (row) =>
+          row.type === "purchase" && row.stripePaymentId === stripePaymentId,
       );
       if (alreadyGranted) return { granted: false };
-      rows.push({ userId, type: "purchase", amount: credits, stripePaymentId, metadata });
+      rows.push({
+        userId,
+        type: "purchase",
+        amount: credits,
+        stripePaymentId,
+        metadata,
+      });
       balances.set(userId, balance + credits);
       return { granted: true };
     },
@@ -118,7 +139,9 @@ function createInMemoryLedger() {
     },
 
     rowsOf(userId: string, type?: TransactionType): LedgerRow[] {
-      return rows.filter((row) => row.userId === userId && (!type || row.type === type));
+      return rows.filter(
+        (row) => row.userId === userId && (!type || row.type === type),
+      );
     },
 
     failNext(fn: FailingFunction, mode: FailureMode = "returns-failure"): void {

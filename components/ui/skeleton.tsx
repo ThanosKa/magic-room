@@ -8,7 +8,7 @@ function Skeleton({
     <div
       className={cn(
         "animate-pulse rounded-md bg-ink/8 motion-reduce:animate-none",
-        className
+        className,
       )}
       {...props}
     />

@@ -21,5 +21,9 @@ export function useHydratedUser() {
   if (!hydrated || !isLoaded) {
     return { isLoaded: false, isSignedIn: undefined, user: undefined } as const;
   }
-  return { isLoaded: true, isSignedIn: Boolean(isSignedIn), user: user ?? null } as const;
+  return {
+    isLoaded: true,
+    isSignedIn: Boolean(isSignedIn),
+    user: user ?? null,
+  } as const;
 }

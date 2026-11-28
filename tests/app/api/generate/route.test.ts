@@ -65,22 +65,29 @@ const TEST_USER = {
   updated_at: new Date().toISOString(),
 };
 
-const TEST_BASE64_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const TEST_BASE64_IMAGE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 function useInMemoryLedger(balance: number): void {
   inMemoryLedger.reset();
   inMemoryLedger.setBalance(TEST_USER.id, balance);
-  vi.mocked(supabaseLib.deductCreditsWithUsage).mockImplementation(inMemoryLedger.supabaseFunctions.deductCreditsWithUsage);
-  vi.mocked(supabaseLib.addCredits).mockImplementation(inMemoryLedger.supabaseFunctions.addCredits);
+  vi.mocked(supabaseLib.deductCreditsWithUsage).mockImplementation(
+    inMemoryLedger.supabaseFunctions.deductCreditsWithUsage,
+  );
+  vi.mocked(supabaseLib.addCredits).mockImplementation(
+    inMemoryLedger.supabaseFunctions.addCredits,
+  );
   vi.mocked(supabaseLib.createTransaction).mockImplementation(
-    inMemoryLedger.supabaseFunctions.createTransaction
+    inMemoryLedger.supabaseFunctions.createTransaction,
   );
 }
 
 describe("Generate Route - Quality Feature", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(auth).mockResolvedValue({ userId: TEST_USER.clerk_user_id } as AuthResult);
+    vi.mocked(auth).mockResolvedValue({
+      userId: TEST_USER.clerk_user_id,
+    } as AuthResult);
     vi.mocked(redisLib.checkRateLimit).mockResolvedValue({
       success: true,
       remaining: 99,
@@ -114,7 +121,10 @@ describe("Generate Route - Quality Feature", () => {
 
       expect(response.status).toBe(200);
       expect(data.success).toBe(true);
-      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({ userId: TEST_USER.id, amount: 1 });
+      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
+        userId: TEST_USER.id,
+        amount: 1,
+      });
     });
 
     it("should use gemini-3.1-flash-image model for standard quality", async () => {
@@ -169,7 +179,10 @@ describe("Generate Route - Quality Feature", () => {
       const response = await POST(request);
 
       expect(response.status).toBe(200);
-      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({ userId: TEST_USER.id, amount: 1 });
+      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
+        userId: TEST_USER.id,
+        amount: 1,
+      });
     });
   });
 
@@ -199,7 +212,10 @@ describe("Generate Route - Quality Feature", () => {
 
       expect(response.status).toBe(200);
       expect(data.success).toBe(true);
-      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({ userId: TEST_USER.id, amount: 2 });
+      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
+        userId: TEST_USER.id,
+        amount: 2,
+      });
     });
 
     it("should use gemini-3-pro-image model for premium quality", async () => {
@@ -262,44 +278,51 @@ describe("Generate Route - Quality Feature", () => {
     it.each([
       ["standard", 1],
       ["premium", 2],
-    ])("gives back the credits and records the refund when %s generation fails", async (quality, cost) => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
-      useInMemoryLedger(10);
-      vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
-      vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
-        success: false,
-        images: [],
-        error: "Generation failed",
-      });
+    ])(
+      "gives back the credits and records the refund when %s generation fails",
+      async (quality, cost) => {
+        vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+        useInMemoryLedger(10);
+        vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue(
+          "test prompt",
+        );
+        vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
+          success: false,
+          images: [],
+          error: "Generation failed",
+        });
 
-      const request = new Request("http://localhost:3000/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          base64Image: TEST_BASE64_IMAGE,
-          roomType: "living-room",
-          theme: "modern",
-          quality,
-        }),
-      });
+        const request = new Request("http://localhost:3000/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            base64Image: TEST_BASE64_IMAGE,
+            roomType: "living-room",
+            theme: "modern",
+            quality,
+          }),
+        });
 
-      const response = await POST(request);
+        const response = await POST(request);
 
-      expect(response.status).toBe(500);
-      expect(inMemoryLedger.balanceOf(TEST_USER.id)).toBe(10);
-      expect(inMemoryLedger.rowsOf(TEST_USER.id, "usage")).toEqual([
-        expect.objectContaining({ amount: cost }),
-      ]);
-      expect(inMemoryLedger.rowsOf(TEST_USER.id, "refund")).toEqual([
-        expect.objectContaining({ amount: cost }),
-      ]);
-    });
+        expect(response.status).toBe(500);
+        expect(inMemoryLedger.balanceOf(TEST_USER.id)).toBe(10);
+        expect(inMemoryLedger.rowsOf(TEST_USER.id, "usage")).toEqual([
+          expect.objectContaining({ amount: cost }),
+        ]);
+        expect(inMemoryLedger.rowsOf(TEST_USER.id, "refund")).toEqual([
+          expect.objectContaining({ amount: cost }),
+        ]);
+      },
+    );
 
     it("refunds the credits and says so when the AI call throws", async () => {
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
       useInMemoryLedger(10);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
-      vi.mocked(openrouterLib.generateDesign).mockRejectedValue(new Error("OpenRouter API error: 502"));
+      vi.mocked(openrouterLib.generateDesign).mockRejectedValue(
+        new Error("OpenRouter API error: 502"),
+      );
 
       const request = new Request("http://localhost:3000/api/generate", {
         method: "POST",
@@ -323,35 +346,58 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it.each([
-      ["the AI reports a failure", () => vi.mocked(openrouterLib.generateDesign).mockResolvedValue({ success: false, images: [], error: "Generation failed" })],
-      ["the AI call throws", () => vi.mocked(openrouterLib.generateDesign).mockRejectedValue(new Error("OpenRouter API error: 502"))],
-    ])("does not claim a refund that failed when %s", async (_name, failGeneration) => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
-      useInMemoryLedger(10);
-      inMemoryLedger.failNext("addCredits");
-      vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
-      failGeneration();
+      [
+        "the AI reports a failure",
+        () =>
+          vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
+            success: false,
+            images: [],
+            error: "Generation failed",
+          }),
+      ],
+      [
+        "the AI call throws",
+        () =>
+          vi
+            .mocked(openrouterLib.generateDesign)
+            .mockRejectedValue(new Error("OpenRouter API error: 502")),
+      ],
+    ])(
+      "does not claim a refund that failed when %s",
+      async (_name, failGeneration) => {
+        vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+        useInMemoryLedger(10);
+        inMemoryLedger.failNext("addCredits");
+        vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue(
+          "test prompt",
+        );
+        failGeneration();
 
-      const request = new Request("http://localhost:3000/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          base64Image: TEST_BASE64_IMAGE,
-          roomType: "living-room",
-          theme: "modern",
-        }),
-      });
+        const request = new Request("http://localhost:3000/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            base64Image: TEST_BASE64_IMAGE,
+            roomType: "living-room",
+            theme: "modern",
+          }),
+        });
 
-      const response = await POST(request);
+        const response = await POST(request);
 
-      expect(response.status).toBe(500);
-      expect(await response.json()).toEqual({ error: "Internal server error" });
-      expect(inMemoryLedger.rowsOf(TEST_USER.id, "refund")).toEqual([]);
-    });
+        expect(response.status).toBe(500);
+        expect(await response.json()).toEqual({
+          error: "Internal server error",
+        });
+        expect(inMemoryLedger.rowsOf(TEST_USER.id, "refund")).toEqual([]);
+      },
+    );
 
     it("does not refund or claim a refund when it fails before charging", async () => {
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
-      vi.mocked(redisLib.checkRateLimit).mockRejectedValue(new Error("Redis down"));
+      vi.mocked(redisLib.checkRateLimit).mockRejectedValue(
+        new Error("Redis down"),
+      );
 
       const request = new Request("http://localhost:3000/api/generate", {
         method: "POST",
@@ -492,7 +538,10 @@ describe("Generate Route - Quality Feature", () => {
       const response = await POST(ultraRequest());
 
       expect(response.status).toBe(200);
-      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({ userId: TEST_USER.id, amount: 3 });
+      expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
+        userId: TEST_USER.id,
+        amount: 3,
+      });
       expect(openrouterLib.generateDesign).toHaveBeenCalledWith({
         base64Image: TEST_BASE64_IMAGE,
         prompt: "test prompt",
@@ -502,7 +551,10 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("refuses an ultra design with only 2 credits", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue({ ...TEST_USER, credits: 2 });
+      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue({
+        ...TEST_USER,
+        credits: 2,
+      });
 
       const response = await POST(ultraRequest());
 
@@ -520,7 +572,7 @@ describe("Generate Route - Quality Feature", () => {
         ({ signal }) =>
           new Promise((_resolve, reject) => {
             signal?.addEventListener("abort", () => reject(signal.reason));
-          })
+          }),
       );
 
       const browser = new AbortController();
@@ -537,7 +589,9 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       void POST(request);
-      await vi.waitFor(() => expect(openrouterLib.generateDesign).toHaveBeenCalled());
+      await vi.waitFor(() =>
+        expect(openrouterLib.generateDesign).toHaveBeenCalled(),
+      );
       expect(inMemoryLedger.balanceOf(TEST_USER.id)).toBe(8);
       expect(inMemoryLedger.rowsOf(TEST_USER.id, "refund")).toEqual([]);
 
