@@ -49,9 +49,9 @@ function groupNamed(name: string): HTMLFieldSetElement {
 }
 
 function roomSelect(): HTMLSelectElement {
-  const select = container.querySelector(
+  const select = container.querySelector<HTMLSelectElement>(
     "select#generate-room",
-  ) as HTMLSelectElement | null;
+  );
   if (!select) throw new Error("No room type select");
   return select;
 }
@@ -60,12 +60,8 @@ function chooseRoom(text: string) {
   const select = roomSelect();
   const choice = Array.from(select.options).find((o) => o.textContent === text);
   if (!choice) throw new Error(`No room type "${text}"`);
-  const setter = Object.getOwnPropertyDescriptor(
-    HTMLSelectElement.prototype,
-    "value",
-  )!.set!;
   act(() => {
-    setter.call(select, choice.value);
+    Reflect.set(HTMLSelectElement.prototype, "value", choice.value, select);
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
 }
@@ -143,9 +139,7 @@ function button(name: string): HTMLButtonElement {
 }
 
 function panel(): HTMLElement {
-  const found = container.querySelector(
-    "[data-control-panel]",
-  ) as HTMLElement | null;
+  const found = container.querySelector<HTMLElement>("[data-control-panel]");
   if (!found) throw new Error("No control panel");
   return found;
 }
@@ -159,17 +153,17 @@ function panelFooter(): HTMLElement {
 }
 
 function sheetToggle(): HTMLButtonElement {
-  const found = panel().querySelector(
+  const found = panel().querySelector<HTMLButtonElement>(
     `button[aria-controls="${panelBody().id}"]`,
-  ) as HTMLButtonElement | null;
+  );
   if (!found) throw new Error("No sheet toggle");
   return found;
 }
 
 function generateButton(): HTMLButtonElement {
-  const found = container.querySelector(
+  const found = container.querySelector<HTMLButtonElement>(
     'button[aria-describedby="generate-message"]',
-  ) as HTMLButtonElement | null;
+  );
   if (!found) throw new Error("No Generate button");
   return found;
 }
@@ -192,12 +186,8 @@ function click(el: Element) {
 }
 
 function type(el: HTMLTextAreaElement, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(
-    HTMLTextAreaElement.prototype,
-    "value",
-  )!.set!;
   act(() => {
-    setter.call(el, value);
+    Reflect.set(HTMLTextAreaElement.prototype, "value", value, el);
     el.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
@@ -205,13 +195,25 @@ function type(el: HTMLTextAreaElement, value: string) {
 const PHOTO = "data:image/png;base64,iVBORw==";
 const RESULT = "data:image/png;base64,UkVTVUxU";
 
+function jsonBody(
+  init: RequestInit | undefined,
+): Record<string, unknown> | undefined {
+  if (!init?.body) return undefined;
+  if (typeof init.body !== "string") throw new Error("expected a JSON body");
+  const parsed: unknown = JSON.parse(init.body);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new Error("expected a JSON object body");
+  }
+  return Object.fromEntries(Object.entries(parsed));
+}
+
 function stubNetwork() {
   const requests: { url: string; body?: Record<string, unknown> }[] = [];
   let finish: () => void = () => {};
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     requests.push({
       url,
-      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      body: jsonBody(init),
     });
     if (url === "/api/generate") {
       return new Promise((resolve) => {

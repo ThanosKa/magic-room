@@ -5,13 +5,7 @@
     "./tooling/oxlint/style.json",
     "./tooling/oxlint/bugs.json"
   ],
-  "plugins": [
-    "typescript",
-    "import",
-    "react",
-    "nextjs",
-    "jsx-a11y"
-  ],
+  "plugins": ["typescript", "import", "react", "nextjs", "jsx-a11y"],
   "env": {
     "builtin": true,
     "es2024": true,
@@ -83,12 +77,8 @@
     "jsx-a11y/alt-text": [
       "warn",
       {
-        "elements": [
-          "img"
-        ],
-        "img": [
-          "Image"
-        ]
+        "elements": ["img"],
+        "img": ["Image"]
       }
     ],
     "jsx-a11y/aria-props": "warn",
@@ -99,9 +89,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "worker/index.ts"
-      ],
+      "files": ["worker/index.ts"],
       "rules": {
         "import/no-default-export": "off"
       }

@@ -81,7 +81,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
@@ -130,7 +130,7 @@ describe("Stripe Webhook Route", () => {
         object: "event",
         data: { object: session },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
       vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
@@ -186,7 +186,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
@@ -232,7 +232,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
@@ -273,7 +273,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
@@ -314,7 +314,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
@@ -347,7 +347,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "customer.created",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
@@ -390,7 +390,7 @@ describe("Stripe Webhook Route", () => {
         pending_webhooks: 1,
         request: { id: "req_test", idempotency_key: null },
         type: "checkout.session.completed",
-      } as Stripe.Event;
+      };
 
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(true);

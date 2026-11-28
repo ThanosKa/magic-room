@@ -48,9 +48,7 @@ export function CheckoutReturnNotice() {
   const paid = status === "success";
 
   return (
-    <output
-      className="mb-10 flex animate-rise items-start gap-4 rounded-xl border border-line bg-paper-2 p-5 sm:p-6 md:mb-14"
-    >
+    <output className="mb-10 flex animate-rise items-start gap-4 rounded-xl border border-line bg-paper-2 p-5 sm:p-6 md:mb-14">
       <span
         aria-hidden
         className={`mt-2 size-2 shrink-0 rounded-full ${paid ? "bg-accent" : "bg-ink-3"}`}

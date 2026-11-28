@@ -47,10 +47,10 @@ function createInMemoryLedger() {
   }
 
   const supabaseFunctions = {
-    async deductCreditsWithUsage({
+    deductCreditsWithUsage: async ({
       userId,
       amount,
-    }: Parameters<typeof deductCreditsWithUsage>[0]): Promise<boolean> {
+    }: Parameters<typeof deductCreditsWithUsage>[0]): Promise<boolean> => {
       if (await roundTrip("deductCreditsWithUsage")) return false;
       const balance = balances.get(userId);
       if (balance === undefined || balance < amount) return false;
@@ -60,10 +60,10 @@ function createInMemoryLedger() {
       return true;
     },
 
-    async addCredits({
+    addCredits: async ({
       userId,
       amount,
-    }: Parameters<typeof addCredits>[0]): Promise<boolean> {
+    }: Parameters<typeof addCredits>[0]): Promise<boolean> => {
       if (await roundTrip("addCredits")) return false;
       const balance = balances.get(userId);
       if (balance === undefined) return false;
@@ -71,13 +71,13 @@ function createInMemoryLedger() {
       return true;
     },
 
-    async createTransaction({
+    createTransaction: async ({
       userId,
       type,
       amount,
       stripePaymentId,
       metadata,
-    }: Parameters<typeof createTransaction>[0]): Promise<LedgerRow | null> {
+    }: Parameters<typeof createTransaction>[0]): Promise<LedgerRow | null> => {
       if (await roundTrip("createTransaction")) return null;
       if (!balances.has(userId)) return null;
       if (type === "usage" && refusesUsageRow()) return null;
@@ -92,14 +92,14 @@ function createInMemoryLedger() {
       return row;
     },
 
-    async grantPurchaseCredits({
+    grantPurchaseCredits: async ({
       userId,
       stripePaymentId,
       credits,
       metadata,
     }: Parameters<typeof grantPurchaseCredits>[0]): Promise<{
       granted: boolean;
-    } | null> {
+    } | null> => {
       if (await roundTrip("grantPurchaseCredits")) return null;
       const balance = balances.get(userId);
       if (balance === undefined) return null;
