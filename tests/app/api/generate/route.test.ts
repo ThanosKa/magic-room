@@ -6,7 +6,7 @@ import * as redisLib from "@/lib/redis";
 import * as openrouterLib from "@/lib/openrouter";
 import { auth } from "@clerk/nextjs/server";
 import { after } from "next/server";
-import { inMemoryLedger } from "../../../lib/__fixtures__/in-memory-ledger";
+import { inMemoryLedger } from "@/tests/lib/__fixtures__/in-memory-ledger";
 
 type AuthResult = Awaited<ReturnType<typeof auth>>;
 

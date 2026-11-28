@@ -5,7 +5,7 @@ import {
   legalContactClass,
   legalLeadClass,
 } from "@/components/legal-page";
-import { privacyMetadata } from "@/lib/seo";
+import { privacyMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = privacyMetadata();
 
