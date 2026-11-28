@@ -48,8 +48,7 @@ export function CheckoutReturnNotice() {
   const paid = status === "success";
 
   return (
-    <div
-      role="status"
+    <output
       className="mb-10 flex animate-rise items-start gap-4 rounded-xl border border-line bg-paper-2 p-5 sm:p-6 md:mb-14"
     >
       <span
@@ -80,6 +79,6 @@ export function CheckoutReturnNotice() {
       >
         <X className="size-4" />
       </Button>
-    </div>
+    </output>
   );
 }

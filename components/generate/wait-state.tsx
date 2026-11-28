@@ -107,9 +107,9 @@ export function WaitState({
         })}
       </ol>
 
-      <p className="sr-only" role="status" aria-live="polite">
+      <output className="sr-only" aria-live="polite">
         {current.text}
-      </p>
+      </output>
 
       <p className="mt-4 border-t border-line pt-3 text-[13px] leading-snug text-ink-2">
         This usually takes {expectedText}. You can switch tabs; your design will

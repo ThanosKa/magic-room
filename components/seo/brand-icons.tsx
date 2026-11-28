@@ -1,7 +1,5 @@
 import { Icon, type LucideProps } from "lucide-react";
 
-// lucide-react deprecated its brand icons and will remove them in v1.0. These
-// keep the same drawings, kept here so the About page does not depend on them.
 type BrandIconProps = Omit<LucideProps, "ref">;
 
 export function TwitterIcon(props: BrandIconProps) {
