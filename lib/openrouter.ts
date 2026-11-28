@@ -10,29 +10,29 @@ detailed textures, high quality, realistic, modern aesthetic, clean composition`
 export const NEGATIVE_PROMPT = `blurry, distorted, ugly, deformed, low quality, poorly lit, 
 cluttered, amateur, watermark, text`;
 
-interface GenerationResult {
+type GenerationResult = {
   success: boolean;
   images: string[];
   textResponse?: string;
   error?: string;
-}
+};
 
-interface GenerateParams {
+type GenerateParams = {
   base64Image: string;
   prompt: string;
   quality?: Quality;
   signal?: AbortSignal;
-}
+};
 
-interface OpenRouterMessage {
+type OpenRouterMessage = {
   role: "user" | "assistant";
   content:
     | string
     | Array<{ type: string; text?: string; image_url?: { url: string } }>;
   images?: Array<{ type: string; image_url: { url: string } }>;
-}
+};
 
-interface OpenRouterResponse {
+type OpenRouterResponse = {
   choices: Array<{
     message: OpenRouterMessage;
   }>;
@@ -40,7 +40,7 @@ interface OpenRouterResponse {
     message: string;
     code: string;
   };
-}
+};
 
 function topLevelKeys(text: string): string[] {
   try {

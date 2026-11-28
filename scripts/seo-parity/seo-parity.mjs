@@ -70,7 +70,7 @@ function extraPaths() {
     .flatMap(([, paths]) => paths);
 }
 
-async function crawlPage(baseOrigin, pagePath) {
+async function crawlPage({ baseOrigin, pagePath }) {
   const hops = [];
   let url = new URL(pagePath, baseOrigin);
   for (;;) {
@@ -110,14 +110,14 @@ async function crawlPage(baseOrigin, pagePath) {
   }
 }
 
-async function crawl(baseOrigin, paths) {
+async function crawl({ baseOrigin, paths }) {
   const pages = {};
   const queue = [...paths];
   let done = 0;
   async function worker() {
     while (queue.length) {
       const pagePath = queue.shift();
-      pages[pagePath] = await crawlPage(baseOrigin, pagePath);
+      pages[pagePath] = await crawlPage({ baseOrigin, pagePath });
       done += 1;
       if (done % 25 === 0) console.error(`  crawled ${done}/${paths.length}`);
     }
@@ -130,16 +130,16 @@ async function crawl(baseOrigin, paths) {
   );
 }
 
-async function takeSnapshot(baseOrigin, knownPaths) {
+async function takeSnapshot({ baseOrigin, knownPaths }) {
   const sitemap = await sitemapPaths(baseOrigin);
   const robots = await get(`${baseOrigin}/robots.txt`);
-  const robotsTxt = normaliseString(await robots.text(), baseOrigin);
+  const robotsTxt = normaliseString({ value: await robots.text(), baseOrigin });
   const paths = [...new Set([...sitemap, ...extraPaths(), ...knownPaths])];
   console.error(`Crawling ${paths.length} URLs on ${baseOrigin}`);
-  return { sitemap, robotsTxt, pages: await crawl(baseOrigin, paths) };
+  return { sitemap, robotsTxt, pages: await crawl({ baseOrigin, paths }) };
 }
 
-function writeSnapshot(dir, snapshot, baseOrigin) {
+function writeSnapshot({ dir, snapshot, baseOrigin }) {
   fs.mkdirSync(dir, { recursive: true });
   const meta = {
     takenAt: new Date().toISOString(),
@@ -152,12 +152,12 @@ function writeSnapshot(dir, snapshot, baseOrigin) {
   );
 }
 
-function excerpt(text, at) {
+function excerpt({ text, at }) {
   const start = Math.max(0, at - 60);
   return `${start > 0 ? "…" : ""}${text.slice(start, at + 100)}${at + 100 < text.length ? "…" : ""}`;
 }
 
-function describeChange(before, after) {
+function describeChange({ before, after }) {
   if (
     Array.isArray(before) &&
     Array.isArray(after) &&
@@ -179,7 +179,7 @@ function describeChange(before, after) {
   ) {
     let at = 0;
     while (at < before.length && before[at] === after[at]) at += 1;
-    return `      - ${excerpt(before, at)}\n      + ${excerpt(after, at)}`;
+    return `      - ${excerpt({ text: before, at })}\n      + ${excerpt({ text: after, at })}`;
   }
   return `      - ${JSON.stringify(before)}\n      + ${JSON.stringify(after)}`;
 }
@@ -194,7 +194,7 @@ function printReport({ differences, failed }) {
     console.log(`\n${pagePath}`);
     for (const d of items) {
       console.log(`  ${d.allowed ? "[allowed]" : "[FAIL]   "} ${d.field}`);
-      console.log(describeChange(d.before, d.after));
+      console.log(describeChange({ before: d.before, after: d.after }));
     }
   }
   const blocking = differences.filter((d) => !d.allowed).length;
@@ -207,8 +207,11 @@ function printReport({ differences, failed }) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.mode === "baseline") {
-    const snapshot = await takeSnapshot(args.baseOrigin, []);
-    writeSnapshot(args.dir, snapshot, args.baseOrigin);
+    const snapshot = await takeSnapshot({
+      baseOrigin: args.baseOrigin,
+      knownPaths: [],
+    });
+    writeSnapshot({ dir: args.dir, snapshot, baseOrigin: args.baseOrigin });
     console.log(
       `Baseline: ${Object.keys(snapshot.pages).length} URLs written to ${path.join(args.dir, SNAPSHOT_FILE)}`,
     );
@@ -218,12 +221,17 @@ async function main() {
     fs.readFileSync(path.join(args.dir, SNAPSHOT_FILE), "utf8"),
   );
   const allowList = JSON.parse(fs.readFileSync(args.allowList, "utf8"));
-  const current = await takeSnapshot(
-    args.baseOrigin,
-    Object.keys(baseline.pages),
-  );
-  if (args.out) writeSnapshot(args.out, current, args.baseOrigin);
-  const result = diffSnapshots(baseline, current, allowList);
+  const current = await takeSnapshot({
+    baseOrigin: args.baseOrigin,
+    knownPaths: Object.keys(baseline.pages),
+  });
+  if (args.out)
+    writeSnapshot({
+      dir: args.out,
+      snapshot: current,
+      baseOrigin: args.baseOrigin,
+    });
+  const result = diffSnapshots({ baseline, current, allowList });
   printReport(result);
   process.exitCode = result.failed ? 1 : 0;
 }

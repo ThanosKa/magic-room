@@ -151,7 +151,7 @@ const FAQS = [
 const H2 =
   "font-serif text-[clamp(34px,4.4vw,56px)] font-normal leading-[1.02] tracking-[-0.022em] text-balance";
 
-export default function PricingContent() {
+export function PricingContent() {
   const { user: clerkUser, isLoaded } = useHydratedUser();
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
@@ -174,8 +174,7 @@ export default function PricingContent() {
       } else {
         toast.error("Failed to create checkout session");
       }
-    } catch (error) {
-      console.error("Checkout error:", error);
+    } catch {
       toast.error("Failed to initiate purchase. Please try again.");
     } finally {
       setLoading(null);

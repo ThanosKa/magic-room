@@ -3,13 +3,13 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { IContextualLink } from "@/lib/seo/internal-links";
 
-interface RelatedLinksProps {
+type RelatedLinksProps = {
   heading: string;
   intro?: string;
   links: IContextualLink[];
   variant?: "cards" | "inline";
   className: string;
-}
+};
 
 /** Every anchor carries the target page's real query phrase, never "learn more" or "click here". */
 export function RelatedLinks({

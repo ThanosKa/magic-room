@@ -19,7 +19,7 @@ import { IContextualLink } from "@/lib/seo/internal-links";
 import { generateHref } from "@/lib/design-selection";
 import { FREE_SIGNUP_CREDITS, QUALITY_OPTIONS } from "@/lib/constants";
 
-interface DesignPageContentProps {
+type DesignPageContentProps = {
   page: IDesignPageData;
   themeData: IThemeData;
   roomData: IRoomData;
@@ -28,7 +28,7 @@ interface DesignPageContentProps {
   relatedBlogLinks?: IContextualLink[];
   comparisonLinks?: IContextualLink[];
   moreDesignLinks?: IContextualLink[];
-}
+};
 
 const STEPS = [
   {

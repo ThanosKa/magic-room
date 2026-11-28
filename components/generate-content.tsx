@@ -30,7 +30,7 @@ import {
 } from "@/components/generate/tool-messages";
 import type { Quality, RoomType, Theme } from "@/types";
 
-export default function GenerateContent() {
+export function GenerateContent() {
   return (
     <AuthGuard>
       <GenerateTool />

@@ -1,14 +1,14 @@
 import React from "react";
 import Link from "next/link";
 
-interface BreadcrumbItem {
+type BreadcrumbItem = {
   name: string;
   href: string;
-}
+};
 
-interface BreadcrumbNavProps {
+type BreadcrumbNavProps = {
   items: BreadcrumbItem[];
-}
+};
 
 export function BreadcrumbNav({ items }: BreadcrumbNavProps) {
   return (

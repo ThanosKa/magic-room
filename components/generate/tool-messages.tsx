@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import type { DesignAnswer } from "@/lib/design-request";
 import { cn, formatCredits } from "@/lib/utils";
 
-export interface ToolMessage {
+export type ToolMessage = {
   tone: "error" | "info";
   title: string;
   text: string;
   action?:
     | { label: string; href: string }
     | { label: string; onClick: () => void };
-}
+};
 
 export const PHOTO_MESSAGES = {
   tooLarge: {

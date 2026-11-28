@@ -1,6 +1,7 @@
 import { Metadata } from "next";
-import { pricingMetadata, aggregateOfferSchema } from "@/lib/seo";
-import PricingContent from "@/components/pricing-content";
+import { pricingMetadata } from "@/lib/seo/metadata";
+import { aggregateOfferSchema } from "@/lib/seo/schema";
+import { PricingContent } from "@/components/pricing-content";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = pricingMetadata();

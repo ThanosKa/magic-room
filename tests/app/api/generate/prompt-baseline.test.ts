@@ -8,13 +8,13 @@ import baseline from "./__fixtures__/prompt-baseline.json";
 
 type AuthResult = Awaited<ReturnType<typeof auth>>;
 
-interface BaselineEntry {
+type BaselineEntry = {
   theme: string;
   roomType: string;
   quality: "standard" | "premium";
   customPrompt: string | null;
   prompt: string;
-}
+};
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),

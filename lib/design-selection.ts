@@ -1,10 +1,10 @@
 import { isRoomType, isTheme } from "@/lib/constants";
 import { RoomType, Theme } from "@/types";
 
-export interface DesignSelection {
+export type DesignSelection = {
   theme?: Theme;
   roomType?: RoomType;
-}
+};
 
 const STYLE_PARAM = "style";
 const ROOM_PARAM = "room";

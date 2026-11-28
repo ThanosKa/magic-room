@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 
-export interface FaqSectionItem {
+export type FaqSectionItem = {
   question: string;
   answer: string;
-}
+};
 
-interface FAQSectionProps {
+type FAQSectionProps = {
   items: FaqSectionItem[];
   label?: string;
   heading?: ReactNode;
   id?: string;
-}
+};
 
 export function FAQSection({
   items,

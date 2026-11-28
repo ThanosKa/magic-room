@@ -15,11 +15,11 @@ const proseClasses = cn(
   "[&_a]:text-ink [&_a]:underline [&_a]:decoration-ink/30 [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a]:transition-[text-decoration-color] [&_a]:duration-160 [&_a]:ease-out [&_a]:hover:decoration-ink motion-reduce:[&_a]:transition-none",
 );
 
-interface LegalPageProps {
+type LegalPageProps = {
   title: string;
   updated: string;
   children: React.ReactNode;
-}
+};
 
 export function LegalPage({ title, updated, children }: LegalPageProps) {
   return (

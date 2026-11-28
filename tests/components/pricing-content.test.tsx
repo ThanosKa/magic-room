@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import PricingContent from "@/components/pricing-content";
+import { PricingContent } from "@/components/pricing-content";
 
 vi.mock("@clerk/nextjs", () => ({
   useUser: () => ({ isLoaded: false, isSignedIn: undefined, user: undefined }),

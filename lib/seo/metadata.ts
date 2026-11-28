@@ -13,7 +13,7 @@ const ENTRY_PACK = CREDIT_PACKAGES[0];
 const ENTRY_PRICE = `€${(ENTRY_PACK.priceCents / 100).toFixed(2)}`;
 const ENTRY_PER_DESIGN = `€${(ENTRY_PACK.priceCents / 100 / ENTRY_PACK.credits).toFixed(2)}`;
 
-interface CreateMetadataInput {
+type CreateMetadataInput = {
   title?: string | { absolute: string };
   description?: string;
   path?: string;
@@ -25,7 +25,7 @@ interface CreateMetadataInput {
     height: number;
     alt: string;
   };
-}
+};
 
 export function createMetadata(input?: CreateMetadataInput): Metadata {
   const title = input?.title;

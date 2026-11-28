@@ -31,11 +31,11 @@ const COMPACT_AFTER = 40;
 const FULL_BEFORE = 20;
 const SHRINK = 0.09;
 
-interface BarFit {
+type BarFit = {
   inset: number;
   scale: number;
   radius: number;
-}
+};
 
 function useBarFit(bar: RefObject<HTMLDivElement | null>) {
   const [fit, setFit] = useState<BarFit | null>(null);

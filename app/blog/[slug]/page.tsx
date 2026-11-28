@@ -15,9 +15,9 @@ import {
 import { BlogPostContent } from "@/components/seo/blog-post-content";
 import { JsonLd } from "@/components/seo/json-ld";
 
-interface Props {
+type Props = {
   params: Promise<{ slug: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return getAllBlogSlugs().map((slug) => ({ slug }));

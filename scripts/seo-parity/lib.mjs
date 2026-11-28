@@ -14,13 +14,13 @@ export function extractPageRecord({ path, baseOrigin, hops, headers, html }) {
     .filter((hop) => hop.location)
     .map((hop) => ({
       status: hop.status,
-      location: redirectTarget(hop.location, baseOrigin),
+      location: redirectTarget({ location: hop.location, baseOrigin }),
     }));
   const meta = (name) =>
     doc.querySelector(`meta[name="${name}"]`)?.getAttribute("content") ?? null;
 
-  return normaliseDeep(
-    {
+  return normaliseDeep({
+    value: {
       path,
       status: hops[0].status,
       redirects,
@@ -39,20 +39,20 @@ export function extractPageRecord({ path, baseOrigin, hops, headers, html }) {
         doc.querySelectorAll('script[type="application/ld+json"]'),
         (el) => JSON.parse(el.textContent ?? "null"),
       ),
-      internalLinks: internalLinks(doc, baseOrigin),
+      internalLinks: internalLinks({ doc, baseOrigin }),
       bodyText: visibleText(doc.body),
     },
     baseOrigin,
-  );
+  });
 }
 
-function redirectTarget(location, baseOrigin) {
+function redirectTarget({ location, baseOrigin }) {
   const url = new URL(location, `${baseOrigin}/`);
   if (url.origin === baseOrigin) return url.pathname + url.search;
   return url.origin + url.pathname;
 }
 
-export function normaliseString(value, baseOrigin) {
+export function normaliseString({ value, baseOrigin }) {
   return value
     .split(baseOrigin)
     .join("")
@@ -80,13 +80,13 @@ const PAGE_FIELDS = [
   "bodyText",
 ];
 
-export function diffSnapshots(baseline, current, allowList) {
+export function diffSnapshots({ baseline, current, allowList }) {
   const differences = [];
-  const report = (path, field, before, after) =>
+  const report = ({ path, field, before, after }) =>
     differences.push({
       path,
       field,
-      allowed: isAllowed(allowList, path, field),
+      allowed: isAllowed({ allowList, path, field }),
       before,
       after,
     });
@@ -94,30 +94,41 @@ export function diffSnapshots(baseline, current, allowList) {
   for (const [path, before] of Object.entries(baseline.pages)) {
     const after = current.pages[path];
     if (!after) {
-      report(path, "page", "crawled", "missing");
+      report({ path, field: "page", before: "crawled", after: "missing" });
       continue;
     }
     for (const field of PAGE_FIELDS) {
-      if (!sameValue(field, before[field], after[field])) {
-        report(path, field, before[field], after[field]);
+      if (!sameValue({ field, before: before[field], after: after[field] })) {
+        report({ path, field, before: before[field], after: after[field] });
       }
     }
   }
   for (const path of Object.keys(current.pages)) {
-    if (!baseline.pages[path]) report(path, "page", "missing", "crawled");
+    if (!baseline.pages[path])
+      report({ path, field: "page", before: "missing", after: "crawled" });
   }
   if (JSON.stringify(baseline.sitemap) !== JSON.stringify(current.sitemap)) {
-    report("/sitemap.xml", "sitemap", baseline.sitemap, current.sitemap);
+    report({
+      path: "/sitemap.xml",
+      field: "sitemap",
+      before: baseline.sitemap,
+      after: current.sitemap,
+    });
   }
   if (baseline.robotsTxt !== current.robotsTxt) {
-    report("/robots.txt", "robotsTxt", baseline.robotsTxt, current.robotsTxt);
+    report({
+      path: "/robots.txt",
+      field: "robotsTxt",
+      before: baseline.robotsTxt,
+      after: current.robotsTxt,
+    });
   }
   return { differences, failed: differences.some((d) => !d.allowed) };
 }
 
 const WHITESPACE_INSENSITIVE = new Set(["h1", "bodyText"]);
 
-function sameValue(field, before, after) {
+function sameValue({ field, before, after }) {
   const key = (value) => {
     const json = JSON.stringify(value) ?? "undefined";
     return WHITESPACE_INSENSITIVE.has(field) ? json.replace(/\s+/g, "") : json;
@@ -125,21 +136,21 @@ function sameValue(field, before, after) {
   return key(before) === key(after);
 }
 
-function isAllowed(allowList, path, field) {
+function isAllowed({ allowList, path, field }) {
   return allowList.some(
     (entry) => entry.path === path && entry.fields.includes(field),
   );
 }
 
-function normaliseDeep(value, baseOrigin) {
-  if (typeof value === "string") return normaliseString(value, baseOrigin);
+function normaliseDeep({ value, baseOrigin }) {
+  if (typeof value === "string") return normaliseString({ value, baseOrigin });
   if (Array.isArray(value))
-    return value.map((item) => normaliseDeep(item, baseOrigin));
+    return value.map((item) => normaliseDeep({ value: item, baseOrigin }));
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
-        normaliseDeep(item, baseOrigin),
+        normaliseDeep({ value: item, baseOrigin }),
       ]),
     );
   }
@@ -148,7 +159,7 @@ function normaliseDeep(value, baseOrigin) {
 
 const QUERY_INSENSITIVE_PATHS = new Set(["/generate"]);
 
-function internalLinks(doc, baseOrigin) {
+function internalLinks({ doc, baseOrigin }) {
   const internal = new Set([baseOrigin, ...SITE_ORIGINS]);
   const paths = new Set();
   for (const a of doc.querySelectorAll("a[href]")) {

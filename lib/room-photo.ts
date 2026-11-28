@@ -3,11 +3,11 @@ const RESIZE_MAX_DIMENSION = 1536;
 
 export const MAX_PHOTO_FILE_SIZE = 20 * 1024 * 1024;
 
-export interface RoomPhoto {
+export type RoomPhoto = {
   dataUrl: string;
   width: number;
   height: number;
-}
+};
 
 function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

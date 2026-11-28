@@ -3,14 +3,14 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
-interface CtaSectionProps {
+type CtaSectionProps = {
   heading: string;
   subtext: string;
   primaryLabel?: string;
   primaryHref?: string;
   secondaryLabel?: string;
   secondaryHref?: string;
-}
+};
 
 export function CtaSection({
   heading,

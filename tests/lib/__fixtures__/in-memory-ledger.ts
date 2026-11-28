@@ -7,13 +7,13 @@ import type {
 
 type TransactionType = "purchase" | "usage" | "bonus" | "refund";
 
-export interface LedgerRow {
+export type LedgerRow = {
   userId: string;
   type: TransactionType;
   amount: number;
   stripePaymentId?: string;
   metadata?: Record<string, unknown>;
-}
+};
 
 type FailingFunction =
   | "deductCreditsWithUsage"

@@ -1,43 +1,43 @@
-export interface IDesignTip {
+export type IDesignTip = {
   title: string;
   description: string;
-}
+};
 
-export interface IThemeData {
+export type IThemeData = {
   name: string;
   slug: string;
   tagline: string;
   description: string;
   tips: IDesignTip[];
   keywords: string[];
-}
+};
 
-export interface IRoomConsideration {
+export type IRoomConsideration = {
   title: string;
   description: string;
-}
+};
 
-export interface IRoomData {
+export type IRoomData = {
   name: string;
   slug: string;
   description: string;
   considerations: IRoomConsideration[];
   keywords: string[];
-}
+};
 
-export interface IFaqItem {
+export type IFaqItem = {
   question: string;
   answer: string;
-}
+};
 
-export interface IDeepDiveSection {
+export type IDeepDiveSection = {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
   table?: { headers: string[]; rows: string[][] };
-}
+};
 
-export interface IDesignPageData {
+export type IDesignPageData = {
   slug: string;
   theme: string;
   roomType: string;
@@ -49,7 +49,7 @@ export interface IDesignPageData {
   faqs: IFaqItem[];
   keywords: string[];
   deepDive?: IDeepDiveSection[];
-}
+};
 
 export const THEME_DATA: Record<string, IThemeData> = {
   modern: {

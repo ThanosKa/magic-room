@@ -61,5 +61,3 @@ const consoleDestination: DestinationStream = {
 export const logger = useConsoleDestination
   ? pino(options, consoleDestination)
   : pino(options);
-
-export default logger;

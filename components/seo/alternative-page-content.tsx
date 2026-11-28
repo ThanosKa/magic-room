@@ -32,13 +32,13 @@ import {
   Split,
 } from "@/components/seo/comparison-layout";
 
-interface AlternativePageContentProps {
+type AlternativePageContentProps = {
   competitor: ICompetitorData;
   otherCompetitors?: ICompetitorData[];
   vsCompetitors?: ICompetitorData[];
   designLinks?: IContextualLink[];
   blogLinks?: IContextualLink[];
-}
+};
 
 export function AlternativePageContent({
   competitor,

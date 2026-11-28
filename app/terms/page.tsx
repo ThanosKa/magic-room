@@ -5,7 +5,7 @@ import {
   legalContactClass,
   legalLeadClass,
 } from "@/components/legal-page";
-import { termsMetadata } from "@/lib/seo";
+import { termsMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = termsMetadata();
 

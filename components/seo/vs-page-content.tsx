@@ -30,11 +30,11 @@ import {
   Split,
 } from "@/components/seo/comparison-layout";
 
-interface VsRow {
+type VsRow = {
   feature: string;
   magicRoom: string;
   competitor: string;
-}
+};
 
 function buildVsRows(competitor: ICompetitorData): VsRow[] {
   return [
@@ -66,13 +66,13 @@ function buildVsRows(competitor: ICompetitorData): VsRow[] {
   ];
 }
 
-interface VsPageContentProps {
+type VsPageContentProps = {
   competitor: ICompetitorData;
   otherCompetitors?: ICompetitorData[];
   vsSiblings?: ICompetitorData[];
   designLinks?: IContextualLink[];
   blogLinks?: IContextualLink[];
-}
+};
 
 export function VsPageContent({
   competitor,

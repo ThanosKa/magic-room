@@ -4,14 +4,14 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface DesignTileProps {
+type DesignTileProps = {
   href: string;
   image: string;
   title: string;
   description: string;
   sizes: string;
   aspect?: string;
-}
+};
 
 export function DesignTile({
   href,

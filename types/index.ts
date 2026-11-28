@@ -32,24 +32,24 @@ export type Theme =
 
 export type Quality = "standard" | "premium" | "ultra";
 
-export interface IDesignOptions {
+export type IDesignOptions = {
   roomType: RoomType;
   theme: Theme;
   quality: Quality;
   customPrompt?: string;
   imageUrl: string;
-}
+};
 
-export interface IGenerationResult {
+export type IGenerationResult = {
   id: string;
   status: "starting" | "processing" | "succeeded" | "failed" | "canceled";
   outputUrls?: string[];
   error?: string;
   createdAt?: string;
   completedAt?: string;
-}
+};
 
-export interface IUser {
+export type IUser = {
   id: string;
   clerk_user_id: string;
   email: string;
@@ -58,9 +58,9 @@ export interface IUser {
   profile_image_url: string | null;
   created_at: string | null;
   updated_at: string | null;
-}
+};
 
-export interface ITransaction {
+export type ITransaction = {
   id: string;
   userId: string;
   type: "purchase" | "usage" | "bonus" | "refund";
@@ -68,39 +68,39 @@ export interface ITransaction {
   stripePaymentId?: string;
   metadata?: Record<string, unknown>;
   createdAt: string;
-}
+};
 
-export interface ICreditPackage {
+export type ICreditPackage = {
   id: string;
   name: string;
   credits: number;
   priceCents: number;
   stripePriceId: string;
   active: boolean;
-}
+};
 
-export interface IGenerateRequest {
+export type IGenerateRequest = {
   imageUrl: string;
   roomType: RoomType;
   theme: Theme;
   quality?: Quality;
   customPrompt?: string;
-}
+};
 
-export interface IGenerateResponse {
+export type IGenerateResponse = {
   success: boolean;
   predictionId?: string;
   outputUrls?: string[];
   error?: string;
-}
+};
 
-export interface ICheckoutResponse {
+export type ICheckoutResponse = {
   url?: string;
   sessionId?: string;
   error?: string;
-}
+};
 
-export interface IStripeWebhookEvent {
+export type IStripeWebhookEvent = {
   type: string;
   data: {
     object: {
@@ -110,4 +110,4 @@ export interface IStripeWebhookEvent {
       metadata?: Record<string, string>;
     };
   };
-}
+};

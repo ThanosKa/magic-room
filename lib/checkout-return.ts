@@ -9,12 +9,12 @@ export function readCheckoutReturn(
   return null;
 }
 
-interface WaitOptions {
+type WaitOptions = {
   readCredits: () => Promise<number>;
   delaysMs?: number[];
   sleep?: (ms: number) => Promise<void>;
   signal?: AbortSignal;
-}
+};
 
 const sleepFor = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));

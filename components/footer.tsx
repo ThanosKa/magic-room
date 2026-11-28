@@ -7,11 +7,11 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { BrandMark } from "@/components/brand-mark";
 import { SiteStatus } from "@/components/site-status";
 
-interface FooterLink {
+type FooterLink = {
   href: string;
   label: string;
   newTab?: true;
-}
+};
 
 const PRODUCT: FooterLink[] = [
   { href: "/", label: "Home" },

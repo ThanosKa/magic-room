@@ -21,13 +21,13 @@ import { isPriorityDesignSlug } from "@/lib/seo/priority-pages";
 const RELATED_CARD_CLASS =
   "group block rounded-xl border border-line p-5 transition-[border-color,background-color,transform] duration-200 ease-out hover:border-ink/30 hover:bg-paper-2 active:scale-[0.98] motion-reduce:transition-none";
 
-interface GalleryItem {
+type GalleryItem = {
   slug: string;
   theme: string;
   themeName: string;
   roomType: string;
   roomName: string;
-}
+};
 
 const ALL_ITEMS: GalleryItem[] = [
   {

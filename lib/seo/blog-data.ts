@@ -1,7 +1,7 @@
-export interface IFaqItem {
+export type IFaqItem = {
   question: string;
   answer: string;
-}
+};
 
 export type IBlogSection =
   | { type: "paragraph"; content: string }
@@ -13,7 +13,7 @@ export type IBlogSection =
   | { type: "table"; headers: string[]; rows: string[][] }
   | { type: "blockquote"; quote: string; attribution: string };
 
-export interface IBlogPost {
+export type IBlogPost = {
   slug: string;
   title: string;
   metaDescription: string;
@@ -26,7 +26,7 @@ export interface IBlogPost {
   sections: IBlogSection[];
   relatedDesignSlugs: string[];
   faqs?: IFaqItem[];
-}
+};
 
 export const BLOG_POSTS: IBlogPost[] = [
   {

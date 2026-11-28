@@ -6,13 +6,13 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface ErrorScreenProps {
+type ErrorScreenProps = {
   title: string;
   message: string;
   onRetry: () => void;
   digest?: string;
   className?: string;
-}
+};
 
 export function ErrorScreen({
   title,

@@ -1,6 +1,6 @@
 # Coding Standards
 
-The rules every diff in this repo is checked against. Writing code: every rule that touches the files you change holds before you finish. Reviewing: check the diff against every rule in turn. `@ts-ignore` is a lint error too. Lint enforces `any`, type assertions (`as const` aside), non-null `!`, `console`, exhaustive `switch`, positional parameters and comments: resolve each lint error in the code itself. `pnpm lint` stays at zero warnings.
+The rules every diff in this repo is checked against. Writing code: every rule that touches the files you change holds before you finish. Reviewing: check the diff against every rule in turn. `@ts-ignore` is a lint error too. Lint enforces `any`, type assertions (`as const` aside), non-null `!`, `console`, exhaustive `switch`, positional parameters, comments, `type` over `interface`, named exports, no barrel files, `@/` imports and kebab-case file names: resolve each lint error in the code itself. `pnpm lint` stays at zero warnings.
 
 ## API routes
 
@@ -19,10 +19,11 @@ The rules every diff in this repo is checked against. Writing code: every rule t
 
 ## TypeScript
 
-- Import internal modules through `@/*`. Relative paths are only for CSS and test fixtures.
+- Import internal modules through `@/*`. `../` is a lint error; `./` is for siblings and CSS. Tests import fixtures through `@/tests/...`.
 - Order imports external first, then internal.
-- Use `interface` for object shapes and `type` for unions and aliases.
-- Give domain models in `types/index.ts`, `lib/seo/pruned.ts` and the `lib/seo/*-data.ts` files an `I` prefix (`IUser`, `IBlogPost`). Props, store shapes and file-local interfaces carry no prefix.
+- Use `type` for every object shape, union and alias; `interface` is a lint error (one disable, in `types/react-css.d.ts`, where it augments React's `CSSProperties`).
+- Export by name. Default exports exist only where the framework reads them (Next.js page and layout files, `worker/index.ts`, config files). A file that only re-exports other files is a lint error: import from the real file.
+- Give domain models in `types/index.ts`, `lib/seo/pruned.ts` and the `lib/seo/*-data.ts` files an `I` prefix (`IUser`, `IBlogPost`). Props, store shapes and file-local types carry no prefix.
 - Name components in PascalCase, functions in camelCase, module constants in UPPER_SNAKE_CASE, files in kebab-case.
 - External data (requests, storage, third-party responses) enters as `unknown`, is parsed once with Zod into a named domain type, and is trusted from there on. Hand-write a type guard only where no schema fits.
 - A type guard, named `isX` or `hasX`, checks every property its return type claims.

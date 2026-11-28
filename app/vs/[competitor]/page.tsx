@@ -20,9 +20,9 @@ import {
 import { VsPageContent } from "@/components/seo/vs-page-content";
 import { JsonLd } from "@/components/seo/json-ld";
 
-interface Props {
+type Props = {
   params: Promise<{ competitor: string }>;
-}
+};
 
 export async function generateStaticParams() {
   return VS_SLUGS.map((slug) => ({ competitor: slug }));
