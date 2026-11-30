@@ -1,15 +1,16 @@
 "use client";
 
 import {
-  useEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from "react";
 import { ChevronDown, ChevronUp, Loader2, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { NOTE_MAX_LENGTH, QUALITY_OPTIONS } from "@/lib/constants";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { cn, formatCredits } from "@/lib/utils";
 import { useKeyboardInset } from "@/components/generate/use-keyboard-inset";
 import {
@@ -41,6 +42,41 @@ type ControlPanelProps = {
   className?: string;
 };
 
+function focusAndReveal(node: HTMLTextAreaElement | null) {
+  if (!node) return;
+  node.focus();
+  node.scrollIntoView?.({ block: "nearest" });
+}
+
+function ExpandedSheetEffects({
+  panelRef,
+  onEscape,
+}: {
+  panelRef: RefObject<HTMLElement | null>;
+  onEscape: () => void;
+}) {
+  useMountEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onEscape();
+    };
+    panel.addEventListener("keydown", onKeyDown);
+
+    const html = document.documentElement;
+    const lockScroll = !window.matchMedia?.(DESKTOP).matches;
+    const previous = html.style.overflow;
+    if (lockScroll) html.style.overflow = "hidden";
+
+    return () => {
+      panel.removeEventListener("keydown", onKeyDown);
+      if (lockScroll) html.style.overflow = previous;
+    };
+  });
+
+  return null;
+}
+
 export function ControlPanel({
   roomType,
   onRoomTypeChange,
@@ -70,53 +106,17 @@ export function ControlPanel({
   const panelRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const noteRef = useRef<HTMLTextAreaElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef<"note" | "toggle" | null>(null);
   const keyboardInset = useKeyboardInset(noteOpen && noteFocused);
   const cost = QUALITY_OPTIONS[quality].credits;
 
-  useEffect(() => {
-    const target =
-      focusNext.current === "note"
-        ? noteRef.current
-        : focusNext.current === "toggle"
-          ? toggleRef.current
-          : null;
-    focusNext.current = null;
-    target?.focus();
-    if (target === noteRef.current)
-      noteRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [noteOpen]);
-
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!expanded || !panel) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setExpanded(false);
-    };
-    panel.addEventListener("keydown", onKeyDown);
-    return () => panel.removeEventListener("keydown", onKeyDown);
-  }, [expanded]);
-
-  useEffect(() => {
-    if (!expanded || window.matchMedia?.(DESKTOP).matches) return;
-    const html = document.documentElement;
-    const previous = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = previous;
-    };
-  }, [expanded]);
-
   const openNote = () => {
-    focusNext.current = "note";
     setNoteOpen(true);
   };
   const closeNote = () => {
-    focusNext.current = "toggle";
     setNoteFocused(false);
     setNoteOpen(false);
+    toggleRef.current?.focus();
   };
 
   const generate = () => {
@@ -137,6 +137,12 @@ export function ControlPanel({
         className,
       )}
     >
+      {expanded && (
+        <ExpandedSheetEffects
+          panelRef={panelRef}
+          onEscape={() => setExpanded(false)}
+        />
+      )}
       <aside
         ref={panelRef}
         data-control-panel
@@ -254,7 +260,7 @@ export function ControlPanel({
                       </span>
                     </div>
                     <Textarea
-                      ref={noteRef}
+                      ref={focusAndReveal}
                       id="generate-note"
                       value={note}
                       maxLength={NOTE_MAX_LENGTH}

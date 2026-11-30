@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 
 const BASE_SECONDS = 60;
@@ -16,18 +16,18 @@ function waitSteps(styleName: string) {
   ];
 }
 
+function subscribeToClock(onTick: () => void) {
+  const id = window.setInterval(onTick, 1000);
+  document.addEventListener("visibilitychange", onTick);
+  return () => {
+    window.clearInterval(id);
+    document.removeEventListener("visibilitychange", onTick);
+  };
+}
+
 function useElapsedSeconds(startedAt: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    const id = window.setInterval(tick, 1000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-  return Math.max(0, Math.floor((now - startedAt) / 1000));
+  const read = () => Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+  return useSyncExternalStore(subscribeToClock, read, read);
 }
 
 function clock(seconds: number): string {
