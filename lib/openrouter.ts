@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { logger } from "@/lib/logger";
 import { QUALITY_OPTIONS } from "@/lib/constants";
 import type { Quality, RoomType, Theme } from "@/types";
@@ -24,23 +25,39 @@ type GenerateParams = {
   signal?: AbortSignal;
 };
 
-type OpenRouterMessage = {
-  role: "user" | "assistant";
-  content:
-    | string
-    | Array<{ type: string; text?: string; image_url?: { url: string } }>;
-  images?: Array<{ type: string; image_url: { url: string } }>;
-};
+const imageUrlSchema = z
+  .looseObject({ url: z.string().optional().catch(undefined) })
+  .optional()
+  .catch(undefined);
 
-type OpenRouterResponse = {
-  choices: Array<{
-    message: OpenRouterMessage;
-  }>;
-  error?: {
-    message: string;
-    code: string;
-  };
-};
+const openRouterResponseSchema = z.looseObject({
+  choices: z
+    .array(
+      z.looseObject({
+        message: z.looseObject({
+          content: z
+            .union([
+              z.string(),
+              z.array(
+                z.looseObject({
+                  type: z.string().catch(""),
+                  text: z.string().optional().catch(undefined),
+                  image_url: imageUrlSchema,
+                }),
+              ),
+            ])
+            .optional()
+            .catch(undefined),
+          images: z
+            .array(z.looseObject({ image_url: imageUrlSchema }))
+            .optional()
+            .catch(undefined),
+        }),
+      }),
+    )
+    .optional(),
+  error: z.unknown(),
+});
 
 function topLevelKeys(text: string): string[] {
   try {
@@ -145,13 +162,15 @@ export async function generateDesign({
       throw new Error(`OpenRouter API error: ${response.status}`);
     }
 
-    const data: OpenRouterResponse = await response.json();
+    const rawData: unknown = await response.json();
+    const data = openRouterResponseSchema.parse(rawData);
 
     if (data.error) {
       logger.error(
         {
           responseKeys: Object.keys(data),
-          errorKeys: Object.keys(data.error),
+          errorKeys:
+            typeof data.error === "object" ? Object.keys(data.error) : [],
           duration,
         },
         "[OpenRouter] API returned error",
@@ -162,7 +181,7 @@ export async function generateDesign({
     const choice = data.choices?.[0];
     if (!choice) {
       logger.error(
-        { responseKeys: Object.keys(data ?? {}), duration },
+        { responseKeys: Object.keys(data), duration },
         "[OpenRouter] No choices in response",
       );
       throw new Error("No response from OpenRouter");
@@ -177,7 +196,7 @@ export async function generateDesign({
       textResponse = message.content;
     }
 
-    if (message.images && Array.isArray(message.images)) {
+    if (message.images) {
       for (const img of message.images) {
         if (img.image_url?.url) {
           images.push(img.image_url.url);
@@ -208,7 +227,7 @@ export async function generateDesign({
       logger.warn(
         {
           responseKeys: Object.keys(data),
-          responseSize: JSON.stringify(data).length,
+          responseSize: JSON.stringify(rawData).length,
           duration,
         },
         "[OpenRouter] No images in response",

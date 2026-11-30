@@ -8,6 +8,27 @@ function clean(text) {
   return (text ?? "").replace(/\s+/g, " ").trim();
 }
 
+/**
+ * @typedef {object} PageRecord
+ * @property {string} path
+ * @property {number} status
+ * @property {{ status: number; location: string }[]} redirects
+ * @property {string} finalPath
+ * @property {string | null} title
+ * @property {string | null} description
+ * @property {string | null} canonical
+ * @property {string | null} robotsMeta
+ * @property {string | null} xRobotsTag
+ * @property {string[]} h1
+ * @property {unknown[]} jsonLd
+ * @property {string[]} internalLinks
+ * @property {string} bodyText
+ */
+
+/**
+ * @param {{ path: string; baseOrigin: string; hops: { url: string; status: number; location: string | null }[]; headers: Record<string, string>; html: string }} input
+ * @returns {PageRecord}
+ */
 export function extractPageRecord({ path, baseOrigin, hops, headers, html }) {
   const doc = new JSDOM(html).window.document;
   const redirects = hops
@@ -80,6 +101,19 @@ const PAGE_FIELDS = [
   "bodyText",
 ];
 
+/**
+ * @typedef {object} Difference
+ * @property {string} path
+ * @property {string} field
+ * @property {boolean} allowed
+ * @property {unknown} before
+ * @property {unknown} after
+ */
+
+/**
+ * @param {{ baseline: any; current: any; allowList: any }} input
+ * @returns {{ differences: Difference[]; failed: boolean }}
+ */
 export function diffSnapshots({ baseline, current, allowList }) {
   const differences = [];
   const report = ({ path, field, before, after }) =>

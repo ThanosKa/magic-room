@@ -10,7 +10,8 @@ async function loadLoggerOnWorkers() {
 
 function loggedLine(consoleLog: { mock: { calls: unknown[][] } }) {
   expect(consoleLog.mock.calls).toHaveLength(1);
-  return JSON.parse(String(consoleLog.mock.calls[0][0]));
+  const line: unknown = JSON.parse(String(consoleLog.mock.calls[0][0]));
+  return line;
 }
 
 describe("logger on the Workers runtime", () => {

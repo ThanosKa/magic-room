@@ -1,4 +1,5 @@
-import type { IGenerateResponse, Quality, RoomType, Theme } from "@/types";
+import { z } from "zod";
+import type { Quality, RoomType, Theme } from "@/types";
 
 export type DesignAnswer =
   | { kind: "design"; id: string; outputUrls: string[] }
@@ -20,7 +21,14 @@ export type DesignChoices = {
   note?: string;
 };
 
-type GenerateBody = Partial<IGenerateResponse> & { resetAt?: unknown };
+const generateBodySchema = z.looseObject({
+  success: z.boolean().optional().catch(undefined),
+  predictionId: z.string().optional().catch(undefined),
+  outputUrls: z.array(z.string()).optional().catch(undefined),
+  resetAt: z.unknown(),
+});
+
+type GenerateBody = z.infer<typeof generateBodySchema>;
 
 function classify({
   status,
@@ -75,7 +83,10 @@ export async function requestDesign({
         ...(customPrompt ? { customPrompt } : {}),
       }),
     });
-    const body: GenerateBody = (await response.json().catch(() => null)) ?? {};
+    const json: unknown = await response.json().catch(() => null);
+    const body: GenerateBody = generateBodySchema.safeParse(json).data ?? {
+      resetAt: undefined,
+    };
     return classify({ status: response.status, ok: response.ok, body });
   } catch {
     return { kind: "offline" };

@@ -117,10 +117,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(200);
-      expect(data.success).toBe(true);
+      expect(data).toMatchObject({ success: true });
       expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
         userId: TEST_USER.id,
         amount: 1,
@@ -208,10 +208,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(200);
-      expect(data.success).toBe(true);
+      expect(data).toMatchObject({ success: true });
       expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
         userId: TEST_USER.id,
         amount: 2,
@@ -266,10 +266,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(402);
-      expect(data.error).toBe("Insufficient credits");
+      expect(data).toMatchObject({ error: "Insufficient credits" });
       expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
     });
   });
@@ -432,10 +432,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(400);
-      expect(data.error).toBe("Invalid input");
+      expect(data).toMatchObject({ error: "Invalid input" });
     });
 
     it("should reject when user has 0 credits", async () => {
@@ -456,10 +456,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(402);
-      expect(data.error).toBe("Insufficient credits");
+      expect(data).toMatchObject({ error: "Insufficient credits" });
     });
 
     it("should reject unauthorized requests", async () => {
@@ -477,10 +477,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(401);
-      expect(data.error).toBe("Unauthorized");
+      expect(data).toMatchObject({ error: "Unauthorized" });
     });
   });
 
@@ -505,10 +505,10 @@ describe("Generate Route - Quality Feature", () => {
       });
 
       const response = await POST(request);
-      const data = await response.json();
+      const data: unknown = await response.json();
 
       expect(response.status).toBe(429);
-      expect(data.error).toBe("Rate limit exceeded");
+      expect(data).toMatchObject({ error: "Rate limit exceeded" });
       expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
     });
   });

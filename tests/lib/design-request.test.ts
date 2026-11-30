@@ -9,13 +9,13 @@ const choices = {
 } as const;
 
 function answerWith(status: number, body: unknown, json = true) {
-  const fetchMock = vi.fn().mockResolvedValue({
+  const fetchMock = vi.fn<typeof fetch>().mockResolvedValue({
     ok: status >= 200 && status < 300,
     status,
     json: json
       ? async () => body
       : async () => Promise.reject(new SyntaxError("not json")),
-  });
+  } as Response);
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -103,16 +103,18 @@ describe("requestDesign", () => {
     await requestDesign({ ...choices, note: " warm light " });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("/api/generate");
-    expect(init.method).toBe("POST");
-    expect(init.headers).toEqual({ "Content-Type": "application/json" });
-    expect(JSON.parse(init.body)).toEqual({
+    expect(init?.method).toBe("POST");
+    expect(init?.headers).toEqual({ "Content-Type": "application/json" });
+    expect(JSON.parse(init?.body as string)).toEqual({
       base64Image: choices.photo,
       roomType: "bedroom",
       theme: "japandi",
       quality: "standard",
     });
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body).customPrompt).toBe(
-      "warm light",
-    );
+    expect(
+      JSON.parse(fetchMock.mock.calls[1][1]?.body as string),
+    ).toMatchObject({
+      customPrompt: "warm light",
+    });
   });
 });

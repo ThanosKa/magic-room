@@ -50,11 +50,21 @@ describe("designRoom", () => {
       images: ["data:image/png;base64,out"],
     });
 
-    const body = JSON.parse(
+    const body: unknown = JSON.parse(
       (fetchMock.mock.calls[0][1] as RequestInit).body as string,
     );
-    expect(body.model).toBe(QUALITY_OPTIONS.premium.model);
-    expect(body.messages[0].content[0].text).toContain("Japandi");
+    expect(body).toMatchObject({
+      model: QUALITY_OPTIONS.premium.model,
+      messages: [
+        {
+          content: expect.arrayContaining([
+            expect.objectContaining({
+              text: expect.stringContaining("Japandi"),
+            }),
+          ]),
+        },
+      ],
+    });
   });
 
   it("puts the note into the prompt", async () => {
@@ -67,10 +77,20 @@ describe("designRoom", () => {
 
     await designRoom({ req: { ...request, note: "add a big plant" } });
 
-    const body = JSON.parse(
+    const body: unknown = JSON.parse(
       (fetchMock.mock.calls[0][1] as RequestInit).body as string,
     );
-    expect(body.messages[0].content[0].text).toContain("add a big plant");
+    expect(body).toMatchObject({
+      messages: [
+        {
+          content: expect.arrayContaining([
+            expect.objectContaining({
+              text: expect.stringContaining("add a big plant"),
+            }),
+          ]),
+        },
+      ],
+    });
   });
 
   it("returns no-image with the provider's message when it answers with text only", async () => {

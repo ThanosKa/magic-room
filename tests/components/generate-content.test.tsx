@@ -192,6 +192,19 @@ function type(el: HTMLTextAreaElement, value: string) {
   });
 }
 
+function userRow(credits: number) {
+  return {
+    id: "u1",
+    clerk_user_id: "clerk_user_123",
+    email: "test@example.com",
+    credits,
+    name: null,
+    profile_image_url: null,
+    created_at: null,
+    updated_at: null,
+  };
+}
+
 const PHOTO = "data:image/png;base64,iVBORw==";
 const RESULT = "data:image/png;base64,UkVTVUxU";
 
@@ -232,7 +245,7 @@ function stubNetwork() {
     }
     if (url.startsWith("/api/user")) {
       return Promise.resolve(
-        new Response(JSON.stringify({ user: { id: "u1", credits: 4 } }), {
+        new Response(JSON.stringify({ user: userRow(4) }), {
           status: 200,
         }),
       );
@@ -581,10 +594,9 @@ function stubGenerate(
     if (url === "/api/generate") return answer();
     if (url.startsWith("/api/user")) {
       return Promise.resolve(
-        new Response(
-          JSON.stringify({ user: { id: "u1", credits: creditsAfter } }),
-          { status: 200 },
-        ),
+        new Response(JSON.stringify({ user: userRow(creditsAfter) }), {
+          status: 200,
+        }),
       );
     }
     return Promise.reject(new Error(`Unexpected request ${url}`));

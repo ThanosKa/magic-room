@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SignUpButton } from "@clerk/nextjs";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { CheckoutReturnNotice } from "@/components/checkout-return-notice";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
@@ -151,6 +152,8 @@ const FAQS = [
 const H2 =
   "font-serif text-[clamp(34px,4.4vw,56px)] font-normal leading-[1.02] tracking-[-0.022em] text-balance";
 
+const checkoutResponseSchema = z.object({ url: z.string().optional() });
+
 export function PricingContent() {
   const { user: clerkUser, isLoaded } = useHydratedUser();
   const router = useRouter();
@@ -167,10 +170,11 @@ export function PricingContent() {
         body: JSON.stringify({ packageId }),
       });
 
-      const data = await response.json();
+      const data: unknown = await response.json();
+      const parsed = checkoutResponseSchema.safeParse(data);
 
-      if (data.url) {
-        window.location.href = data.url;
+      if (parsed.success && parsed.data.url) {
+        window.location.href = parsed.data.url;
       } else {
         toast.error("Failed to create checkout session");
       }

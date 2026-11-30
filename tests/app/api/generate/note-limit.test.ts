@@ -105,10 +105,10 @@ describe("Generate Route - note length limit", () => {
 
   it("rejects a 501-character note without charging or calling the model", async () => {
     const response = await POST(generateRequest("x".repeat(501)));
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(400);
-    expect(data.error).toBe("Invalid input");
+    expect(data).toMatchObject({ error: "Invalid input" });
     expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
     expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
   });

@@ -77,7 +77,9 @@ function createInMemoryLedger() {
       amount,
       stripePaymentId,
       metadata,
-    }: Parameters<typeof createTransaction>[0]): Promise<LedgerRow | null> => {
+    }: Parameters<typeof createTransaction>[0]): Promise<
+      Awaited<ReturnType<typeof createTransaction>>
+    > => {
       if (await roundTrip("createTransaction")) return null;
       if (!balances.has(userId)) return null;
       if (type === "usage" && refusesUsageRow()) return null;
@@ -89,7 +91,15 @@ function createInMemoryLedger() {
         metadata,
       };
       rows.push(row);
-      return row;
+      return {
+        id: `transaction-${rows.length}`,
+        user_id: userId,
+        type,
+        amount,
+        stripe_payment_id: stripePaymentId ?? null,
+        metadata: metadata ?? null,
+        created_at: null,
+      };
     },
 
     grantPurchaseCredits: async ({

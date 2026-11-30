@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
       });
     }
 
-    const body = await request.json();
+    const body: unknown = await request.json();
     const parsed = CheckoutSchema.safeParse(body);
 
     if (!parsed.success) {
