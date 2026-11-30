@@ -2693,13 +2693,8 @@ export const COMBINATION_DEEP_DIVES: Record<string, IDeepDiveSection[]> = {
 function generateDesignPages(): IDesignPageData[] {
   const pages: IDesignPageData[] = [];
 
-  const themeKeys = Object.keys(THEME_DATA);
-  const roomKeys = Object.keys(ROOM_DATA);
-
-  for (const theme of themeKeys) {
-    for (const roomType of roomKeys) {
-      const themeData = THEME_DATA[theme];
-      const roomData = ROOM_DATA[roomType];
+  for (const [theme, themeData] of Object.entries(THEME_DATA)) {
+    for (const [roomType, roomData] of Object.entries(ROOM_DATA)) {
       const slug = `${themeData.slug}-${roomData.slug}`;
 
       const variantIndex = hashToIndex({
@@ -2709,12 +2704,18 @@ function generateDesignPages(): IDesignPageData[] {
       const override = META_OVERRIDES[slug];
       const title =
         override?.title ??
-        TITLE_TEMPLATES[variantIndex](themeData.name, roomData.name);
+        (TITLE_TEMPLATES[variantIndex] ?? TITLE_TEMPLATES[0])(
+          themeData.name,
+          roomData.name,
+        );
 
       const combinationIntro = COMBINATION_INTROS[slug];
       const metaDescription = clampDescription(
         override?.metaDescription ??
-          META_TEMPLATES[variantIndex](themeData.name, roomData.name),
+          (META_TEMPLATES[variantIndex] ?? META_TEMPLATES[0])(
+            themeData.name,
+            roomData.name,
+          ),
       );
 
       pages.push({

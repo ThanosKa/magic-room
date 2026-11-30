@@ -62,6 +62,9 @@ export default async function DesignSlugPage({ params }: Props) {
 
   const themeData = THEME_DATA[page.theme];
   const roomData = ROOM_DATA[page.roomType];
+  if (!themeData || !roomData) {
+    notFound();
+  }
 
   const otherThemes = getSiblingThemes({
     designSlug: slug,

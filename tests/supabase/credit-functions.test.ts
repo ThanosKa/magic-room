@@ -24,7 +24,9 @@ async function addUser(credits: number): Promise<string> {
          VALUES ('clerk_' || gen_random_uuid(), 'user@example.com', $1) RETURNING id`,
     [credits],
   );
-  return result.rows[0].id;
+  const row = result.rows[0];
+  if (!row) throw new Error("INSERT returned no user row");
+  return row.id;
 }
 
 async function balanceOf(userId: string): Promise<number> {
@@ -32,7 +34,9 @@ async function balanceOf(userId: string): Promise<number> {
     "SELECT credits FROM users WHERE id = $1",
     [userId],
   );
-  return result.rows[0].credits;
+  const row = result.rows[0];
+  if (!row) throw new Error(`no user row for ${userId}`);
+  return row.credits;
 }
 
 async function transactionsOf(userId: string) {
@@ -53,7 +57,9 @@ async function callBoolean(sql: string, params: unknown[]): Promise<boolean> {
     `SELECT ${sql} AS result`,
     params,
   );
-  return result.rows[0].result;
+  const row = result.rows[0];
+  if (!row) throw new Error("SELECT returned no row");
+  return row.result;
 }
 
 const UNKNOWN_USER = "00000000-0000-0000-0000-000000000000";
@@ -212,13 +218,15 @@ describe("execute rights", () => {
   it.each(signatures)(
     "%s runs for the service role only",
     async (signature) => {
-      const can = async (role: string) =>
-        (
-          await db.query<{ ok: boolean }>(
-            "SELECT has_function_privilege($1, $2, 'EXECUTE') AS ok",
-            [role, signature],
-          )
-        ).rows[0].ok;
+      const can = async (role: string) => {
+        const result = await db.query<{ ok: boolean }>(
+          "SELECT has_function_privilege($1, $2, 'EXECUTE') AS ok",
+          [role, signature],
+        );
+        const row = result.rows[0];
+        if (!row) throw new Error(`no privilege row for ${role}`);
+        return row.ok;
+      };
       expect(await can("service_role")).toBe(true);
       expect(await can("anon")).toBe(false);
       expect(await can("authenticated")).toBe(false);

@@ -308,8 +308,11 @@ describe("Generate tool", () => {
     ];
     for (const part of parts) expect(body.contains(part)).toBe(true);
     for (let i = 1; i < parts.length; i++) {
+      const before = parts[i - 1];
+      const after = parts[i];
+      if (!before || !after) throw new Error(`missing panel part ${i}`);
       expect(
-        parts[i - 1].compareDocumentPosition(parts[i]) &
+        before.compareDocumentPosition(after) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
@@ -580,7 +583,7 @@ describe("Generate tool", () => {
     click(generateButton());
     const runs = network.requests.filter((r) => r.url === "/api/generate");
     expect(runs).toHaveLength(2);
-    expect(runs[1].body).toMatchObject({ theme: "coastal" });
+    expect(runs[1]?.body).toMatchObject({ theme: "coastal" });
   });
 });
 
@@ -729,7 +732,7 @@ describe("Generate tool when something goes wrong", () => {
       (a) => a.textContent === "Buy credits",
     );
     expect(buy).toHaveLength(1);
-    expect(buy[0].getAttribute("href")).toBe("/pricing");
+    expect(buy[0]?.getAttribute("href")).toBe("/pricing");
   });
 
   it("still offers to buy credits after a 402 when the balance cannot be re-read", async () => {

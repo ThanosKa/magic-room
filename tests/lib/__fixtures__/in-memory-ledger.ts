@@ -40,6 +40,7 @@ function createInMemoryLedger() {
     const index = pendingFailures.findIndex((failure) => failure.fn === fn);
     if (index === -1) return null;
     const [failure] = pendingFailures.splice(index, 1);
+    if (!failure) return null;
     if (failure.mode === "throws") {
       throw new Error(`In-memory ledger: ${fn} threw`);
     }

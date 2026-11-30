@@ -108,10 +108,10 @@ export function HomeHero() {
             >
               <span className="relative -mb-[0.08em] inline-block overflow-hidden pb-[0.08em] pr-[0.06em] align-bottom">
                 <em
-                  key={current.slug}
+                  key={current?.slug}
                   className="inline-block animate-word-in italic"
                 >
-                  {`${current.name}.`}
+                  {`${current?.name ?? ""}.`}
                 </em>
               </span>
             </span>
@@ -210,7 +210,7 @@ export function HomeHero() {
                 {String(active + 1).padStart(2, "0")} /{" "}
                 {String(DIAL.length).padStart(2, "0")}
               </span>
-              <span>{current.name}</span>
+              <span>{current?.name}</span>
             </div>
 
             <figure className="absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-2.5 rounded-2xl bg-paper py-1.5 pl-1.5 pr-3.5 shadow-float sm:bottom-4 sm:left-4 sm:gap-3.5 sm:rounded-[20px] sm:py-2 sm:pl-2 sm:pr-5">

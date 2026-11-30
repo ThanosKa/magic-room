@@ -158,6 +158,7 @@ export default function DesignHubPage() {
 
         {themeKeys.map((theme) => {
           const themeData = THEME_DATA[theme];
+          if (!themeData) return null;
           const themePages = DESIGN_PAGES.filter(
             (p) => p.theme === theme && isPriorityDesignSlug(p.slug),
           );

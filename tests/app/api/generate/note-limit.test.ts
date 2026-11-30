@@ -99,7 +99,7 @@ describe("Generate Route - note length limit", () => {
 
     expect(response.status).toBe(200);
     expect(
-      vi.mocked(openrouterLib.generateDesign).mock.calls[0][0].prompt,
+      vi.mocked(openrouterLib.generateDesign).mock.calls[0]?.[0].prompt,
     ).toContain(note);
   });
 
