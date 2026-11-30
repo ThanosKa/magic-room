@@ -162,9 +162,10 @@ describe("Generate Route - Prompt Baseline", () => {
 
       expect(response.status).toBe(200);
       expect(openrouterLib.generateDesign).toHaveBeenCalledTimes(1);
-      const [{ prompt: sentPrompt, quality: sentQuality }] = vi.mocked(
-        openrouterLib.generateDesign,
-      ).mock.calls[0];
+      const [sent] =
+        vi.mocked(openrouterLib.generateDesign).mock.calls[0] ?? [];
+      if (!sent) throw new Error("generateDesign was not called");
+      const { prompt: sentPrompt, quality: sentQuality } = sent;
       expect(sentPrompt).toBe(entry.prompt);
       expect(sentQuality).toBe(entry.quality);
     },

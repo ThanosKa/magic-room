@@ -10,7 +10,7 @@ async function loadLoggerOnWorkers() {
 
 function loggedLine(consoleLog: { mock: { calls: unknown[][] } }) {
   expect(consoleLog.mock.calls).toHaveLength(1);
-  const line: unknown = JSON.parse(String(consoleLog.mock.calls[0][0]));
+  const line: unknown = JSON.parse(String(consoleLog.mock.calls[0]?.[0]));
   return line;
 }
 
@@ -45,7 +45,7 @@ describe("logger on the Workers runtime", () => {
       "request",
     );
 
-    const line = consoleLog.mock.calls[0][0];
+    const line = consoleLog.mock.calls[0]?.[0];
     expect(line).not.toContain("fake");
     expect(loggedLine(consoleLog)).toMatchObject({
       token: "[REDACTED]",
@@ -72,7 +72,7 @@ describe("logger on the Workers runtime", () => {
       "provider failed",
     );
 
-    expect(consoleLog.mock.calls[0][0]).not.toContain("fake");
+    expect(consoleLog.mock.calls[0]?.[0]).not.toContain("fake");
   });
 
   it("includes the error message and stack when logging a failure", async () => {

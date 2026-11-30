@@ -33,6 +33,7 @@ describe("waitForPurchasedCredits", () => {
     const calls: number[] = [];
     const read = async () => {
       const value = values[Math.min(calls.length, values.length - 1)];
+      if (value === undefined) throw new Error("balances() needs a value");
       calls.push(value);
       return value;
     };

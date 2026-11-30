@@ -36,7 +36,8 @@ function rotatingSlice<T>({
   const start = ((offset % items.length) + items.length) % items.length;
   const out: T[] = [];
   for (let i = 0; i < take; i += 1) {
-    out.push(items[(start + i) % items.length]);
+    const item = items[(start + i) % items.length];
+    if (item !== undefined) out.push(item);
   }
   return out;
 }

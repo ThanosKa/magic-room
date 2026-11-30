@@ -101,7 +101,7 @@ describe("requestDesign", () => {
     });
     await requestDesign({ ...choices, note: "  " });
     await requestDesign({ ...choices, note: " warm light " });
-    const [url, init] = fetchMock.mock.calls[0];
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("/api/generate");
     expect(init?.method).toBe("POST");
     expect(init?.headers).toEqual({ "Content-Type": "application/json" });
@@ -112,7 +112,7 @@ describe("requestDesign", () => {
       quality: "standard",
     });
     expect(
-      JSON.parse(fetchMock.mock.calls[1][1]?.body as string),
+      JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string),
     ).toMatchObject({
       customPrompt: "warm light",
     });

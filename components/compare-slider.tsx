@@ -100,9 +100,10 @@ export function CompareSlider({
       Home: 0,
       End: 100,
     };
-    if (!(e.key in next)) return;
+    const target = next[e.key];
+    if (target === undefined) return;
     e.preventDefault();
-    setPos(clamp(next[e.key]));
+    setPos(clamp(target));
   };
 
   return (

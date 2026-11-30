@@ -52,7 +52,7 @@ export function WaitState({
     at: Math.round(s.at * pace),
   }));
   const reached = steps.filter((s) => elapsed >= s.at);
-  const current = reached[reached.length - 1];
+  const current = reached.at(-1);
   const progress = Math.min(0.95, elapsed / expectedSeconds);
 
   return (
@@ -108,7 +108,7 @@ export function WaitState({
       </ol>
 
       <output className="sr-only" aria-live="polite">
-        {current.text}
+        {current?.text}
       </output>
 
       <p className="mt-4 border-t border-line pt-3 text-[13px] leading-snug text-ink-2">

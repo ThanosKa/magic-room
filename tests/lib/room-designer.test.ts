@@ -50,9 +50,9 @@ describe("designRoom", () => {
       images: ["data:image/png;base64,out"],
     });
 
-    const body: unknown = JSON.parse(
-      (fetchMock.mock.calls[0][1] as RequestInit).body as string,
-    );
+    const init: RequestInit | undefined = fetchMock.mock.calls[0]?.[1];
+    if (typeof init?.body !== "string") throw new Error("no request body sent");
+    const body: unknown = JSON.parse(init.body);
     expect(body).toMatchObject({
       model: QUALITY_OPTIONS.premium.model,
       messages: [
@@ -77,9 +77,9 @@ describe("designRoom", () => {
 
     await designRoom({ req: { ...request, note: "add a big plant" } });
 
-    const body: unknown = JSON.parse(
-      (fetchMock.mock.calls[0][1] as RequestInit).body as string,
-    );
+    const init: RequestInit | undefined = fetchMock.mock.calls[0]?.[1];
+    if (typeof init?.body !== "string") throw new Error("no request body sent");
+    const body: unknown = JSON.parse(init.body);
     expect(body).toMatchObject({
       messages: [
         {
