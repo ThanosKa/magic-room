@@ -154,6 +154,27 @@ const H2 =
 
 const checkoutResponseSchema = z.object({ url: z.string().optional() });
 
+async function startCheckout(packageId: string) {
+  try {
+    const response = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ packageId }),
+    });
+
+    const data: unknown = await response.json();
+    const parsed = checkoutResponseSchema.safeParse(data);
+
+    if (parsed.success && parsed.data.url) {
+      window.location.href = parsed.data.url;
+    } else {
+      toast.error("Failed to create checkout session");
+    }
+  } catch {
+    toast.error("Failed to initiate purchase. Please try again.");
+  }
+}
+
 export function PricingContent() {
   const { user: clerkUser, isLoaded } = useHydratedUser();
   const router = useRouter();
@@ -163,26 +184,8 @@ export function PricingContent() {
     if (!clerkUser) return;
 
     setLoading(packageId);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packageId }),
-      });
-
-      const data: unknown = await response.json();
-      const parsed = checkoutResponseSchema.safeParse(data);
-
-      if (parsed.success && parsed.data.url) {
-        window.location.href = parsed.data.url;
-      } else {
-        toast.error("Failed to create checkout session");
-      }
-    } catch {
-      toast.error("Failed to initiate purchase. Please try again.");
-    } finally {
-      setLoading(null);
-    }
+    await startCheckout(packageId);
+    setLoading(null);
   };
 
   return (

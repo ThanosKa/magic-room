@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useUserStore } from "@/stores/user-store";
@@ -28,7 +28,7 @@ import {
   ToolMessageView,
   type ToolMessage,
 } from "@/components/generate/tool-messages";
-import type { Quality, RoomType, Theme } from "@/types";
+import type { IGenerationResult, Quality, RoomType, Theme } from "@/types";
 
 export function GenerateContent() {
   return (
@@ -36,6 +36,60 @@ export function GenerateContent() {
       <GenerateTool />
     </AuthGuard>
   );
+}
+
+type DesignOutcome = {
+  generation: IGenerationResult | null;
+  message: ToolMessage | null;
+  balanceRead: boolean;
+};
+
+async function runDesignRequest({
+  choices,
+  cost,
+  signedIn,
+  refreshUser,
+  signInAgain,
+}: {
+  choices: Parameters<typeof requestDesign>[0];
+  cost: number;
+  signedIn: boolean;
+  refreshUser: () => Promise<void>;
+  signInAgain: () => void;
+}): Promise<DesignOutcome> {
+  try {
+    const answer = await requestDesign(choices);
+
+    if (answer.kind === "design") {
+      return {
+        generation: {
+          id: answer.id,
+          status: "succeeded",
+          outputUrls: answer.outputUrls,
+        },
+        message: null,
+        balanceRead: false,
+      };
+    }
+    if (answer.kind === "not-enough-credits" && signedIn) {
+      await refreshUser();
+      const balanceCoversCost = useUserStore.getState().credits >= cost;
+      return {
+        generation: null,
+        message: balanceCoversCost
+          ? messageFor({ answer, cost, signInAgain })
+          : null,
+        balanceRead: true,
+      };
+    }
+    return {
+      generation: null,
+      message: messageFor({ answer, cost, signInAgain }),
+      balanceRead: false,
+    };
+  } catch {
+    return { generation: null, message: NETWORK_MESSAGE, balanceRead: false };
+  }
 }
 
 function GenerateTool() {
@@ -82,94 +136,55 @@ function GenerateTool() {
   useEffect(() => {
     choicesRef.current = { theme, roomType };
   }, [theme, roomType]);
-  const signInAgain = useCallback(
-    () => signOut({ redirectUrl: generateHref(choicesRef.current) }),
-    [signOut],
-  );
+  const signInAgain = () => {
+    void signOut({ redirectUrl: generateHref(choicesRef.current) });
+  };
 
-  const showPhoto = useCallback(() => {
+  const showPhoto = () => {
     const el = photoRef.current;
     if (!el || el.getBoundingClientRect().top >= 0) return;
     el.scrollIntoView({
       block: "start",
       behavior: reducedMotion ? "auto" : "smooth",
     });
-  }, [reducedMotion]);
+  };
 
-  const handleFile = useCallback(
-    async (file: File) => {
-      if (file.size > MAX_PHOTO_FILE_SIZE) {
-        setMessage(PHOTO_MESSAGES.tooLarge);
-        return;
-      }
-      try {
-        const prepared = await prepareRoomPhoto(file);
-        setActiveGeneration(null);
-        setPhoto(prepared);
-        setMessage(null);
-      } catch {
-        setMessage(PHOTO_MESSAGES.unreadable);
-      }
-    },
-    [setActiveGeneration],
-  );
+  const handleFile = async (file: File) => {
+    if (file.size > MAX_PHOTO_FILE_SIZE) {
+      setMessage(PHOTO_MESSAGES.tooLarge);
+      return;
+    }
+    try {
+      const prepared = await prepareRoomPhoto(file);
+      setActiveGeneration(null);
+      setPhoto(prepared);
+      setMessage(null);
+    } catch {
+      setMessage(PHOTO_MESSAGES.unreadable);
+    }
+  };
 
-  const handleGenerate = useCallback(async () => {
+  const handleGenerate = async () => {
     if (!photo || isGenerating || credits < cost) return;
 
     setMessage(null);
     setGenerationStartedAt(Date.now());
     requestAnimationFrame(showPhoto);
 
-    const failure = { cost, signInAgain };
-    let balanceRead = false;
-    try {
-      const answer = await requestDesign({
-        photo: photo.dataUrl,
-        roomType,
-        theme,
-        quality,
-        note,
-      });
+    const outcome = await runDesignRequest({
+      choices: { photo: photo.dataUrl, roomType, theme, quality, note },
+      cost,
+      signedIn: Boolean(clerkUser?.id),
+      refreshUser,
+      signInAgain,
+    });
+    if (outcome.generation) setActiveGeneration(outcome.generation);
+    if (outcome.message) setMessage(outcome.message);
+    setGenerationStartedAt(null);
+    if (!outcome.balanceRead && clerkUser?.id) void refreshUser();
+  };
 
-      if (answer.kind === "design") {
-        setActiveGeneration({
-          id: answer.id,
-          status: "succeeded",
-          outputUrls: answer.outputUrls,
-        });
-      } else if (answer.kind === "not-enough-credits" && clerkUser?.id) {
-        await refreshUser();
-        balanceRead = true;
-        if (useUserStore.getState().credits >= cost) {
-          setMessage(messageFor({ answer, ...failure }));
-        }
-      } else {
-        setMessage(messageFor({ answer, ...failure }));
-      }
-    } catch {
-      setMessage(NETWORK_MESSAGE);
-    } finally {
-      setGenerationStartedAt(null);
-      if (!balanceRead && clerkUser?.id) void refreshUser();
-    }
-  }, [
-    photo,
-    isGenerating,
-    credits,
-    cost,
-    note,
-    roomType,
-    theme,
-    quality,
-    setActiveGeneration,
-    clerkUser,
-    refreshUser,
-    showPhoto,
-    signInAgain,
-  ]);
-
-  const handleDownload = useCallback(async () => {
+  const handleDownload = async () => {
     if (!resultUrl) return;
     try {
       const blob = await (await fetch(resultUrl)).blob();
@@ -184,7 +199,7 @@ function GenerateTool() {
     } catch {
       setMessage(DOWNLOAD_FAILED_MESSAGE);
     }
-  }, [resultUrl, theme, roomType]);
+  };
 
   return (
     <div

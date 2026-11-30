@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PRUNED_NOINDEX_PATHS, PRUNED_REDIRECTS } from "./lib/seo/pruned";
 
 const nextConfig: NextConfig = {
+  reactCompiler: true,
   // https://github.com/cloudflare/vinext/blob/main/docs/caching.mdx (generateMetadata output stays in the initial <head>)
   htmlLimitedBots: /.*/,
   images: { qualities: [75] },

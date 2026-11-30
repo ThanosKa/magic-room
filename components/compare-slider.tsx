@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  memo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent,
-} from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -156,7 +150,7 @@ export function CompareSlider({
   );
 }
 
-const CompareLayer = memo(function CompareLayer({
+function CompareLayer({
   image,
   sizes,
   priority,
@@ -179,4 +173,4 @@ const CompareLayer = memo(function CompareLayer({
       onError={() => setFailed(image.src)}
     />
   );
-});
+}

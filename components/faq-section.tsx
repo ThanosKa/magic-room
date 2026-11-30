@@ -5,6 +5,12 @@ export type FaqSectionItem = {
   answer: string;
 };
 
+const DEFAULT_HEADING = (
+  <>
+    Asked <em>often.</em>
+  </>
+);
+
 type FAQSectionProps = {
   items: FaqSectionItem[];
   label?: string;
@@ -15,11 +21,7 @@ type FAQSectionProps = {
 export function FAQSection({
   items,
   label = "Questions",
-  heading = (
-    <>
-      Asked <em>often.</em>
-    </>
-  ),
+  heading = DEFAULT_HEADING,
   id = "faq-title",
 }: FAQSectionProps) {
   return (
