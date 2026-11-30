@@ -13,6 +13,7 @@ export interface ICompetitorData {
     slug: string;
     name: string;
     searchName?: string;
+    metaDescription?: string;
     website: string;
     description: string;
     pros: string[];
@@ -191,6 +192,8 @@ export const COMPETITORS: ICompetitorData[] = [
         slug: "reimaginehome",
         name: "Reimagine Home",
         searchName: "REimagineHome",
+        metaDescription:
+            "Reimagine Home costs $14 to $99 a month; Magic Room is €9.99 once for 20 credits that never expire. Side by side on price, photo storage and free trial.",
         website: "reimaginehome.ai",
         description:
             "Reimagine Home is an AI interior design tool that offers room redesign, virtual renovation, and landscape design features. It focuses on providing a range of AI-powered home transformation tools in a single platform.",
