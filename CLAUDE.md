@@ -27,10 +27,24 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 
 ## Before working on
 
-- Any code (writing, editing or reviewing a diff) → read `CODING_STANDARDS.md`
 - Credits, the generate route, prompts, model slugs, Stripe or Clerk webhooks, the rate limit, database schema or migrations → read `.claude/docs/credits-and-webhooks.md`
 - UI, styling or animation → read `.claude/docs/design-system.md`
 - Site copy, metadata, SEO pages, the sitemap, redirects or pruning, `public/llms*.txt`, `public/pricing.md` → read `.claude/docs/seo-and-copy.md`
+
+## Code conventions
+
+- Data access is Supabase (service-role client in `lib/supabase.ts`); multi-write changes go through SQL functions called with `.rpc()`, because the client has no transactions.
+- Open every API route with `await auth()` from Clerk and return 401 without a `userId`; `proxy.ts` does not cover `/api/*`. Webhook routes authenticate by signature through `lib/webhook-intake.ts` (`receiveStripeEvent`, `receiveClerkEvent`), which verifies the raw body before parsing.
+- Resolve the user with `ensureUserExists(clerkUserId)`, which survives a missed Clerk webhook; `getUserByClerkId` alone left new users stuck on "User not found" in production.
+- Scope every query on a user's rows by that resolved user: the service-role client bypasses row-level security, so app code is the only access check.
+- Parse every request body with a Zod schema via `safeParse` and return 400 `{ error: "Invalid input", issues }`. Other errors are `{ error: string }` with the matching status; 402 means not enough credits, and a 500 says `"Internal server error"` while the real error goes to the log.
+- Log through `logger` (`lib/logger.ts`, Pino) with the context first. `console` stays out of app code; `lib/logger.ts` itself writes through the console on the Workers runtime. Keep secrets and image data out of log context.
+- Show every failure to the user in plain language: generate tool messages live in `components/generate/tool-messages.tsx`, elsewhere a `sonner` toast.
+- Domain models in `types/index.ts`, `lib/seo/pruned.ts` and `lib/seo/*-data.ts` carry an `I` prefix (`IUser`, `IBlogPost`); props, store shapes and file-local types do not.
+- Read Clerk's user with `useHydratedUser` (`hooks/use-hydrated-user.ts`) for anything that changes rendered markup: plain `useUser` reports the user on the first client render and causes hydration error #418.
+- Format a date that appears in markup with a fixed `timeZone` (post dates: `formatPostDate` in `lib/seo/post-date.ts`). The Worker renders in UTC and the browser in the visitor's zone, so a bare `toLocaleDateString` printed the day before for visitors in the Americas and caused hydration error #418 on every blog post.
+- One Zustand store per domain in `stores/`, plain `create()` with no middleware. Persistent data lives in Supabase, component-only state in React hooks.
+- Tests: mock external services (Supabase, Upstash, OpenRouter, Stripe, Clerk) with `vi.mock`; run everything else for real.
 
 ## Git
 
