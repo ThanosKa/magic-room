@@ -51,7 +51,7 @@ async function handleGenerate(request: Request): Promise<Response> {
     }
     logger.info({ userId: clerkUserId }, "[Generate] User authenticated");
 
-    const body = await request.json();
+    const body: unknown = await request.json();
     const parsed = GenerateSchema.safeParse(body);
 
     if (!parsed.success) {

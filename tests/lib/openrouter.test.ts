@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { generateDesign } from "@/lib/openrouter";
 import { logger } from "@/lib/logger";
 
@@ -8,7 +9,10 @@ vi.mock("@/lib/logger", () => ({
 
 function sentModels(fetchMock: ReturnType<typeof vi.fn>): string[] {
   return fetchMock.mock.calls.map(
-    ([, init]) => JSON.parse((init as RequestInit).body as string).model,
+    ([, init]) =>
+      z
+        .object({ model: z.string() })
+        .parse(JSON.parse((init as RequestInit).body as string)).model,
   );
 }
 
