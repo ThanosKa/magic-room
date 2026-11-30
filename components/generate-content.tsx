@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useUserStore } from "@/stores/user-store";
@@ -133,9 +133,14 @@ function GenerateTool() {
   const canGenerate = photo !== null && !isGenerating && credits >= cost;
 
   const choicesRef = useRef({ theme, roomType });
-  useEffect(() => {
-    choicesRef.current = { theme, roomType };
-  }, [theme, roomType]);
+  const chooseRoomType = (value: RoomType) => {
+    choicesRef.current.roomType = value;
+    setRoomType(value);
+  };
+  const chooseTheme = (value: Theme) => {
+    choicesRef.current.theme = value;
+    setTheme(value);
+  };
   const signInAgain = () => {
     void signOut({ redirectUrl: generateHref(choicesRef.current) });
   };
@@ -250,9 +255,9 @@ function GenerateTool() {
 
       <ControlPanel
         roomType={roomType}
-        onRoomTypeChange={setRoomType}
+        onRoomTypeChange={chooseRoomType}
         theme={theme}
-        onThemeChange={setTheme}
+        onThemeChange={chooseTheme}
         quality={quality}
         onQualityChange={setQuality}
         note={note}

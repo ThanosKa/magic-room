@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import type { RefObject } from "react";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 
 export function useReveal(root: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+  useMountEffect(() => {
     const el = root.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     el.classList.add("reveal-ready");
@@ -20,5 +21,5 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
     );
     el.querySelectorAll("[data-reveal]").forEach((t) => io.observe(t));
     return () => io.disconnect();
-  }, [root]);
+  });
 }

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type RefObject,
-} from "react";
+import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
@@ -14,6 +8,7 @@ import { useUserStore } from "@/stores/user-store";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn, formatCredits } from "@/lib/utils";
 
@@ -39,10 +34,12 @@ type BarFit = {
 
 function useBarFit(bar: RefObject<HTMLDivElement | null>) {
   const [fit, setFit] = useState<BarFit | null>(null);
+  const [live, setLive] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     const el = bar.current;
     if (!el) return;
+    let frame = 0;
     const items = Array.from(el.children).filter(
       (child): child is HTMLElement =>
         child instanceof HTMLElement && child.hasAttribute("data-bar-item"),
@@ -66,6 +63,11 @@ function useBarFit(bar: RefObject<HTMLDivElement | null>) {
         scale: width ? (width - 2 * inset) / width : 1,
         radius: el.clientHeight / 2,
       };
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => setLive(true));
+        });
+      }
       setFit((prev) =>
         prev &&
         prev.inset === next.inset &&
@@ -80,10 +82,13 @@ function useBarFit(bar: RefObject<HTMLDivElement | null>) {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     items.forEach((i) => ro.observe(i));
-    return () => ro.disconnect();
-  }, [bar]);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  });
 
-  return fit;
+  return { fit, live };
 }
 
 function isCurrent({ pathname, href }: { pathname: string; href: string }) {
@@ -122,6 +127,37 @@ function Credits({
   );
 }
 
+function MenuOpenEffects({
+  burgerRef,
+  onDismiss,
+}: {
+  burgerRef: RefObject<HTMLButtonElement | null>;
+  onDismiss: () => void;
+}) {
+  useMountEffect(() => {
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      onDismiss();
+      burgerRef.current?.focus();
+    };
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const onMq = () => mq.matches && onDismiss();
+
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
+  });
+
+  return null;
+}
+
 export function Header() {
   const { isSignedIn, isLoaded } = useHydratedUser();
   const pathname = usePathname();
@@ -134,10 +170,10 @@ export function Header() {
   const [past, setPast] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const fit = useBarFit(barRef);
+  const { fit, live } = useBarFit(barRef);
   const reduced = usePrefersReducedMotion();
 
-  useEffect(() => {
+  useMountEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 8);
@@ -146,14 +182,7 @@ export function Header() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const [live, setLive] = useState(false);
-  useEffect(() => {
-    if (!fit || live) return;
-    const id = requestAnimationFrame(() => setLive(true));
-    return () => cancelAnimationFrame(id);
-  }, [fit, live]);
+  });
 
   const compact = past && !reduced && fit !== null && fit.inset > 0;
   const shift = (dir: 1 | -1): CSSProperties | undefined =>
@@ -171,28 +200,6 @@ export function Header() {
   const slide =
     live &&
     "transition-transform duration-400 ease-out motion-reduce:transition-none";
-
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpenOn(null);
-      burgerRef.current?.focus();
-    };
-    const mq = window.matchMedia(DESKTOP_QUERY);
-    const onMq = () => mq.matches && setOpenOn(null);
-
-    window.addEventListener("keydown", onKey);
-    mq.addEventListener("change", onMq);
-    return () => {
-      document.documentElement.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
-      mq.removeEventListener("change", onMq);
-    };
-  }, [open]);
 
   return (
     <header className="sticky top-0 z-40 px-3 pb-1.5 pt-2 sm:px-6 sm:pb-2 sm:pt-3 lg:px-12">
@@ -308,6 +315,7 @@ export function Header() {
         </div>
       </div>
 
+      {open && <MenuOpenEffects burgerRef={burgerRef} onDismiss={close} />}
       {open && (
         <div
           id="site-menu"

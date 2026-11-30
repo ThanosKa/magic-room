@@ -1,18 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
 import { useUser } from "@clerk/nextjs";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { useUserStore } from "@/stores/user-store";
+
+function RefreshUserOnce() {
+  const refreshUser = useUserStore((s) => s.refreshUser);
+  useMountEffect(() => {
+    void refreshUser();
+  });
+  return null;
+}
 
 export function UserDataProvider({ children }: { children: React.ReactNode }) {
   const { user: clerkUser, isLoaded } = useUser();
-  const { refreshUser } = useUserStore();
+  const clerkUserId = clerkUser?.id;
 
-  useEffect(() => {
-    if (isLoaded && clerkUser?.id) {
-      void refreshUser();
-    }
-  }, [isLoaded, clerkUser?.id, refreshUser]);
-
-  return <>{children}</>;
+  return (
+    <>
+      {isLoaded && clerkUserId && <RefreshUserOnce key={clerkUserId} />}
+      {children}
+    </>
+  );
 }
