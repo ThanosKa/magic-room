@@ -5,7 +5,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 ## Navigation
 
 - `lib/constants.ts`: the single source for quality tiers (credits, OpenRouter model, wait time), credit packs, room types, styles and the rate limit.
-- `lib/supabase.ts`: service-role client plus every user and credit query.
+- `lib/supabase.ts`: service-role client plus every user and credit query. `types/database.ts` types its tables and SQL functions: change it with the migration.
 - `proxy.ts`: Clerk protection for pages (`/generate`). It lets `/api/*` through, so each API route authenticates itself.
 - `lib/seo/`: data and helpers behind the marketing pages, which live in `app/` and `components/seo/`.
 - `tests/`: mirrors the source tree. Vitest collects only `tests/**/*.test.{ts,tsx}`.
@@ -20,7 +20,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 - Run tests once with `pnpm test:run`; `pnpm test` is watch mode.
 - `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite): no database needed, never point it at a real one.
 - `pnpm test:coverage` fails today: `@vitest/coverage-v8` is not installed.
-- Before declaring done, run `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm test:run`. Lint is Oxlint (`.oxlintrc.json`, which extends `tooling/oxlint/base.json`, `style.json` and `bugs.json`; type-aware rules on; custom rules in `tooling/oxlint/plugins/`) and the formatter is oxfmt (`.oxfmtrc.json`). `tooling/` is a copy of the home repo's shared setup, so change it there too. `pnpm format` and `pnpm lint:fix` fix what they can.
+- Before declaring done, run `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm test:run`. Lint is Oxlint (`.oxlintrc.json`, which extends `tooling/oxlint/base.json`, `style.json`, `bugs.json` and `unsafe.json`; type-aware rules on; custom rules in `tooling/oxlint/plugins/`) and the formatter is oxfmt (`.oxfmtrc.json`). `tooling/` is a copy of the home repo's shared setup, so change it there too. `pnpm format` and `pnpm lint:fix` fix what they can.
 - A `pnpm typecheck` error that points only into `.next/types/` is a stale generated file: run `pnpm build`, then run typecheck again.
 - Leave to the developer: `scripts/generate-design-images.mjs` and `scripts/test-image-gen.mjs` (spend OpenRouter money, overwrite `public/images/designs`), `scripts/indexnow.mjs` (submits the live sitemap, after a deploy to the Worker).
 

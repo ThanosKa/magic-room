@@ -1,6 +1,6 @@
 # Coding Standards
 
-The rules every diff in this repo is checked against. Writing code: every rule that touches the files you change holds before you finish. Reviewing: check the diff against every rule in turn. `@ts-ignore` is a lint error too. Lint enforces `any`, type assertions (`as const` aside; tests are exempt), non-null `!` (tests are exempt), floating and misused promises, deprecated APIs, `console`, exhaustive `switch`, positional parameters, comments, `type` over `interface`, named exports, no barrel files, `@/` imports and kebab-case file names: resolve each lint error in the code itself. `pnpm lint` stays at zero warnings.
+The rules every diff in this repo is checked against. Writing code: every rule that touches the files you change holds before you finish. Reviewing: check the diff against every rule in turn. `@ts-ignore` is a lint error too. Lint enforces `any`, written or hidden (a value typed `any`, such as the result of `res.json()` or `JSON.parse`, used before a parse), type assertions (`as const` aside; tests are exempt), non-null `!` (tests are exempt), floating and misused promises, deprecated APIs, `console`, exhaustive `switch`, positional parameters, comments, `type` over `interface`, named exports, no barrel files, `@/` imports and kebab-case file names: resolve each lint error in the code itself. `pnpm lint` stays at zero warnings.
 
 ## API routes
 
