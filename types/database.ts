@@ -10,11 +10,6 @@ type TransactionRow = {
   created_at: string | null;
 };
 
-/**
- * The tables and SQL functions the app reads and writes, as
- * `supabase/migrations/` defines them. Passed to `createClient` so every
- * query result is typed instead of `any`. Keep it in step with the migrations.
- */
 export type Database = {
   public: {
     Tables: {

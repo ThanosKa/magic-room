@@ -8,6 +8,7 @@ const useConsoleDestination = isWorkerRuntime || !isDev;
 
 const options: LoggerOptions = {
   level: process.env.LOG_LEVEL || (isDev ? "debug" : "info"),
+  // oxlint-disable-next-line local/no-comments -- the Workers runtime offers no worker threads, which pino transports need
   // https://getpino.io/#/docs/transports (pino-pretty runs in a worker thread, which the Workers runtime does not offer)
   ...(isDev &&
     !isWorkerRuntime && {
@@ -50,6 +51,7 @@ const options: LoggerOptions = {
   },
 };
 
+// oxlint-disable-next-line local/no-comments -- pino's default destination calls fs.writeSync, which throws on Workers
 // https://developers.cloudflare.com/workers/runtime-apis/nodejs/fs/ (pino's default destination calls fs.writeSync, which throws on Workers)
 const consoleDestination: DestinationStream = {
   write(line) {

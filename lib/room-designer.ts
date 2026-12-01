@@ -19,10 +19,6 @@ export type RoomDesign =
         | { kind: "provider-error"; cause: unknown };
     };
 
-/**
- * Turns the User's choices into one Design result. Never throws for a failed
- * Design: it returns the images or a tagged failure. `cause` is for logs only.
- */
 export async function designRoom({
   req,
   signal,

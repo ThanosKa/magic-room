@@ -11,7 +11,6 @@ type RelatedLinksProps = {
   className: string;
 };
 
-/** Every anchor carries the target page's real query phrase, never "learn more" or "click here". */
 export function RelatedLinks({
   heading,
   intro,

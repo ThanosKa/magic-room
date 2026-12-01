@@ -31,7 +31,6 @@ function WaitForPurchasedCredits() {
   return null;
 }
 
-/** Must sit inside <Suspense>: it reads the query string. */
 export function CheckoutReturnNotice() {
   const searchParams = useSearchParams();
   const [status, setStatus] = useState(() => readCheckoutReturn(searchParams));

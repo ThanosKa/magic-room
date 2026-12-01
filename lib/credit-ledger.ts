@@ -27,12 +27,6 @@ export type Charge = {
   generationId: string;
 };
 
-/**
- * Charges the User and writes the `usage` row in one step (both or neither),
- * then runs the work. Every failure after the Charge (a failed result, or an
- * exception from the work) gets exactly one Refund attempt. An exception from
- * the Charge itself is not caught: nothing was charged, so the caller handles it.
- */
 export async function spendCredits<T, F>({
   charge,
   work,
@@ -84,10 +78,6 @@ export type PurchaseGrant = {
   metadata: Record<string, unknown>;
 };
 
-/**
- * Adds a purchase's credits and writes its `purchase` row, at most once per
- * payment id (`grant_purchase_credits`, migration 004).
- */
 export async function grantPurchase(
   purchase: PurchaseGrant,
 ): Promise<"granted" | "already-granted" | "failed"> {
