@@ -34,7 +34,7 @@ Never commit sensitive information like API keys, passwords, or personal data. U
 
 Before you begin, ensure you have:
 
-- Node.js 20 or higher
+- Node.js 26 (`.nvmrc`)
 - pnpm package manager
 - Git
 - Accounts for: Clerk, Supabase, Stripe, OpenRouter, Upstash Redis
