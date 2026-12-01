@@ -19,11 +19,6 @@ type WaitOptions = {
 const sleepFor = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/**
- * After a paid return, the Stripe webhook may add the credits a few seconds
- * after the buyer lands. Reads the balance now, then again after each delay,
- * and stops as soon as it grows. Resolves with the last balance read.
- */
 export async function waitForPurchasedCredits({
   readCredits,
   delaysMs = [1500, 3000, 5000, 8000],

@@ -22,7 +22,6 @@ function ReportOnce({ error }: { error: Error }) {
   return null;
 }
 
-/** Reports `error` once, and again for each new error object the same boundary shows. */
 export function ReportError({ error }: { error: Error }) {
   return <ReportOnce key={keyOf(error)} error={error} />;
 }

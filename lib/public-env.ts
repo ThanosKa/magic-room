@@ -4,7 +4,6 @@ const REQUIRED_PUBLIC_ENV = [
   "NEXT_PUBLIC_SUPABASE_URL",
 ] as const;
 
-/** Lists what is wrong with the build's public env; empty when it is fine. */
 export function findPublicEnvProblems(
   env: Record<string, string | undefined>,
 ): string[] {

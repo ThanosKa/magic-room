@@ -72,7 +72,8 @@ export async function getCheckoutSession(sessionId: string) {
   }
 }
 
-/** Async on purpose: the sync constructEvent throws on Workers, whose crypto is async only. */
+// oxlint-disable-next-line local/no-comments -- Workers crypto is async only, so Stripe's sync constructEvent throws there
+// Async on purpose: the sync constructEvent throws on Workers, whose crypto is async only.
 export function parseWebhookEvent({
   body,
   signature,

@@ -62,7 +62,6 @@ function classify({
   return { kind: "failed" };
 }
 
-/** Ask for one design and say what came back. Never throws. */
 export async function requestDesign({
   photo,
   roomType,

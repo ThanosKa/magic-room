@@ -17,6 +17,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 ## Commands
 
 - pnpm only (version pinned by `packageManager`). Scripts are in `package.json`.
+- Comments are banned by lint (`local/no-comments`): delete them and let names say it. One stays only for a constraint an outside vendor or platform forces, with an `oxlint-disable-next-line local/no-comments -- <reason>` line above it.
 - Run tests once with `pnpm test:run`; `pnpm test` is watch mode.
 - `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite): no database needed, never point it at a real one.
 - `pnpm test:coverage` fails today: `@vitest/coverage-v8` is not installed.

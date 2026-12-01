@@ -20,7 +20,6 @@ type RateLimitResult = {
   resetAt?: number;
 };
 
-/** Throws when Redis cannot be reached. Always allows when NODE_ENV is development. */
 export async function checkRateLimit(userId: string): Promise<RateLimitResult> {
   if (process.env.NODE_ENV === "development") {
     return { success: true, remaining: RATE_LIMIT };
