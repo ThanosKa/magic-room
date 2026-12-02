@@ -1,9 +1,9 @@
 ---
 name: Bug Report
 about: Create a report to help us improve
-title: '[BUG] '
-labels: ['bug', 'triage']
-assignees: ''
+title: "[BUG] "
+labels: ["bug", "triage"]
+assignees: ""
 ---
 
 ## Bug Summary
@@ -39,6 +39,7 @@ assignees: ''
 ## Additional Context
 
 **Add any other context about the problem here. Include things like:**
+
 - When did this start happening?
 - Does this happen consistently or intermittently?
 - Any recent changes that might be related?

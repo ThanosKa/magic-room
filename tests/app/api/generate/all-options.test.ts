@@ -57,7 +57,8 @@ const TEST_USER = {
   updated_at: new Date().toISOString(),
 };
 
-const TEST_BASE64_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const TEST_BASE64_IMAGE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 const NEW_THEMES = [
   "japandi",
@@ -88,13 +89,17 @@ function generateRequest(body: Record<string, unknown>): Request {
 
 function sentPrompt(): string {
   expect(openrouterLib.generateDesign).toHaveBeenCalledTimes(1);
-  return vi.mocked(openrouterLib.generateDesign).mock.calls[0][0].prompt;
+  const [params] = vi.mocked(openrouterLib.generateDesign).mock.calls[0] ?? [];
+  if (!params) throw new Error("generateDesign was not called");
+  return params.prompt;
 }
 
 describe("Generate Route - all 14 styles and 14 room types", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(auth).mockResolvedValue({ userId: TEST_USER.clerk_user_id } as AuthResult);
+    vi.mocked(auth).mockResolvedValue({
+      userId: TEST_USER.clerk_user_id,
+    } as AuthResult);
     vi.mocked(redisLib.checkRateLimit).mockResolvedValue({
       success: true,
       remaining: 99,
@@ -108,42 +113,68 @@ describe("Generate Route - all 14 styles and 14 room types", () => {
     });
   });
 
-  it.each(NEW_THEMES)("accepts the %s style and describes it in the prompt", async (theme) => {
-    const response = await POST(generateRequest({ roomType: "living-room", theme }));
+  it.each(NEW_THEMES)(
+    "accepts the %s style and describes it in the prompt",
+    async (theme) => {
+      const response = await POST(
+        generateRequest({ roomType: "living-room", theme }),
+      );
 
-    expect(response.status).toBe(200);
-    expect(sentPrompt()).not.toContain(`with ${theme} style`);
-  });
+      expect(response.status).toBe(200);
+      expect(sentPrompt()).not.toContain(`with ${theme} style`);
+    },
+  );
 
-  it.each(NEW_ROOM_TYPES)("accepts the %s room type and describes it in the prompt", async (roomType) => {
-    const response = await POST(generateRequest({ roomType, theme: "modern" }));
+  it.each(NEW_ROOM_TYPES)(
+    "accepts the %s room type and describes it in the prompt",
+    async (roomType) => {
+      const response = await POST(
+        generateRequest({ roomType, theme: "modern" }),
+      );
 
-    expect(response.status).toBe(200);
-    expect(sentPrompt()).not.toContain(`into ${roomType} with`);
-  });
+      expect(response.status).toBe(200);
+      expect(sentPrompt()).not.toContain(`into ${roomType} with`);
+    },
+  );
 
   it("accepts a new style combined with a new room type", async () => {
     const response = await POST(
-      generateRequest({ roomType: "nursery", theme: "japandi", quality: "premium" })
+      generateRequest({
+        roomType: "nursery",
+        theme: "japandi",
+        quality: "premium",
+      }),
     );
 
     expect(response.status).toBe(200);
-    expect(vi.mocked(openrouterLib.generateDesign).mock.calls[0][0].quality).toBe("premium");
+    expect(
+      vi.mocked(openrouterLib.generateDesign).mock.calls[0]?.[0].quality,
+    ).toBe("premium");
   });
 
-  it.each(["gothic", "Japandi", "", "japandi "])("rejects the unknown style %j", async (theme) => {
-    const response = await POST(generateRequest({ roomType: "bedroom", theme }));
+  it.each(["gothic", "Japandi", "", "japandi "])(
+    "rejects the unknown style %j",
+    async (theme) => {
+      const response = await POST(
+        generateRequest({ roomType: "bedroom", theme }),
+      );
 
-    expect(response.status).toBe(400);
-    expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
-    expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(400);
+      expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
+      expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
+    },
+  );
 
-  it.each(["garage", "Bedroom", "", "walk_in_closet"])("rejects the unknown room type %j", async (roomType) => {
-    const response = await POST(generateRequest({ roomType, theme: "japandi" }));
+  it.each(["garage", "Bedroom", "", "walk_in_closet"])(
+    "rejects the unknown room type %j",
+    async (roomType) => {
+      const response = await POST(
+        generateRequest({ roomType, theme: "japandi" }),
+      );
 
-    expect(response.status).toBe(400);
-    expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
-    expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(400);
+      expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
+      expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
+    },
+  );
 });

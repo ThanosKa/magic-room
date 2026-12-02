@@ -5,7 +5,7 @@ import {
   legalContactClass,
   legalLeadClass,
 } from "@/components/legal-page";
-import { privacyMetadata } from "@/lib/seo";
+import { privacyMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = privacyMetadata();
 
@@ -69,9 +69,9 @@ export default function PrivacyPage() {
             are automatically deleted after 2 hours
           </li>
           <li>
-            <strong>Processing</strong>: Images are sent directly to
-            OpenRouter (Google Gemini or OpenAI, depending on the quality you
-            choose) for processing (in-memory only)
+            <strong>Processing</strong>: Images are sent directly to OpenRouter
+            (Google Gemini or OpenAI, depending on the quality you choose) for
+            processing (in-memory only)
           </li>
           <li>
             <strong>Results</strong>: Generated designs are returned as base64
@@ -121,9 +121,9 @@ export default function PrivacyPage() {
         <h3>4.3 OpenRouter, Google & OpenAI (AI Processing)</h3>
         <p>
           Your room images are sent to OpenRouter, which routes them to
-          Google&apos;s Gemini models (Quick and Pro) or OpenAI&apos;s image model
-          (Ultra) for processing. Images are processed in-memory
-          and not stored. See{" "}
+          Google&apos;s Gemini models (Quick and Pro) or OpenAI&apos;s image
+          model (Ultra) for processing. Images are processed in-memory and not
+          stored. See{" "}
           <a
             href="https://openrouter.ai/privacy"
             target="_blank"

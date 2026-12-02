@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { isRoomType, isTheme, ROOM_TYPE_IDS, ROOM_TYPES, THEME_IDS, THEMES } from "@/lib/constants";
+import {
+  isRoomType,
+  isTheme,
+  ROOM_TYPE_IDS,
+  ROOM_TYPES,
+  THEME_IDS,
+  THEMES,
+} from "@/lib/constants";
 
 describe("room type and theme ids", () => {
   it("lists every room type and theme once, in display order", () => {

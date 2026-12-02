@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useSyncExternalStore, type CSSProperties, type FocusEvent } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type FocusEvent,
+} from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -20,7 +25,11 @@ const DIAL = [
   { slug: "mediterranean", name: "Mediterranean" },
 ];
 
-const STRIP = ["1 free design, no card", "30 s to 2 min per run", "from €0.25 a design"];
+const STRIP = [
+  "1 free design, no card",
+  "30 s to 2 min per run",
+  "from €0.25 a design",
+];
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
@@ -54,7 +63,8 @@ export function HomeHero() {
 
   const onBlur = (e: FocusEvent<HTMLDivElement>) => {
     const next = e.relatedTarget;
-    if (!(next instanceof Node && e.currentTarget.contains(next))) setFocused(false);
+    if (!(next instanceof Node && e.currentTarget.contains(next)))
+      setFocused(false);
   };
 
   const current = DIAL[active];
@@ -74,19 +84,34 @@ export function HomeHero() {
               className="mb-[22px] flex w-fit animate-rise items-center gap-2.5 rounded-full bg-ink/5 py-[7px] pl-3 pr-3.5 font-sans text-[13px] font-medium leading-normal tracking-[-0.005em] text-ink-2 sm:mb-7"
               style={delay(60)}
             >
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-accent"
+              />
               AI interior design
             </span>{" "}
-            <span className="block animate-rise lg:whitespace-nowrap" style={delay(160)}>
+            <span
+              className="block animate-rise lg:whitespace-nowrap"
+              style={delay(160)}
+            >
               Any room,
             </span>{" "}
-            <span className="block animate-rise lg:whitespace-nowrap" style={delay(260)}>
+            <span
+              className="block animate-rise lg:whitespace-nowrap"
+              style={delay(260)}
+            >
               restyled as
             </span>{" "}
-            <span className="block animate-rise lg:whitespace-nowrap" style={delay(360)}>
+            <span
+              className="block animate-rise lg:whitespace-nowrap"
+              style={delay(360)}
+            >
               <span className="relative -mb-[0.08em] inline-block overflow-hidden pb-[0.08em] pr-[0.06em] align-bottom">
-                <em key={current.slug} className="inline-block animate-word-in italic">
-                  {`${current.name}.`}
+                <em
+                  key={current?.slug}
+                  className="inline-block animate-word-in italic"
+                >
+                  {`${current?.name ?? ""}.`}
                 </em>
               </span>
             </span>
@@ -96,8 +121,9 @@ export function HomeHero() {
             className="mt-5 max-w-[30rem] animate-rise text-base leading-[1.55] tracking-[-0.01em] text-ink-2 sm:mt-7 sm:text-[17px] lg:[@media(max-height:760px)]:mt-5"
             style={delay(480)}
           >
-            Upload one photo of your room and get a redesign in under a minute. Fourteen styles,
-            fourteen room types, no subscription, and your photo is never stored.
+            Upload one photo of your room and get a redesign in under a minute.
+            Fourteen styles, fourteen room types, no subscription, and your
+            photo is never stored.
           </p>
 
           <div
@@ -160,7 +186,11 @@ export function HomeHero() {
                   aria-hidden={!isActive}
                   className={cn(
                     "absolute inset-0",
-                    isActive ? "z-[2] animate-wipe" : i === prev ? "z-[1]" : "z-0 opacity-0",
+                    isActive
+                      ? "z-[2] animate-wipe"
+                      : i === prev
+                        ? "z-[1]"
+                        : "z-0 opacity-0",
                   )}
                 >
                   <Image
@@ -177,9 +207,10 @@ export function HomeHero() {
 
             <div className="absolute left-3 top-3 z-[5] inline-flex items-center gap-2.5 rounded-full bg-paper/80 py-[7px] pl-3 pr-3.5 text-[13px] font-medium text-ink backdrop-blur-md sm:left-4 sm:top-4">
               <span className="text-xs tabular-nums text-ink-3">
-                {String(active + 1).padStart(2, "0")} / {String(DIAL.length).padStart(2, "0")}
+                {String(active + 1).padStart(2, "0")} /{" "}
+                {String(DIAL.length).padStart(2, "0")}
               </span>
-              <span>{current.name}</span>
+              <span>{current?.name}</span>
             </div>
 
             <figure className="absolute bottom-3 left-3 z-[5] m-0 flex items-center gap-2.5 rounded-2xl bg-paper py-1.5 pl-1.5 pr-3.5 shadow-float sm:bottom-4 sm:left-4 sm:gap-3.5 sm:rounded-[20px] sm:py-2 sm:pl-2 sm:pr-5">
@@ -197,10 +228,9 @@ export function HomeHero() {
             </figure>
           </div>
 
-          <div
-            role="group"
+          <fieldset
             aria-label="Choose a style"
-            className="mt-3.5 flex gap-x-0.5 gap-y-1 [scrollbar-width:none] max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 sm:flex-wrap [&::-webkit-scrollbar]:hidden"
+            className="mt-3.5 flex min-w-0 gap-x-0.5 gap-y-1 [scrollbar-width:none] max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 sm:flex-wrap [&::-webkit-scrollbar]:hidden"
           >
             {DIAL.map((d, i) => {
               const isActive = i === active;
@@ -212,7 +242,9 @@ export function HomeHero() {
                   onClick={() => go(i)}
                   className={cn(
                     "relative min-h-11 flex-none cursor-pointer rounded-full px-3 text-[13px] font-medium tracking-[-0.005em] transition-[color,background-color,transform] duration-200 ease-out active:scale-[0.96] motion-reduce:transition-none sm:min-h-10",
-                    isActive ? "bg-ink/[0.06] text-ink" : "text-ink-3 hover:text-ink",
+                    isActive
+                      ? "bg-ink/[0.06] text-ink"
+                      : "text-ink-3 hover:text-ink",
                   )}
                 >
                   {d.name}
@@ -231,7 +263,7 @@ export function HomeHero() {
                 </button>
               );
             })}
-          </div>
+          </fieldset>
         </div>
       </div>
     </section>

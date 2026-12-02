@@ -47,13 +47,16 @@ export async function createCheckoutSession({
 
     logger.info(
       { sessionId: session.id, userId, packageId },
-      "Checkout session created"
+      "Checkout session created",
     );
     return session;
   } catch (error) {
     logger.error(
-      { err: error, errorMessage: error instanceof Error ? error.message : String(error) },
-      "Error creating checkout session"
+      {
+        err: error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+      },
+      "Error creating checkout session",
     );
     throw error;
   }
@@ -69,7 +72,8 @@ export async function getCheckoutSession(sessionId: string) {
   }
 }
 
-/** Async on purpose: the sync constructEvent throws on Workers, whose crypto is async only. */
+// oxlint-disable-next-line local/no-comments -- Workers crypto is async only, so Stripe's sync constructEvent throws there
+// Async on purpose: the sync constructEvent throws on Workers, whose crypto is async only.
 export function parseWebhookEvent({
   body,
   signature,
@@ -81,4 +85,3 @@ export function parseWebhookEvent({
 }): Promise<Stripe.Event> {
   return stripe.webhooks.constructEventAsync(body, signature, secret);
 }
-

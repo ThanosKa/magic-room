@@ -17,17 +17,22 @@ const FROM_EMAIL = "Magic Room <hello@notifications.app-whisper.com>";
 const EMAIL_TIMEOUT_MS = 10_000;
 
 function sendWithTimeout(
-  payload: Parameters<Resend["emails"]["send"]>[0]
+  payload: Parameters<Resend["emails"]["send"]>[0],
 ): ReturnType<Resend["emails"]["send"]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(
-      () => reject(new Error(`Resend did not answer within ${EMAIL_TIMEOUT_MS / 1000} s`)),
-      EMAIL_TIMEOUT_MS
+      () =>
+        reject(
+          new Error(
+            `Resend did not answer within ${EMAIL_TIMEOUT_MS / 1000} s`,
+          ),
+        ),
+      EMAIL_TIMEOUT_MS,
     );
   });
   return Promise.race([getResend().emails.send(payload), timeout]).finally(() =>
-    clearTimeout(timer)
+    clearTimeout(timer),
   );
 }
 
@@ -122,7 +127,15 @@ function button({ text, href }: { text: string; href: string }): string {
 </table>`;
 }
 
-function stepRow({ number, title, description }: { number: string; title: string; description: string }): string {
+function stepRow({
+  number,
+  title,
+  description,
+}: {
+  number: string;
+  title: string;
+  description: string;
+}): string {
   return `<tr>
     <td width="44" valign="top" style="padding:16px 0;border-top:1px solid ${LINE};font-family:${SERIF};font-size:24px;line-height:24px;color:${INK_2};">${number}</td>
     <td valign="top" style="padding:16px 0;border-top:1px solid ${LINE};">
@@ -166,7 +179,15 @@ export function buildWelcomeEmailHtml(params: {
   return emailWrapper(body);
 }
 
-function receiptRow({ name, value, isLast }: { name: string; value: string; isLast: boolean }): string {
+function receiptRow({
+  name,
+  value,
+  isLast,
+}: {
+  name: string;
+  value: string;
+  isLast: boolean;
+}): string {
   const border = isLast ? "" : `border-bottom:1px solid ${LINE_ON_PAPER_2};`;
   return `<tr>
     <td style="padding:12px 0;${border}font-size:14px;line-height:20px;color:${INK_2};">${name}</td>
@@ -223,7 +244,7 @@ export async function sendWelcomeEmail(params: {
 
   if (error) {
     logger.error({ err: error }, "Failed to send welcome email");
-    throw error;
+    throw new Error(error.message, { cause: error });
   }
 
   logger.info({}, "Welcome email sent");
@@ -249,13 +270,13 @@ export async function sendPurchaseEmail(params: {
   if (error) {
     logger.error(
       { err: error, packageName: params.packageName },
-      "Failed to send purchase email"
+      "Failed to send purchase email",
     );
-    throw error;
+    throw new Error(error.message, { cause: error });
   }
 
   logger.info(
     { packageName: params.packageName },
-    "Purchase confirmation email sent"
+    "Purchase confirmation email sent",
   );
 }

@@ -36,7 +36,9 @@ function mockAuth(userId: string | null) {
   vi.mocked(auth).mockResolvedValue({ userId } as AuthResult);
 }
 
-type CheckoutSession = Awaited<ReturnType<typeof stripeLib.createCheckoutSession>>;
+type CheckoutSession = Awaited<
+  ReturnType<typeof stripeLib.createCheckoutSession>
+>;
 function mockCheckoutSession(id: string, url: string): CheckoutSession {
   return { id, url } as unknown as CheckoutSession;
 }
@@ -92,7 +94,7 @@ describe("Checkout Route", () => {
       mockAuth(TEST_USER.clerk_user_id);
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockResolvedValue(
-        mockCheckoutSession("cs_test_123", "https://checkout.stripe.com/...")
+        mockCheckoutSession("cs_test_123", "https://checkout.stripe.com/..."),
       );
 
       const request = new Request("http://localhost:3000/api/checkout", {
@@ -121,7 +123,7 @@ describe("Checkout Route", () => {
       mockAuth(TEST_USER.clerk_user_id);
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockResolvedValue(
-        mockCheckoutSession("cs_test_456", "https://checkout.stripe.com/...")
+        mockCheckoutSession("cs_test_456", "https://checkout.stripe.com/..."),
       );
 
       const request = new Request("http://localhost:3000/api/checkout", {
@@ -147,7 +149,7 @@ describe("Checkout Route", () => {
       mockAuth(TEST_USER.clerk_user_id);
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockResolvedValue(
-        mockCheckoutSession("cs_test_789", "https://checkout.stripe.com/...")
+        mockCheckoutSession("cs_test_789", "https://checkout.stripe.com/..."),
       );
 
       const request = new Request("http://localhost:3000/api/checkout", {
@@ -172,7 +174,9 @@ describe("Checkout Route", () => {
     it("should handle Stripe session creation errors", async () => {
       mockAuth(TEST_USER.clerk_user_id);
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
-      vi.mocked(stripeLib.createCheckoutSession).mockRejectedValue(new Error("Stripe API error"));
+      vi.mocked(stripeLib.createCheckoutSession).mockRejectedValue(
+        new Error("Stripe API error"),
+      );
 
       const request = new Request("http://localhost:3000/api/checkout", {
         method: "POST",
@@ -202,4 +206,3 @@ describe("Checkout Route", () => {
     });
   });
 });
-

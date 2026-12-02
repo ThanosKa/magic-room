@@ -10,7 +10,7 @@ const Card = React.forwardRef<
     ref={ref}
     className={cn(
       "rounded-xl border border-line bg-card text-card-foreground",
-      className
+      className,
     )}
     {...props}
   />
@@ -32,15 +32,17 @@ CardHeader.displayName = "CardHeader";
 const CardTitle = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
   <h2
     ref={ref}
     className={cn(
       "font-serif text-[28px] font-normal leading-[1.05] tracking-[-0.02em]",
-      className
+      className,
     )}
     {...props}
-  />
+  >
+    {children}
+  </h2>
 ));
 CardTitle.displayName = "CardTitle";
 
@@ -84,4 +86,3 @@ export {
   CardDescription,
   CardContent,
 };
-

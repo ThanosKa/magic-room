@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
@@ -8,6 +8,7 @@ import { useUserStore } from "@/stores/user-store";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
+import { useMountEffect } from "@/hooks/use-mount-effect";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn, formatCredits } from "@/lib/utils";
 
@@ -25,20 +26,23 @@ const COMPACT_AFTER = 40;
 const FULL_BEFORE = 20;
 const SHRINK = 0.09;
 
-interface BarFit {
+type BarFit = {
   inset: number;
   scale: number;
   radius: number;
-}
+};
 
 function useBarFit(bar: RefObject<HTMLDivElement | null>) {
   const [fit, setFit] = useState<BarFit | null>(null);
+  const [live, setLive] = useState(false);
 
-  useEffect(() => {
+  useMountEffect(() => {
     const el = bar.current;
     if (!el) return;
+    let frame = 0;
     const items = Array.from(el.children).filter(
-      (child): child is HTMLElement => child instanceof HTMLElement && child.hasAttribute("data-bar-item")
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && child.hasAttribute("data-bar-item"),
     );
 
     const measure = () => {
@@ -50,12 +54,27 @@ function useBarFit(bar: RefObject<HTMLDivElement | null>) {
         parseFloat(cs.columnGap || "0") * Math.max(0, shown.length - 1) +
         parseFloat(cs.paddingLeft) +
         parseFloat(cs.paddingRight);
-      const inset = Math.max(0, Math.floor(Math.min(width * SHRINK, (width - used) / 2)));
-      const next = { inset, scale: width ? (width - 2 * inset) / width : 1, radius: el.clientHeight / 2 };
+      const inset = Math.max(
+        0,
+        Math.floor(Math.min(width * SHRINK, (width - used) / 2)),
+      );
+      const next = {
+        inset,
+        scale: width ? (width - 2 * inset) / width : 1,
+        radius: el.clientHeight / 2,
+      };
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => setLive(true));
+        });
+      }
       setFit((prev) =>
-        prev && prev.inset === next.inset && prev.radius === next.radius && Math.abs(prev.scale - next.scale) < 1e-4
+        prev &&
+        prev.inset === next.inset &&
+        prev.radius === next.radius &&
+        Math.abs(prev.scale - next.scale) < 1e-4
           ? prev
-          : next
+          : next,
       );
     };
 
@@ -63,17 +82,26 @@ function useBarFit(bar: RefObject<HTMLDivElement | null>) {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     items.forEach((i) => ro.observe(i));
-    return () => ro.disconnect();
-  }, [bar]);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  });
 
-  return fit;
+  return { fit, live };
 }
 
 function isCurrent({ pathname, href }: { pathname: string; href: string }) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function Credits({ onClick, className }: { onClick?: () => void; className?: string }) {
+function Credits({
+  onClick,
+  className,
+}: {
+  onClick?: () => void;
+  className?: string;
+}) {
   const { credits, isLoading, user, error } = useUserStore();
   const pending = isLoading || (!user && !error);
 
@@ -83,7 +111,7 @@ function Credits({ onClick, className }: { onClick?: () => void; className?: str
       onClick={onClick}
       className={cn(
         "inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-accent/10 px-3.5 text-[13px] font-medium tabular-nums text-accent transition-colors duration-200 hover:bg-accent/15 motion-reduce:transition-none",
-        className
+        className,
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
@@ -99,6 +127,37 @@ function Credits({ onClick, className }: { onClick?: () => void; className?: str
   );
 }
 
+function MenuOpenEffects({
+  burgerRef,
+  onDismiss,
+}: {
+  burgerRef: RefObject<HTMLButtonElement | null>;
+  onDismiss: () => void;
+}) {
+  useMountEffect(() => {
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      onDismiss();
+      burgerRef.current?.focus();
+    };
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const onMq = () => mq.matches && onDismiss();
+
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
+  });
+
+  return null;
+}
+
 export function Header() {
   const { isSignedIn, isLoaded } = useHydratedUser();
   const pathname = usePathname();
@@ -111,10 +170,10 @@ export function Header() {
   const [past, setPast] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const fit = useBarFit(barRef);
+  const { fit, live } = useBarFit(barRef);
   const reduced = usePrefersReducedMotion();
 
-  useEffect(() => {
+  useMountEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 8);
@@ -123,47 +182,24 @@ export function Header() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const [live, setLive] = useState(false);
-  useEffect(() => {
-    if (!fit || live) return;
-    const id = requestAnimationFrame(() => setLive(true));
-    return () => cancelAnimationFrame(id);
-  }, [fit, live]);
+  });
 
   const compact = past && !reduced && fit !== null && fit.inset > 0;
   const shift = (dir: 1 | -1): CSSProperties | undefined =>
-    compact ? { transform: `translateX(${dir * (fit?.inset ?? 0)}px)` } : undefined;
+    compact
+      ? { transform: `translateX(${dir * (fit?.inset ?? 0)}px)` }
+      : undefined;
   const bgStyle: CSSProperties | undefined = fit
     ? {
         transform: compact ? `scaleX(${fit.scale})` : undefined,
-        borderRadius: compact ? `${fit.radius / fit.scale}px / ${fit.radius}px` : `${fit.radius}px`,
+        borderRadius: compact
+          ? `${fit.radius / fit.scale}px / ${fit.radius}px`
+          : `${fit.radius}px`,
       }
     : undefined;
-  const slide = live && "transition-transform duration-400 ease-out motion-reduce:transition-none";
-
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpenOn(null);
-      burgerRef.current?.focus();
-    };
-    const mq = window.matchMedia(DESKTOP_QUERY);
-    const onMq = () => mq.matches && setOpenOn(null);
-
-    window.addEventListener("keydown", onKey);
-    mq.addEventListener("change", onMq);
-    return () => {
-      document.documentElement.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
-      mq.removeEventListener("change", onMq);
-    };
-  }, [open]);
+  const slide =
+    live &&
+    "transition-transform duration-400 ease-out motion-reduce:transition-none";
 
   return (
     <header className="sticky top-0 z-40 px-3 pb-1.5 pt-2 sm:px-6 sm:pb-2 sm:pt-3 lg:px-12">
@@ -179,20 +215,30 @@ export function Header() {
           className={cn(
             "pointer-events-none absolute inset-0 -z-10 rounded-full border border-transparent bg-paper/72 backdrop-blur-[16px] backdrop-saturate-[1.2] group-data-[scrolled=true]/bar:border-line group-data-[scrolled=true]/bar:bg-paper/88 group-data-[scrolled=true]/bar:shadow-[0_8px_30px_rgb(23_20_15/0.08)]",
             live &&
-              "transition-[transform,border-radius,background-color,border-color,box-shadow] duration-400 ease-out motion-reduce:transition-none"
+              "transition-[transform,border-radius,background-color,border-color,box-shadow] duration-400 ease-out motion-reduce:transition-none",
           )}
         />
 
-        <div data-bar-item className={cn("flex shrink-0", slide)} style={shift(1)}>
+        <div
+          data-bar-item
+          className={cn("flex shrink-0", slide)}
+          style={shift(1)}
+        >
           <BrandMark priority />
         </div>
 
-        <nav data-bar-item aria-label="Main" className="mx-auto hidden gap-0.5 lg:flex">
+        <nav
+          data-bar-item
+          aria-label="Main"
+          className="mx-auto hidden gap-0.5 lg:flex"
+        >
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              aria-current={isCurrent({ pathname, href: n.href }) ? "page" : undefined}
+              aria-current={
+                isCurrent({ pathname, href: n.href }) ? "page" : undefined
+              }
               className="inline-flex h-10 items-center rounded-full px-3.5 text-sm font-medium text-ink-2 transition-colors duration-200 hover:bg-ink/5 hover:text-ink aria-[current=page]:text-ink motion-reduce:transition-none"
             >
               {n.label}
@@ -205,8 +251,9 @@ export function Header() {
           style={shift(-1)}
           className={cn(
             "hidden items-center gap-1.5 lg:flex",
-            live && "transition-[opacity,transform] duration-[200ms,400ms] ease-out motion-reduce:transition-none",
-            !isLoaded && "opacity-0"
+            live &&
+              "transition-[opacity,transform] duration-[200ms,400ms] ease-out motion-reduce:transition-none",
+            !isLoaded && "opacity-0",
           )}
         >
           {isSignedIn ? (
@@ -235,7 +282,11 @@ export function Header() {
           )}
         </div>
 
-        <div data-bar-item style={shift(-1)} className={cn("ml-auto flex items-center gap-1 lg:hidden", slide)}>
+        <div
+          data-bar-item
+          style={shift(-1)}
+          className={cn("ml-auto flex items-center gap-1 lg:hidden", slide)}
+        >
           {isSignedIn && <Credits onClick={close} />}
           <button
             ref={burgerRef}
@@ -250,20 +301,21 @@ export function Header() {
               aria-hidden="true"
               className={cn(
                 "absolute left-[13px] top-[21px] h-[1.5px] w-[18px] rounded-[2px] bg-ink transition-transform duration-250 ease-out motion-reduce:transition-none",
-                open ? "rotate-45" : "-translate-y-[3.5px]"
+                open ? "rotate-45" : "-translate-y-[3.5px]",
               )}
             />
             <span
               aria-hidden="true"
               className={cn(
                 "absolute left-[13px] top-[21px] h-[1.5px] w-[18px] rounded-[2px] bg-ink transition-transform duration-250 ease-out motion-reduce:transition-none",
-                open ? "-rotate-45" : "translate-y-[3.5px]"
+                open ? "-rotate-45" : "translate-y-[3.5px]",
               )}
             />
           </button>
         </div>
       </div>
 
+      {open && <MenuOpenEffects burgerRef={burgerRef} onDismiss={close} />}
       {open && (
         <div
           id="site-menu"
@@ -275,7 +327,9 @@ export function Header() {
                 key={n.href}
                 href={n.href}
                 onClick={close}
-                aria-current={isCurrent({ pathname, href: n.href }) ? "page" : undefined}
+                aria-current={
+                  isCurrent({ pathname, href: n.href }) ? "page" : undefined
+                }
                 style={{ animationDelay: `${60 + i * 30}ms` }}
                 className="block animate-lift-in border-b border-line py-2.5 font-serif text-[40px] leading-[1.1] tracking-[-0.02em] text-ink"
               >
@@ -284,7 +338,10 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="grid animate-lift-in gap-2.5" style={{ animationDelay: "210ms" }}>
+          <div
+            className="grid animate-lift-in gap-2.5"
+            style={{ animationDelay: "210ms" }}
+          >
             {isSignedIn ? (
               <div className="flex items-center justify-between">
                 <Credits onClick={close} />
@@ -295,12 +352,21 @@ export function Header() {
             ) : (
               <>
                 <SignUpButton mode="modal">
-                  <Button size="lg" className="w-full text-base" onClick={close}>
+                  <Button
+                    size="lg"
+                    className="w-full text-base"
+                    onClick={close}
+                  >
                     Sign Up
                   </Button>
                 </SignUpButton>
                 <SignInButton mode="modal">
-                  <Button variant="secondary" size="lg" className="w-full text-base" onClick={close}>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="w-full text-base"
+                    onClick={close}
+                  >
                     Sign In
                   </Button>
                 </SignInButton>

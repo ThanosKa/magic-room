@@ -61,7 +61,7 @@ function checkoutEvent(userId: string): Stripe.Event {
     pending_webhooks: 1,
     request: { id: "req_test", idempotency_key: null },
     type: "checkout.session.completed",
-  } as Stripe.Event;
+  };
 }
 
 describe("Stripe webhook during a database failure", () => {
@@ -82,7 +82,7 @@ describe("Stripe webhook during a database failure", () => {
     "answers 500, grants nothing and leaves the event unprocessed for %s",
     async (_label, userId) => {
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(
-        checkoutEvent(userId)
+        checkoutEvent(userId),
       );
 
       const response = await POST(
@@ -90,7 +90,7 @@ describe("Stripe webhook during a database failure", () => {
           method: "POST",
           headers: { "stripe-signature": "test_signature" },
           body: "{}",
-        })
+        }),
       );
 
       expect(response.status).toBe(500);
@@ -98,6 +98,6 @@ describe("Stripe webhook during a database failure", () => {
       expect(supabaseLib.grantPurchaseCredits).not.toHaveBeenCalled();
       expect(sendPurchaseEmail).not.toHaveBeenCalled();
       expect(redisLib.markWebhookProcessed).not.toHaveBeenCalled();
-    }
+    },
   );
 });

@@ -1,66 +1,46 @@
 # Magic Room
 
-AI interior design web app: upload one room photo, pick a room type and a style, get one redesign of that room back. Sold on one-time credit packs. Next.js App Router on Cloudflare Workers (through vinext), live at magic-room.dev. This repo is public.
+AI interior design web app: upload one room photo, pick a room type and a style, get one redesign back. One-time credit packs. Next.js App Router on a Cloudflare Worker (vinext), Clerk, Supabase, Stripe, OpenRouter; live at magic-room.dev.
 
-## Navigation
+## Where things are
 
 - `lib/constants.ts`: the single source for quality tiers (credits, OpenRouter model, wait time), credit packs, room types, styles and the rate limit.
-- `lib/supabase.ts`: service-role client plus every user and credit query.
-- `proxy.ts`: Clerk protection for pages (`/generate`). It lets `/api/*` through, so each API route authenticates itself.
-- `lib/seo/`: data and helpers behind the marketing pages, which live in `app/` and `components/seo/`.
-- `tests/`: mirrors the source tree. Vitest collects only `tests/**/*.test.{ts,tsx}`.
+- `lib/supabase.ts`: service-role client plus every user and credit query; `types/database.ts` types its tables and SQL functions and changes with each migration. The service-role client bypasses row-level security, so each route's user filter is the only access check.
+- Generate: the browser shrinks the photo to base64 (`lib/room-photo.ts`) → `POST /api/generate` (synchronous, OpenRouter timeout 280 s) → one image back as a base64 data URL; any failure, a timeout or a closed tab returns the credits. No polling, no job table.
+- Purchase: `/api/checkout` → Stripe Checkout → `/api/webhooks/stripe` adds the credits.
+- Sign-up: Clerk → `/api/webhooks/clerk` creates the Supabase row with 1 free credit; `ensureUserExists` creates it if the webhook never arrived.
+- `proxy.ts` protects pages (`/generate`) and lets `/api/*` through, so each API route calls `auth()` itself. Both webhooks verify the raw body through `lib/webhook-intake.ts`.
+- `lib/seo/`: data and helpers behind the marketing pages in `app/` and `components/seo/`.
+- Zustand stores: one per domain in `stores/`.
+- User-facing failure text: `components/generate/tool-messages.tsx` for the generate tool, `sonner` toasts elsewhere.
+- Terms: `GLOSSARY.md`.
+- Before working on credits, the generate route, prompts, model slugs, webhooks, the rate limit or the schema, read `.claude/docs/credits-and-webhooks.md`.
+- Before working on UI, styling or animation, read `.claude/docs/design-system.md`.
+- Before changing site copy, metadata, SEO pages, the sitemap, redirects, `public/llms*.txt` or `public/pricing.md`, read `.claude/docs/seo-and-copy.md`.
 
-**Generate**: browser shrinks the photo to base64 (`lib/room-photo.ts`) → `POST /api/generate` (synchronous, OpenRouter timeout 280 s: auth, validate, credit check, rate limit, deduct, OpenRouter) → one image comes back as a base64 data URL; any failure, a timeout or a closed tab returns the credits. No polling, no job table.
-**Purchase**: `/api/checkout` → Stripe Checkout → `/api/webhooks/stripe` adds the credits.
-**Sign-up**: Clerk → `/api/webhooks/clerk` creates the Supabase row with 1 free credit; `ensureUserExists` creates it if the webhook never arrived.
+## Run it
 
-## Commands
+- `pnpm dev` at `localhost:3000`. Before running the Worker build locally (`dev:vinext`, or `build:vinext` + `start:vinext` for pages that need sign-in), read README, Run Locally.
+- Tests: `pnpm test:run` runs once (`pnpm test` is watch mode). Vitest collects only `tests/**/*.test.{ts,tsx}`, mirroring the source tree. `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite); route tests mock Supabase and the third-party services with `vi.mock`.
+- `pnpm test:coverage` fails: `@vitest/coverage-v8` is not installed.
+- A `pnpm typecheck` error only in `.next/types/` is a stale generated file: `pnpm build`, then typecheck again.
+- A package with a build script must be listed in `allowBuilds` in `pnpm-workspace.yaml`, or `pnpm install` fails.
+- `scripts/generate-design-images.mjs` and `scripts/test-image-gen.mjs` spend OpenRouter money and overwrite `public/images/designs`; `scripts/indexnow.mjs` submits the live sitemap.
 
-- pnpm only (version pinned by `packageManager`). Scripts are in `package.json`.
-- Run tests once with `pnpm test:run`; `pnpm test` is watch mode.
-- `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite): no database needed, never point it at a real one.
-- `pnpm test:coverage` fails today: `@vitest/coverage-v8` is not installed.
-- A `pnpm type-check` error that points only into `.next/types/` is a stale generated file: run `pnpm build`, then type-check again.
-- Leave to the developer: `scripts/generate-design-images.mjs` and `scripts/test-image-gen.mjs` (spend OpenRouter money, overwrite `public/images/designs`), `scripts/indexnow.mjs` (submits the live sitemap, after a deploy to the Worker).
+## Deploy
 
-## Before working on
-
-- Any code (writing, editing or reviewing a diff) → read `CODING_STANDARDS.md`
-- Credits, the generate route, prompts, model slugs, Stripe or Clerk webhooks, the rate limit, database schema or migrations → read `.claude/docs/credits-and-webhooks.md`
-- UI, styling or animation → read `.claude/docs/design-system.md`
-- Site copy, metadata, SEO pages, the sitemap, redirects or pruning, `public/llms*.txt`, `public/pricing.md` → read `.claude/docs/seo-and-copy.md`
-
-## Git
-
-- `main` is the released code; `dev` collects work and is released by a PR `dev` → `main` titled `release: ...`.
-- Merging to `main` updates the live site: `.github/workflows/deploy.yml` deploys once CI passes, and stops if `supabase/migrations/` changed, so apply the migration first and then press Run workflow.
-- Logs: `npx wrangler tail magic-room --format pretty` streams live requests through the owner's `wrangler login`, so start it before the request you want to see. The last 3 days of production logs are in Better Stack Logs, source "Magic Room (Cloudflare Worker)", which the Better Stack MCP can query.
+- `main` is the released code; a release is a PR `dev` → `main` titled `release: ...`. Merging to `main` deploys once CI passes (`.github/workflows/deploy.yml`); the deploy stops if `supabase/migrations/` changed, so the migration is applied first and then Run workflow is pressed.
+- The SEO autopilot (runbook in the private `ThanosKa/seo-hub` repo) opens `autopilot/seo-YYYY-MM-DD` PRs against `main`.
+- Logs: `npx wrangler tail magic-room --format pretty` streams live requests (start it before the request). The last 3 days are in Better Stack Logs, source "Magic Room (Cloudflare Worker)".
 - Errors: Better Stack Errors (Sentry SDK, `lib/error-tracking.ts`) gets server and browser errors from the live site only; a build without `NEXT_PUBLIC_ERROR_TRACKING_ENV` sends nothing.
-- Branch from `dev` as `<type>/<slug>` (`fix/header-scope-selector`, `seo/model-facts`) and open the PR against `dev`.
-- The scheduled SEO autopilot is the exception: its runbook lives in the private `ThanosKa/seo-hub` repo and it opens `autopilot/seo-YYYY-MM-DD` PRs against `main`.
-- Commits are Conventional Commits with a scope, lowercase and imperative: `fix(copy): ...`, `feat(generate): ...`. Types in use: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`, `seo`.
-- PR bodies say what changed and why, with the evidence for each change.
-- CI (lint, type-check, `test:run`, the Next build and the Worker build) runs on PRs into `main` and `dev` and on pushes to `main`.
-- If your change makes a line in these docs false, fix that line in the same PR.
-- The owner merges.
 
-## Hard guardrails
+## Code
 
-- Room photos and generated images stay in memory: no bucket upload, no database column, no image data in logs (log sizes). The site promises this to every user.
-- Secrets stay server-side: `lib/supabase.ts`, `lib/stripe.ts`, `lib/redis.ts` and `lib/openrouter.ts` are imported only by server code, and client code reads only `NEXT_PUBLIC_*`. Never commit `.env*`; `.env.example` holds placeholders.
-- The repo is public: never write user, revenue or sign-up numbers into any file, commit or PR. Search Console aggregates are fine.
-- Add a dependency only with the owner's approval. A package with a build script must also be listed in `allowBuilds` in `pnpm-workspace.yaml`, or `pnpm install` fails.
-
-## Agent skills
-
-### Issue tracker
-
-Issues and specs are local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default labels, recorded as a `Status:` line in each issue. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context. See `docs/agents/domain.md`.
+- Room photos and generated images live only in memory (no bucket, no column, sizes only in logs): the site promises this to every user.
+- `lib/supabase.ts`, `lib/stripe.ts`, `lib/redis.ts` and `lib/openrouter.ts` are server-only modules.
+- Resolve the user with `ensureUserExists(clerkUserId)`: `getUserByClerkId` alone left new users stuck on "User not found" in production.
+- Error bodies are `{ error: string }`; a Zod failure is 400 `{ error: "Invalid input", issues }`, 402 means not enough credits, a 500 says `"Internal server error"`.
+- Domain models in `types/index.ts`, `lib/seo/pruned.ts` and `lib/seo/*-data.ts` carry an `I` prefix (`IUser`, `IBlogPost`); other types do not.
+- Hydration error #418 came twice: from plain `useUser` (use `useHydratedUser`, `hooks/use-hydrated-user.ts`) and from dates formatted without a fixed `timeZone` (the Worker renders in UTC; use `formatPostDate` in `lib/seo/post-date.ts`).
+- `logger` (`lib/logger.ts`, Pino) takes the context first; on the Workers runtime it writes through the console.
+- One-time setup runs in `useMountEffect` (`hooks/use-mount-effect.ts`). The React Compiler Babel preset sits after `vinext(...)` in `vite.config.ts`.

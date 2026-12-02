@@ -8,13 +8,13 @@ import baseline from "./__fixtures__/prompt-baseline.json";
 
 type AuthResult = Awaited<ReturnType<typeof auth>>;
 
-interface BaselineEntry {
+type BaselineEntry = {
   theme: string;
   roomType: string;
   quality: "standard" | "premium";
   customPrompt: string | null;
   prompt: string;
-}
+};
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
@@ -66,7 +66,8 @@ const TEST_USER = {
   updated_at: new Date().toISOString(),
 };
 
-const TEST_BASE64_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const TEST_BASE64_IMAGE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 const EXISTING_THEMES = [
   "modern",
@@ -101,7 +102,9 @@ function label(entry: BaselineEntry): string {
 describe("Generate Route - Prompt Baseline", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(auth).mockResolvedValue({ userId: TEST_USER.clerk_user_id } as AuthResult);
+    vi.mocked(auth).mockResolvedValue({
+      userId: TEST_USER.clerk_user_id,
+    } as AuthResult);
     vi.mocked(redisLib.checkRateLimit).mockResolvedValue({
       success: true,
       remaining: 99,
@@ -121,14 +124,14 @@ describe("Generate Route - Prompt Baseline", () => {
         QUALITIES.flatMap((quality) => [
           `${theme}|${roomType}|${quality}|no-note`,
           `${theme}|${roomType}|${quality}|note`,
-        ])
-      )
+        ]),
+      ),
     ).sort();
 
     const actualKeys = entries
       .map(
         (e) =>
-          `${e.theme}|${e.roomType}|${e.quality}|${e.customPrompt === null ? "no-note" : "note"}`
+          `${e.theme}|${e.roomType}|${e.quality}|${e.customPrompt === null ? "no-note" : "note"}`,
       )
       .sort();
 
@@ -159,9 +162,12 @@ describe("Generate Route - Prompt Baseline", () => {
 
       expect(response.status).toBe(200);
       expect(openrouterLib.generateDesign).toHaveBeenCalledTimes(1);
-      const [{ prompt: sentPrompt, quality: sentQuality }] = vi.mocked(openrouterLib.generateDesign).mock.calls[0];
+      const [sent] =
+        vi.mocked(openrouterLib.generateDesign).mock.calls[0] ?? [];
+      if (!sent) throw new Error("generateDesign was not called");
+      const { prompt: sentPrompt, quality: sentQuality } = sent;
       expect(sentPrompt).toBe(entry.prompt);
       expect(sentQuality).toBe(entry.quality);
-    }
+    },
   );
 });

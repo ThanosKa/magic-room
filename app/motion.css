@@ -1,4 +1,3 @@
-
 @theme static {
   --animate-rise: rise 0.9s var(--ease-out) both;
   --animate-frame-in: frame-in 1.2s var(--ease-expo) 0.2s both;

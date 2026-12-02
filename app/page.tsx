@@ -1,10 +1,7 @@
 import { Metadata } from "next";
-import {
-  homeMetadata,
-  faqSchema,
-  softwareApplicationSchema,
-  SITE_URL,
-} from "@/lib/seo";
+import { SITE_URL } from "@/lib/seo/config";
+import { homeMetadata } from "@/lib/seo/metadata";
+import { faqSchema, softwareApplicationSchema } from "@/lib/seo/schema";
 import { HomeContent } from "@/components/home/home-content";
 import { HOME_FAQ } from "@/components/home/home-faq";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -20,7 +17,12 @@ const HOME_SOFTWARE = softwareApplicationSchema({
 export default function Home() {
   return (
     <>
-      <JsonLd schemas={[HOME_SOFTWARE, faqSchema({ items: HOME_FAQ, pageUrl: SITE_URL })]} />
+      <JsonLd
+        schemas={[
+          HOME_SOFTWARE,
+          faqSchema({ items: HOME_FAQ, pageUrl: SITE_URL }),
+        ]}
+      />
       <HomeContent />
     </>
   );

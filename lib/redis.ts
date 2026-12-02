@@ -14,16 +14,13 @@ export const redis = new Redis({
   token: redisToken,
 });
 
-interface RateLimitResult {
+type RateLimitResult = {
   success: boolean;
   remaining: number;
   resetAt?: number;
-}
+};
 
-/** Throws when Redis cannot be reached. Always allows when NODE_ENV is development. */
-export async function checkRateLimit(
-  userId: string
-): Promise<RateLimitResult> {
+export async function checkRateLimit(userId: string): Promise<RateLimitResult> {
   if (process.env.NODE_ENV === "development") {
     return { success: true, remaining: RATE_LIMIT };
   }
@@ -128,12 +125,15 @@ export async function getRateLimitStatus(userId: string) {
 
 const WEBHOOK_DEDUP_TTL = 24 * 60 * 60;
 
-interface WebhookEvent {
+type WebhookEvent = {
   webhookType: "stripe" | "clerk";
   eventId: string;
-}
+};
 
-export async function isWebhookProcessed({ webhookType, eventId }: WebhookEvent): Promise<boolean> {
+export async function isWebhookProcessed({
+  webhookType,
+  eventId,
+}: WebhookEvent): Promise<boolean> {
   try {
     const key = `webhook:${webhookType}:${eventId}`;
     const exists = await redis.exists(key);
@@ -141,13 +141,16 @@ export async function isWebhookProcessed({ webhookType, eventId }: WebhookEvent)
   } catch (error) {
     logger.warn(
       { err: error, webhookType, eventId },
-      "Redis error checking webhook status; allowing processing"
+      "Redis error checking webhook status; allowing processing",
     );
     return false;
   }
 }
 
-export async function markWebhookProcessed({ webhookType, eventId }: WebhookEvent): Promise<boolean> {
+export async function markWebhookProcessed({
+  webhookType,
+  eventId,
+}: WebhookEvent): Promise<boolean> {
   try {
     const key = `webhook:${webhookType}:${eventId}`;
     await redis.setex(key, WEBHOOK_DEDUP_TTL, "1");
@@ -155,7 +158,7 @@ export async function markWebhookProcessed({ webhookType, eventId }: WebhookEven
   } catch (error) {
     logger.error(
       { err: error, webhookType, eventId },
-      "Redis error marking webhook as processed"
+      "Redis error marking webhook as processed",
     );
     return false;
   }

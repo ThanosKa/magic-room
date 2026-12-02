@@ -119,26 +119,26 @@ Quick preview: Upload room photo → Select design theme → AI generates variat
 
 ## Built With
 
-| Category         | Technology                               |
-| ---------------- | ---------------------------------------- |
-| Framework        | Next.js 15 (App Router)                  |
-| Language         | TypeScript (strict)                      |
-| Styling          | Tailwind CSS v4 + shadcn/ui              |
-| State Management | Zustand                                  |
-| Auth             | Clerk                                    |
-| Database         | Supabase (PostgreSQL)                    |
+| Category         | Technology                                                                                                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework        | Next.js 15 (App Router)                                                                                                                |
+| Language         | TypeScript (strict)                                                                                                                    |
+| Styling          | Tailwind CSS v4 + shadcn/ui                                                                                                            |
+| State Management | Zustand                                                                                                                                |
+| Auth             | Clerk                                                                                                                                  |
+| Database         | Supabase (PostgreSQL)                                                                                                                  |
 | AI Model         | Quick: google/gemini-nano-banana-2.1 (1 credit), Pro: google/gemini-3-pro-image (2), Ultra: openai/gpt-5.4-image-2 (3), via OpenRouter |
-| Rate Limiting    | Upstash Redis                            |
-| Payments         | Stripe                                   |
-| Validation       | Zod                                      |
-| Logging          | Pino                                     |
-| Hosting          | Cloudflare Workers (vinext)              |
+| Rate Limiting    | Upstash Redis                                                                                                                          |
+| Payments         | Stripe                                                                                                                                 |
+| Validation       | Zod                                                                                                                                    |
+| Logging          | Pino                                                                                                                                   |
+| Hosting          | Cloudflare Workers (vinext)                                                                                                            |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 26 (`.nvmrc`)
 - pnpm
 - Accounts: Clerk, Supabase, Stripe, OpenRouter, Upstash Redis
 
@@ -183,8 +183,9 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 
 ### Testing
 
-- `pnpm lint` — ESLint quality checks
-- `pnpm type-check` — TypeScript compilation check
+- `pnpm lint` — Oxlint quality checks (`pnpm lint:fix` fixes what it can)
+- `pnpm format` — format with oxfmt; `pnpm format:check` only checks
+- `pnpm typecheck` — TypeScript compilation check
 - `pnpm test:run` — Run Vitest test suite
 - `pnpm test:coverage` — Run tests with coverage report
 
@@ -243,7 +244,7 @@ Magic Room runs on Cloudflare Workers through [vinext](https://github.com/cloudf
 2. Build with `pnpm build:vinext`, which reads the `NEXT_PUBLIC_*` values. It stops if `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_URL` is missing, or if the app URL is not `https://`
 3. Put the other values in a JSON file outside the repo, then deploy with `pnpm exec cf deploy --prebuilt --secrets-file <file>`. Later deploys keep them, so the flag is only needed when a value changes
 
-Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys once CI passes on `main`. If `supabase/migrations/` changed it stops: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 24.22 or newer.
+Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys once CI passes on `main`. If `supabase/migrations/` changed it stops: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
 
 ### Error tracking
 
@@ -251,7 +252,7 @@ Server and browser errors go to Better Stack Errors through the Sentry SDK (`lib
 
 ### Manual Deploy
 
-Build locally and run on Node 20+:
+Build locally and run on Node 26 (`.nvmrc`):
 
 ```bash
 pnpm build
@@ -273,11 +274,12 @@ pnpm start
 
 `.github/workflows/ci.yml` runs on pull requests into `main` and `dev` and on pushes to `main`:
 
-- ESLint for code quality
+- Oxlint for code quality
+- oxfmt format check
 - TypeScript type checking
 - Vitest test suite execution
 - The Next build (`pnpm build`) and the Worker build (`pnpm build:vinext`), with placeholder values only
-- Uses Node.js 24 and pnpm for consistency
+- Uses Node.js from `.nvmrc` and pnpm from `packageManager` for consistency
 
 ## Contributing
 

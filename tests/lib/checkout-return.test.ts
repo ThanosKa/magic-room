@@ -1,8 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { readCheckoutReturn, waitForPurchasedCredits } from "@/lib/checkout-return";
+import {
+  readCheckoutReturn,
+  waitForPurchasedCredits,
+} from "@/lib/checkout-return";
 
 function returnFrom(href: string) {
-  return readCheckoutReturn(new URL(href, "https://magic-room.test").searchParams);
+  return readCheckoutReturn(
+    new URL(href, "https://magic-room.test").searchParams,
+  );
 }
 
 describe("readCheckoutReturn", () => {
@@ -28,6 +33,7 @@ describe("waitForPurchasedCredits", () => {
     const calls: number[] = [];
     const read = async () => {
       const value = values[Math.min(calls.length, values.length - 1)];
+      if (value === undefined) throw new Error("balances() needs a value");
       calls.push(value);
       return value;
     };
@@ -36,14 +42,22 @@ describe("waitForPurchasedCredits", () => {
 
   it("keeps reading until the webhook has added the credits", async () => {
     const { read, calls } = balances(50, 50, 140, 140);
-    const result = await waitForPurchasedCredits({ readCredits: read, delaysMs: [1, 1, 1, 1, 1], sleep: noWait });
+    const result = await waitForPurchasedCredits({
+      readCredits: read,
+      delaysMs: [1, 1, 1, 1, 1],
+      sleep: noWait,
+    });
     expect(result).toBe(140);
     expect(calls).toEqual([50, 50, 140]);
   });
 
   it("gives up after its last re-read when the balance never grows", async () => {
     const { read, calls } = balances(50);
-    const result = await waitForPurchasedCredits({ readCredits: read, delaysMs: [1, 1, 1], sleep: noWait });
+    const result = await waitForPurchasedCredits({
+      readCredits: read,
+      delaysMs: [1, 1, 1],
+      sleep: noWait,
+    });
     expect(result).toBe(50);
     expect(calls).toHaveLength(4);
   });
@@ -52,7 +66,12 @@ describe("waitForPurchasedCredits", () => {
     const { read, calls } = balances(50);
     const leave = new AbortController();
     const sleep = async () => leave.abort();
-    await waitForPurchasedCredits({ readCredits: read, delaysMs: [1, 1, 1], sleep, signal: leave.signal });
+    await waitForPurchasedCredits({
+      readCredits: read,
+      delaysMs: [1, 1, 1],
+      sleep,
+      signal: leave.signal,
+    });
     expect(calls).toHaveLength(1);
   });
 });

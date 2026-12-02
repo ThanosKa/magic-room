@@ -10,8 +10,12 @@ describe("CloudflareWebAnalytics", () => {
     host.innerHTML = renderToString(<CloudflareWebAnalytics />);
     const tag = host.querySelector("script");
 
-    expect(tag?.getAttribute("src")).toBe("https://static.cloudflareinsights.com/beacon.min.js");
+    expect(tag?.getAttribute("src")).toBe(
+      "https://static.cloudflareinsights.com/beacon.min.js",
+    );
     expect(tag?.hasAttribute("defer")).toBe(true);
-    expect(JSON.parse(tag?.getAttribute("data-cf-beacon") ?? "{}")).toEqual({ token: BEACON_TOKEN });
+    expect(JSON.parse(tag?.getAttribute("data-cf-beacon") ?? "{}")).toEqual({
+      token: BEACON_TOKEN,
+    });
   });
 });

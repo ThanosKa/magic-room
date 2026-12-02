@@ -1,25 +1,27 @@
 import type { ReactNode } from "react";
 
-export interface FaqSectionItem {
+export type FaqSectionItem = {
   question: string;
   answer: string;
-}
+};
 
-interface FAQSectionProps {
+const DEFAULT_HEADING = (
+  <>
+    Asked <em>often.</em>
+  </>
+);
+
+type FAQSectionProps = {
   items: FaqSectionItem[];
   label?: string;
   heading?: ReactNode;
   id?: string;
-}
+};
 
 export function FAQSection({
   items,
   label = "Questions",
-  heading = (
-    <>
-      Asked <em>often.</em>
-    </>
-  ),
+  heading = DEFAULT_HEADING,
   id = "faq-title",
 }: FAQSectionProps) {
   return (
@@ -45,10 +47,7 @@ export function FAQSection({
         </div>
         <div className="border-t border-line">
           {items.map((item) => (
-            <details
-              key={item.question}
-              className="group border-b border-line"
-            >
+            <details key={item.question} className="group border-b border-line">
               <summary className="flex min-h-[76px] cursor-pointer list-none items-center justify-between gap-6 py-[18px] font-serif text-[clamp(22px,2vw,28px)] leading-[1.15] tracking-[-0.01em] text-ink transition-colors duration-200 hover:text-ink-2 motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <span

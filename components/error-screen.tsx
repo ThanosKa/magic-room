@@ -6,13 +6,13 @@ import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface ErrorScreenProps {
+type ErrorScreenProps = {
   title: string;
   message: string;
   onRetry: () => void;
   digest?: string;
   className?: string;
-}
+};
 
 export function ErrorScreen({
   title,
@@ -25,7 +25,7 @@ export function ErrorScreen({
     <div
       className={cn(
         "container-page flex items-center justify-center py-16 md:py-24",
-        className
+        className,
       )}
     >
       <meta name="robots" content="noindex" />

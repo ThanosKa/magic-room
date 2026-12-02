@@ -1,9 +1,9 @@
 ---
 name: Feature Request
 about: Suggest an idea for this project
-title: '[FEATURE] '
-labels: ['enhancement', 'triage']
-assignees: ''
+title: "[FEATURE] "
+labels: ["enhancement", "triage"]
+assignees: ""
 ---
 
 ## Problem Statement

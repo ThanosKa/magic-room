@@ -57,7 +57,8 @@ const TEST_USER = {
   updated_at: new Date().toISOString(),
 };
 
-const TEST_BASE64_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const TEST_BASE64_IMAGE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 function generateRequest(customPrompt: string): Request {
   return new Request("http://localhost:3000/api/generate", {
@@ -75,7 +76,9 @@ function generateRequest(customPrompt: string): Request {
 describe("Generate Route - note length limit", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(auth).mockResolvedValue({ userId: TEST_USER.clerk_user_id } as AuthResult);
+    vi.mocked(auth).mockResolvedValue({
+      userId: TEST_USER.clerk_user_id,
+    } as AuthResult);
     vi.mocked(redisLib.checkRateLimit).mockResolvedValue({
       success: true,
       remaining: 99,
@@ -95,15 +98,17 @@ describe("Generate Route - note length limit", () => {
     const response = await POST(generateRequest(note));
 
     expect(response.status).toBe(200);
-    expect(vi.mocked(openrouterLib.generateDesign).mock.calls[0][0].prompt).toContain(note);
+    expect(
+      vi.mocked(openrouterLib.generateDesign).mock.calls[0]?.[0].prompt,
+    ).toContain(note);
   });
 
   it("rejects a 501-character note without charging or calling the model", async () => {
     const response = await POST(generateRequest("x".repeat(501)));
-    const data = await response.json();
+    const data: unknown = await response.json();
 
     expect(response.status).toBe(400);
-    expect(data.error).toBe("Invalid input");
+    expect(data).toMatchObject({ error: "Invalid input" });
     expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
     expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
   });

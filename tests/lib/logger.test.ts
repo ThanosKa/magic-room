@@ -10,7 +10,8 @@ async function loadLoggerOnWorkers() {
 
 function loggedLine(consoleLog: { mock: { calls: unknown[][] } }) {
   expect(consoleLog.mock.calls).toHaveLength(1);
-  return JSON.parse(String(consoleLog.mock.calls[0][0]));
+  const line: unknown = JSON.parse(String(consoleLog.mock.calls[0]?.[0]));
+  return line;
 }
 
 describe("logger on the Workers runtime", () => {
@@ -41,10 +42,10 @@ describe("logger on the Workers runtime", () => {
         headers: { authorization: "Bearer fake", cookie: "session=fake" },
         imageBytes: 1024,
       },
-      "request"
+      "request",
     );
 
-    const line = consoleLog.mock.calls[0][0];
+    const line = consoleLog.mock.calls[0]?.[0];
     expect(line).not.toContain("fake");
     expect(loggedLine(consoleLog)).toMatchObject({
       token: "[REDACTED]",
@@ -59,20 +60,28 @@ describe("logger on the Workers runtime", () => {
 
     logger.error(
       {
-        err: { message: "boom", config: { headers: { Authorization: "Bearer fake-key" } } },
+        err: {
+          message: "boom",
+          config: { headers: { Authorization: "Bearer fake-key" } },
+        },
         provider: { apiKey: "fake-api-key", token: "fake-token" },
-        request: { headers: { authorization: "Bearer fake", cookie: "session=fake" } },
+        request: {
+          headers: { authorization: "Bearer fake", cookie: "session=fake" },
+        },
       },
-      "provider failed"
+      "provider failed",
     );
 
-    expect(consoleLog.mock.calls[0][0]).not.toContain("fake");
+    expect(consoleLog.mock.calls[0]?.[0]).not.toContain("fake");
   });
 
   it("includes the error message and stack when logging a failure", async () => {
     const { logger, consoleLog } = await loadLoggerOnWorkers();
 
-    logger.error({ err: new Error("OpenRouter timed out") }, "generation failed");
+    logger.error(
+      { err: new Error("OpenRouter timed out") },
+      "generation failed",
+    );
 
     expect(loggedLine(consoleLog)).toMatchObject({
       level: 50,

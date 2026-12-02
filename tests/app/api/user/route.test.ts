@@ -39,7 +39,7 @@ describe("User route", () => {
     const response = await GET();
 
     expect(response.status).toBe(200);
-    expect((await response.json()).user.id).toBe(TEST_USER.id);
+    expect(await response.json()).toMatchObject({ user: { id: TEST_USER.id } });
   });
 
   it("answers 500 when the database fails", async () => {

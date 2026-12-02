@@ -1,7 +1,21 @@
 import { create } from "zustand";
+import { z } from "zod";
 import { IUser } from "@/types";
 
-interface UserStore {
+const userResponseSchema = z.object({
+  user: z.looseObject({
+    id: z.string(),
+    clerk_user_id: z.string(),
+    email: z.string(),
+    credits: z.number(),
+    name: z.string().nullable(),
+    profile_image_url: z.string().nullable(),
+    created_at: z.string().nullable(),
+    updated_at: z.string().nullable(),
+  }),
+});
+
+type UserStore = {
   user: IUser | null;
   credits: number;
   isLoading: boolean;
@@ -16,7 +30,7 @@ interface UserStore {
   deductCredit: () => void;
   addCredits: (amount: number) => void;
   reset: () => void;
-}
+};
 
 export const useUserStore = create<UserStore>((set) => ({
   user: null,
@@ -36,8 +50,12 @@ export const useUserStore = create<UserStore>((set) => ({
       if (!response.ok) {
         throw new Error("Failed to refresh user");
       }
-      const data = await response.json();
-      set({ user: data.user, credits: data.user.credits });
+      const data: unknown = await response.json();
+      const parsed = userResponseSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new Error("Failed to refresh user");
+      }
+      set({ user: parsed.data.user, credits: parsed.data.user.credits });
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
@@ -68,4 +86,3 @@ export const useUserStore = create<UserStore>((set) => ({
     });
   },
 }));
-

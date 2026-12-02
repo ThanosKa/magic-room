@@ -23,59 +23,60 @@
 ## 1. 30-Day Content Calendar
 
 **Posting cadence:**
+
 - Twitter/X: 2x/day (1 value post + 1 engagement/reply)
 - TikTok: 4-5x/week
 - Pinterest: 5-10 pins/day (batch scheduled)
 
 ### Week 1 — Launch & Founder Story
 
-| Day | Twitter/X | TikTok | Pinterest |
-|-----|-----------|--------|-----------|
+| Day     | Twitter/X                                                                  | TikTok                                                                   | Pinterest                                                   |
+| ------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
 | 1 (Mon) | Founder story thread: "I built an AI that redesigns any room from a photo" | "Watch AI redesign my messy bedroom in 60 seconds" (before/after reveal) | Set up all boards. Pin 10 before/after images across boards |
-| 2 (Tue) | Before/after: modern living room transformation | "I let AI redesign my kitchen and I'm moving out" (reaction vid) | Pin 10 design tips infographics |
-| 3 (Wed) | Quick tip: "3 signs your living room needs a redesign" | "POV: You finally fix your boring apartment" | Pin 10 before/afters with keyword-rich descriptions |
-| 4 (Thu) | Before/after: scandinavian bedroom | "Rating AI interior design styles from 1-10" (tier list of all 8 themes) | Pin 10 room-specific inspiration |
-| 5 (Fri) | "The tech stack behind Magic Room" (dev audience) | "Redesigning my room in every style — which is best?" | Pin 10 style-specific boards |
-| 6 (Sat) | Poll: "Which style would you pick for your bedroom?" with 4 options | Repost/duet trending room makeover with Magic Room twist | Pin 10 seasonal decor ideas |
-| 7 (Sun) | Week 1 reflection + user count update | Rest / engage with comments | Pin 10 budget design tips |
+| 2 (Tue) | Before/after: modern living room transformation                            | "I let AI redesign my kitchen and I'm moving out" (reaction vid)         | Pin 10 design tips infographics                             |
+| 3 (Wed) | Quick tip: "3 signs your living room needs a redesign"                     | "POV: You finally fix your boring apartment"                             | Pin 10 before/afters with keyword-rich descriptions         |
+| 4 (Thu) | Before/after: scandinavian bedroom                                         | "Rating AI interior design styles from 1-10" (tier list of all 8 themes) | Pin 10 room-specific inspiration                            |
+| 5 (Fri) | "The tech stack behind Magic Room" (dev audience)                          | "Redesigning my room in every style — which is best?"                    | Pin 10 style-specific boards                                |
+| 6 (Sat) | Poll: "Which style would you pick for your bedroom?" with 4 options        | Repost/duet trending room makeover with Magic Room twist                 | Pin 10 seasonal decor ideas                                 |
+| 7 (Sun) | Week 1 reflection + user count update                                      | Rest / engage with comments                                              | Pin 10 budget design tips                                   |
 
 ### Week 2 — Product Demos & Social Proof
 
-| Day | Twitter/X | TikTok | Pinterest |
-|-----|-----------|--------|-----------|
-| 8 (Mon) | Screen recording: full demo in 60 seconds | "Redesigning a $500/month apartment to look like $3,000" | Pin 10 small space transformations |
-| 9 (Tue) | Before/after: bohemian living room + "bohemian design is having a moment" | "I redesigned my friend's room without telling them" (prank/reaction) | Pin 10 color palette boards |
-| 10 (Wed) | Respond to a trending interior design tweet with a Magic Room generation | "Which AI style matches your zodiac sign?" | Pin 10 room type ideas |
-| 11 (Thu) | "I gave my users 1 free credit. Here's what they designed" (showcase) | "Luxury vs minimalist — same room, two styles" | Pin 10 luxury designs |
-| 12 (Fri) | Before/after: industrial kitchen + kitchen design tips | "Can AI fix the ugliest room on the internet?" (find a bad room online) | Pin 10 kitchen inspiration |
-| 13 (Sat) | Share a user's result (with permission) or create one yourself | Trending sound + room transformation | Pin 10 trending styles |
-| 14 (Sun) | "Week 2 numbers: X signups, Y generations" — build in public | Rest / engage | Pin 10 seasonal content |
+| Day      | Twitter/X                                                                 | TikTok                                                                  | Pinterest                          |
+| -------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------- |
+| 8 (Mon)  | Screen recording: full demo in 60 seconds                                 | "Redesigning a $500/month apartment to look like $3,000"                | Pin 10 small space transformations |
+| 9 (Tue)  | Before/after: bohemian living room + "bohemian design is having a moment" | "I redesigned my friend's room without telling them" (prank/reaction)   | Pin 10 color palette boards        |
+| 10 (Wed) | Respond to a trending interior design tweet with a Magic Room generation  | "Which AI style matches your zodiac sign?"                              | Pin 10 room type ideas             |
+| 11 (Thu) | "I gave my users 1 free credit. Here's what they designed" (showcase)     | "Luxury vs minimalist — same room, two styles"                          | Pin 10 luxury designs              |
+| 12 (Fri) | Before/after: industrial kitchen + kitchen design tips                    | "Can AI fix the ugliest room on the internet?" (find a bad room online) | Pin 10 kitchen inspiration         |
+| 13 (Sat) | Share a user's result (with permission) or create one yourself            | Trending sound + room transformation                                    | Pin 10 trending styles             |
+| 14 (Sun) | "Week 2 numbers: X signups, Y generations" — build in public              | Rest / engage                                                           | Pin 10 seasonal content            |
 
 ### Week 3 — Education & Comparison Content
 
-| Day | Twitter/X | TikTok | Pinterest |
-|-----|-----------|--------|-----------|
-| 15 (Mon) | Thread: "7 interior design mistakes that make rooms look cheap" | "5 interior design mistakes everyone makes" | Pin 10 mistake-fixing before/afters |
-| 16 (Tue) | Before/after: luxury bedroom | "I spent $0 redesigning my room (just used AI)" | Pin 10 bedroom transformations |
-| 17 (Wed) | "Magic Room vs hiring an interior designer — honest comparison" | "Interior designer reacts to AI room designs" (or get one to collab) | Pin 10 comparison infographics |
-| 18 (Thu) | Before/after: minimalist bathroom | "Redesigning every room in my apartment — full tour" | Pin 10 bathroom inspiration |
-| 19 (Fri) | "How I built Magic Room as a solo developer" (technical thread) | "What your room style says about you" (personality quiz format) | Pin 10 office/workspace designs |
-| 20 (Sat) | Engage: reply to 20 interior design / home decor accounts | Trending sound remix with room transformations | Pin 10 gaming room setups |
-| 21 (Sun) | "3 weeks in. Here's what I've learned launching an AI product" | Rest / engage | Pin 10 DIY meets AI content |
+| Day      | Twitter/X                                                       | TikTok                                                               | Pinterest                           |
+| -------- | --------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------- |
+| 15 (Mon) | Thread: "7 interior design mistakes that make rooms look cheap" | "5 interior design mistakes everyone makes"                          | Pin 10 mistake-fixing before/afters |
+| 16 (Tue) | Before/after: luxury bedroom                                    | "I spent $0 redesigning my room (just used AI)"                      | Pin 10 bedroom transformations      |
+| 17 (Wed) | "Magic Room vs hiring an interior designer — honest comparison" | "Interior designer reacts to AI room designs" (or get one to collab) | Pin 10 comparison infographics      |
+| 18 (Thu) | Before/after: minimalist bathroom                               | "Redesigning every room in my apartment — full tour"                 | Pin 10 bathroom inspiration         |
+| 19 (Fri) | "How I built Magic Room as a solo developer" (technical thread) | "What your room style says about you" (personality quiz format)      | Pin 10 office/workspace designs     |
+| 20 (Sat) | Engage: reply to 20 interior design / home decor accounts       | Trending sound remix with room transformations                       | Pin 10 gaming room setups           |
+| 21 (Sun) | "3 weeks in. Here's what I've learned launching an AI product"  | Rest / engage                                                        | Pin 10 DIY meets AI content         |
 
 ### Week 4 — Growth Push & Partnerships
 
-| Day | Twitter/X | TikTok | Pinterest |
-|-----|-----------|--------|-----------|
-| 22 (Mon) | "Upload any room. Get 8 designs in 60 seconds. No account needed to browse." — CTA post | "The $10 room makeover challenge (AI only)" | Pin 10 budget-friendly transformations |
-| 23 (Tue) | Before/after: tropical dining room | "Guess which room is AI-designed vs real" (quiz format) | Pin 10 dining room ideas |
-| 24 (Wed) | Thread: "The future of interior design is AI. Here's why." | "I redesigned a celebrity's room with AI" (use public images of famous rooms) | Pin 10 trend forecast boards |
-| 25 (Thu) | Before/after: vintage office | "POV: You're a real estate agent and discover AI staging" | Pin 10 home staging pins |
-| 26 (Fri) | Share pricing breakdown: "30 room designs for $9.99 vs $500 for one designer consultation" | "I redesigned rooms for strangers on the internet" (take submissions) | Pin 10 before/after sliders |
-| 27 (Sat) | Gratitude post + best transformations of the month | Compilation: "Best AI room transformations this month" | Pin 10 monthly roundup |
-| 28 (Sun) | Month recap + next month preview | Rest / engage | Pin 10 planning content |
-| 29 (Mon) | "What should I build next?" — poll (new styles, new room types, etc.) | Behind the scenes: how the AI model works | Pin 10 user-requested styles |
-| 30 (Tue) | "30 days of Magic Room. X users. Y rooms redesigned. 0 images stored." | "30 days of AI room design — my favorites" | Pin 10 celebration/milestone |
+| Day      | Twitter/X                                                                                  | TikTok                                                                        | Pinterest                              |
+| -------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | -------------------------------------- |
+| 22 (Mon) | "Upload any room. Get 8 designs in 60 seconds. No account needed to browse." — CTA post    | "The $10 room makeover challenge (AI only)"                                   | Pin 10 budget-friendly transformations |
+| 23 (Tue) | Before/after: tropical dining room                                                         | "Guess which room is AI-designed vs real" (quiz format)                       | Pin 10 dining room ideas               |
+| 24 (Wed) | Thread: "The future of interior design is AI. Here's why."                                 | "I redesigned a celebrity's room with AI" (use public images of famous rooms) | Pin 10 trend forecast boards           |
+| 25 (Thu) | Before/after: vintage office                                                               | "POV: You're a real estate agent and discover AI staging"                     | Pin 10 home staging pins               |
+| 26 (Fri) | Share pricing breakdown: "30 room designs for $9.99 vs $500 for one designer consultation" | "I redesigned rooms for strangers on the internet" (take submissions)         | Pin 10 before/after sliders            |
+| 27 (Sat) | Gratitude post + best transformations of the month                                         | Compilation: "Best AI room transformations this month"                        | Pin 10 monthly roundup                 |
+| 28 (Sun) | Month recap + next month preview                                                           | Rest / engage                                                                 | Pin 10 planning content                |
+| 29 (Mon) | "What should I build next?" — poll (new styles, new room types, etc.)                      | Behind the scenes: how the AI model works                                     | Pin 10 user-requested styles           |
+| 30 (Tue) | "30 days of Magic Room. X users. Y rooms redesigned. 0 images stored."                     | "30 days of AI room design — my favorites"                                    | Pin 10 celebration/milestone           |
 
 ---
 
@@ -319,6 +320,7 @@ All generated at magic-room.dev in under 5 minutes.
 ## 3. TikTok Video Concepts
 
 ### Concept 1: "Watch AI Redesign My Room in Real Time"
+
 - **Format**: Screen recording with face cam
 - **Hook** (first 2 seconds): "This AI just redesigned my entire room from one photo"
 - **Content**: Upload a messy/boring room, select style, show the wait, reveal the result
@@ -326,6 +328,7 @@ All generated at magic-room.dev in under 5 minutes.
 - **Sound**: Trending reveal sound or "Oh No" by Kreepa
 
 ### Concept 2: "Redesigning My Room in Every Style"
+
 - **Format**: Fast cuts between 8 different results
 - **Hook**: "I redesigned my room in 8 different styles — which one should I actually do?"
 - **Content**: Show the original, then quick cuts through modern, scandinavian, industrial, bohemian, luxury, tropical, vintage, minimalist
@@ -333,12 +336,14 @@ All generated at magic-room.dev in under 5 minutes.
 - **Sound**: Upbeat trending sound
 
 ### Concept 3: "The $0 Room Makeover"
+
 - **Format**: Talking head + screen recording
 - **Hook**: "I redesigned my apartment without spending a single dollar"
 - **Content**: Show the boring room, use Magic Room to generate a design, then explain how to recreate the look with stuff you already have (just rearranging)
 - **Sound**: "Money" or budget-related trending sound
 
 ### Concept 4: "I Redesigned Strangers' Rooms"
+
 - **Format**: Duet/stitch or compilation
 - **Hook**: "Send me a photo of your room and I'll redesign it with AI"
 - **Content**: Take submissions from comments, redesign them, show reactions
@@ -346,6 +351,7 @@ All generated at magic-room.dev in under 5 minutes.
 - **Sound**: "Let Me Do It For You" or similar
 
 ### Concept 5: "Real vs AI — Can You Tell?"
+
 - **Format**: Quiz format
 - **Hook**: "One of these rooms is AI-generated. Can you guess which?"
 - **Content**: Show pairs of rooms (one real interior photo from Pinterest, one AI-generated), ask viewers to guess
@@ -353,24 +359,28 @@ All generated at magic-room.dev in under 5 minutes.
 - **Sound**: Quiz/suspense trending sound
 
 ### Concept 6: "What Your Room Style Says About You"
+
 - **Format**: Text overlay + style showcase
 - **Hook**: "Your ideal room style reveals your personality"
 - **Content**: Show each style with personality traits (Modern = organized, values efficiency; Bohemian = creative, free spirit; etc.)
 - **Sound**: "My Type" or personality-related sound
 
 ### Concept 7: "Fixing the Ugliest Room on the Internet"
+
 - **Format**: Reaction + screen recording
 - **Hook**: "I found the ugliest room on the internet and let AI fix it"
 - **Content**: Find a notably bad room design online, run it through Magic Room with different styles, show dramatic improvements
 - **Sound**: Dramatic before/after reveal sound
 
 ### Concept 8: "POV: You're a Real Estate Agent in 2026"
+
 - **Format**: Skit + demo
 - **Hook**: "POV: Your client wants to see the house staged but the budget is $0"
 - **Content**: Quick skit of the problem, then solve it with Magic Room, show professional-looking staging
 - **Sound**: Trending POV sound
 
 ### Concept 9: "Rating My AI Designs Honestly"
+
 - **Format**: Tier list / rating format
 - **Hook**: "I'm rating every AI room design honestly — some are terrible"
 - **Content**: Generate designs for various rooms/styles, rate them S/A/B/C/D tier, be genuinely critical about some
@@ -378,12 +388,14 @@ All generated at magic-room.dev in under 5 minutes.
 - **Sound**: Tier list trending sound
 
 ### Concept 10: "Couple Picks Each Other's Room Style"
+
 - **Format**: Couple/friends format
 - **Hook**: "My girlfriend picked my room style and I picked hers — using AI"
 - **Content**: Each person picks a style for the other's room without telling them, reveal results, react
 - **Sound**: Relationship/reaction trending sound
 
 ### TikTok Best Practices for Magic Room:
+
 - **Always hook in the first 1-2 seconds** — show the dramatic result first, then explain
 - **Use text overlays** — many watch without sound
 - **Post between 7-9 PM** local time, and noon on weekdays
@@ -421,21 +433,25 @@ All generated at magic-room.dev in under 5 minutes.
 ### Pin Description Templates
 
 **For before/after pins:**
+
 ```
 [Style] [Room Type] makeover — AI-generated interior design transformation. See how this [original description] became a stunning [style] space with [2-3 design elements]. Get your own AI room redesign at magic-room.dev. #InteriorDesign #RoomMakeover #[Style]Design #AI #HomeDecor
 ```
 
 **Example:**
+
 ```
 Modern living room makeover — AI-generated interior design transformation. See how this dated living room with brown furniture became a stunning modern space with clean lines, neutral tones, and statement lighting. Get your own AI room redesign at magic-room.dev. #InteriorDesign #RoomMakeover #ModernDesign #AI #HomeDecor #LivingRoomIdeas
 ```
 
 **For style inspiration pins:**
+
 ```
 [Style] [room type] design ideas — [2-3 sentence description of the style elements visible]. AI-powered room redesign by Magic Room. Upload any room photo and see it transformed into [style] in 60 seconds. Try free at magic-room.dev. #[Style]Interior #[RoomType]Design #HomeInspo #InteriorDesignIdeas
 ```
 
 **For tip/educational pins:**
+
 ```
 [Number] tips for creating a [style] [room type]: [list 3-4 tips]. Want to see what [style] would look like in YOUR space? Upload a photo to magic-room.dev and get AI-generated designs in seconds. #InteriorDesignTips #[Style]Decor #HomeDesign
 ```
@@ -454,6 +470,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 - **Join group boards**: Search for "interior design," "home decor," "room makeover" group boards and request to join
 
 ### Pinterest Content Ratio
+
 - 60% your own content (before/afters, designs, tips)
 - 30% curated content (repin great interior design content from others)
 - 10% promotional (pricing, CTA-heavy pins)
@@ -463,6 +480,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 ## 5. Viral Content Hooks
 
 ### Before/After Reveal Hooks
+
 1. "This is the same room. I swear."
 2. "My landlord would never approve this... good thing it's AI"
 3. "POV: You redesign your room at 2am and now you can't sleep because you need to redecorate"
@@ -470,6 +488,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 5. "The room on the left costs $0 to redesign into the room on the right"
 
 ### Controversy/Debate Hooks
+
 6. "Interior designers are going to hate me for showing you this"
 7. "AI just made a $200/hour interior designer obsolete" (intentionally provocative — designers will respond, driving engagement)
 8. "Unpopular opinion: Most people's homes look the same because they're too afraid to try new styles"
@@ -477,6 +496,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 10. "Rating my apartment with brutal honesty then fixing it with AI"
 
 ### Curiosity/Quiz Hooks
+
 11. "I redesigned the same room in 8 styles — only one looks good"
 12. "Which AI room design costs $0.33 and which costs $500? (You can't tell)"
 13. "Can you guess the design style just from the color palette?"
@@ -484,6 +504,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 15. "Guess the budget: $0 or $50,000?"
 
 ### Relatable/Emotional Hooks
+
 16. "Finally making my apartment feel like home (with some AI help)"
 17. "What I wish my apartment looked like vs what it looks like vs what AI made it look like"
 18. "Moving into a new place? Do this BEFORE you buy any furniture"
@@ -491,6 +512,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 20. "My room has looked the same for 5 years. AI fixed it in 60 seconds."
 
 ### Trend-Jacking Hooks
+
 21. "[Celebrity name]'s house but make it [style]" — redesign famous rooms
 22. "Designing rooms for [TV show character]" — "What would Walter White's living room look like in bohemian?"
 23. "If Wes Anderson designed my apartment" (use Vintage style)
@@ -498,6 +520,7 @@ Modern living room makeover — AI-generated interior design transformation. See
 25. "Redesigning rooms from Zillow listings that should be illegal"
 
 ### Real Estate/Professional Hooks
+
 26. "Real estate agents: this one tool is replacing $150/photo virtual staging"
 27. "How to stage an empty apartment in 60 seconds"
 28. "The listing that sat for 90 days vs the AI-staged version"
@@ -509,9 +532,11 @@ Modern living room makeover — AI-generated interior design transformation. See
 ## 6. Hashtag Strategy by Platform
 
 ### Twitter/X
+
 Twitter hashtags are less discovery-driven, so use sparingly (2-3 max per tweet):
 
 **Primary (rotate these):**
+
 - #InteriorDesign
 - #AIDesign
 - #RoomMakeover
@@ -519,6 +544,7 @@ Twitter hashtags are less discovery-driven, so use sparingly (2-3 max per tweet)
 - #BuildInPublic (for founder/dev content)
 
 **Secondary (use when relevant):**
+
 - #IndieHackers
 - #SaaS
 - #AItools
@@ -528,6 +554,7 @@ Twitter hashtags are less discovery-driven, so use sparingly (2-3 max per tweet)
 - #RoomDesign
 
 **Developer/Founder audience:**
+
 - #BuildInPublic
 - #IndieHackers
 - #SoloFounder
@@ -535,15 +562,18 @@ Twitter hashtags are less discovery-driven, so use sparingly (2-3 max per tweet)
 - #ShipIt
 
 ### TikTok
+
 TikTok hashtags are critical for discovery. Use 4-6 per post:
 
 **Always include (high volume):**
+
 - #interiordesign (60B+ views)
 - #roomtransformation (5B+ views)
 - #roommakeover (12B+ views)
 - #homedecor (45B+ views)
 
 **Rotate these (medium volume, more targeted):**
+
 - #aiinteriordesign
 - #aidesign
 - #beforeandafter
@@ -556,6 +586,7 @@ TikTok hashtags are critical for discovery. Use 4-6 per post:
 - #designtok
 
 **Style-specific (use when showing that style):**
+
 - #modernhome
 - #scandinaviandesign
 - #bohemiandecor
@@ -566,6 +597,7 @@ TikTok hashtags are critical for discovery. Use 4-6 per post:
 - #tropicaldecor
 
 **Trending/reach (mix in occasionally):**
+
 - #fyp
 - #foryou
 - #viral
@@ -573,9 +605,11 @@ TikTok hashtags are critical for discovery. Use 4-6 per post:
 - #tiktokmademebuyit (riff on this: "tiktokmademeredesignmyroom")
 
 ### Pinterest
+
 Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 
 **Core hashtags for every pin:**
+
 - #InteriorDesign
 - #HomeDecor
 - #RoomDesign
@@ -583,6 +617,7 @@ Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 - #InteriorDesignIdeas
 
 **Room-specific:**
+
 - #LivingRoomDecor, #LivingRoomIdeas, #LivingRoomDesign
 - #BedroomDecor, #BedroomIdeas, #BedroomDesign
 - #KitchenDesign, #KitchenDecor, #KitchenInspo
@@ -592,6 +627,7 @@ Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 - #DiningRoom, #DiningRoomDecor
 
 **Style-specific:**
+
 - #ModernInterior, #ModernHome, #ModernDesign
 - #ScandinavianStyle, #ScandinavianHome, #ScandinavianInterior
 - #BohoDecor, #BohemianStyle, #BohoHome
@@ -602,6 +638,7 @@ Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 - #TropicalDecor, #TropicalHome, #CoastalDecor
 
 **Action-oriented:**
+
 - #RoomMakeover, #BeforeAndAfter, #HomeTransformation
 - #DesignInspiration, #HomeRenovation
 - #BudgetFriendly, #AffordableDecor
@@ -615,22 +652,23 @@ Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 
 **High-value subreddits (participate for 2+ weeks before ANY mention of your product):**
 
-| Subreddit | Members | Strategy |
-|-----------|---------|----------|
-| r/InteriorDesign | 3.5M+ | Answer design questions with genuine advice. After establishing presence, share a before/after as "I've been working on an AI design tool — here's what it generated for my room" |
-| r/DesignMyRoom | 500K+ | Help people with specific room advice. Occasionally mention "I also ran your room through an AI tool and here's what it suggested" (include the image) |
-| r/HomeDecorating | 400K+ | Share before/afters as personal projects, link only when asked |
-| r/AmateurRoomPorn | 300K+ | Share AI-generated results as conversation starters: "Would you live here? AI-generated concept" |
-| r/malelivingspace | 800K+ | Very active community. Help with advice, share transformations of typical male apartments |
-| r/femalelivingspace | 300K+ | Same approach as above |
-| r/CozyPlaces | 1.5M+ | Share the warmest/coziest AI generations (scandinavian, bohemian styles work best) |
-| r/SideProject | 100K+ | Share the founder story, technical details, ask for feedback |
-| r/indiehackers | 100K+ | Build in public updates, revenue milestones |
-| r/SaaS | 70K+ | Technical and business discussions about the product |
-| r/artificial | 200K+ | Discuss AI image generation specifically for practical use cases |
-| r/RealEstate | 400K+ | Virtual staging angle — helpful for agents |
+| Subreddit           | Members | Strategy                                                                                                                                                                          |
+| ------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| r/InteriorDesign    | 3.5M+   | Answer design questions with genuine advice. After establishing presence, share a before/after as "I've been working on an AI design tool — here's what it generated for my room" |
+| r/DesignMyRoom      | 500K+   | Help people with specific room advice. Occasionally mention "I also ran your room through an AI tool and here's what it suggested" (include the image)                            |
+| r/HomeDecorating    | 400K+   | Share before/afters as personal projects, link only when asked                                                                                                                    |
+| r/AmateurRoomPorn   | 300K+   | Share AI-generated results as conversation starters: "Would you live here? AI-generated concept"                                                                                  |
+| r/malelivingspace   | 800K+   | Very active community. Help with advice, share transformations of typical male apartments                                                                                         |
+| r/femalelivingspace | 300K+   | Same approach as above                                                                                                                                                            |
+| r/CozyPlaces        | 1.5M+   | Share the warmest/coziest AI generations (scandinavian, bohemian styles work best)                                                                                                |
+| r/SideProject       | 100K+   | Share the founder story, technical details, ask for feedback                                                                                                                      |
+| r/indiehackers      | 100K+   | Build in public updates, revenue milestones                                                                                                                                       |
+| r/SaaS              | 70K+    | Technical and business discussions about the product                                                                                                                              |
+| r/artificial        | 200K+   | Discuss AI image generation specifically for practical use cases                                                                                                                  |
+| r/RealEstate        | 400K+   | Virtual staging angle — helpful for agents                                                                                                                                        |
 
 **Reddit Rules of Engagement:**
+
 1. Create a personal Reddit account (not branded as Magic Room)
 2. Spend weeks 1-2 commenting helpfully on posts — zero self-promotion
 3. Week 3+: Share content organically ("I built this" or "I tried this")
@@ -639,42 +677,48 @@ Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 6. Let the before/after images speak for themselves — people will ask "how did you do this?"
 
 ### Product Hunt
+
 - **Launch on Product Hunt** as a major milestone (week 3-4 or when you have some social proof)
 - Prepare: 5+ before/after images, founder video, compelling tagline
 - Rally your early users to upvote
 - Tagline suggestion: "Upload a room photo. Get 8 AI redesigns in 60 seconds."
 
 ### Hacker News
+
 - Post as "Show HN: Magic Room — AI interior design from a single photo"
 - Lead with the technical story (Gemini multimodal, prompt engineering challenges, privacy-first architecture)
 - HN audience appreciates: technical depth, honest pricing, privacy focus, solo founder story
 
 ### Facebook Groups
-| Group Type | Strategy |
-|-----------|----------|
-| Interior design groups | Join 5-10 active groups, participate for a week, then share a before/after asking "Would you do this to your room?" |
-| Home renovation groups | Share AI designs as "concept mockups before we start renovation" |
-| Real estate agent groups | Share the virtual staging use case with cost comparison |
-| First-time homebuyer groups | "Free tool to visualize how to decorate your new home" |
+
+| Group Type                  | Strategy                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Interior design groups      | Join 5-10 active groups, participate for a week, then share a before/after asking "Would you do this to your room?" |
+| Home renovation groups      | Share AI designs as "concept mockups before we start renovation"                                                    |
+| Real estate agent groups    | Share the virtual staging use case with cost comparison                                                             |
+| First-time homebuyer groups | "Free tool to visualize how to decorate your new home"                                                              |
 
 ### Discord Servers
+
 - **Interior design Discord servers** — search Disboard for "interior design" or "home decor"
 - **AI/ML Discord servers** — share technical implementation details
 - **Indie hacker Discords** — build in public updates
 
 ### Other Forums
-| Forum | Angle |
-|-------|-------|
-| Indie Hackers (indiehackers.com) | Product page + milestones + build in public |
-| Designer News | Design tool launch |
-| Houzz forums | Interior design community — share as concept exploration tool |
-| ArchDaily forums | Architecture/design community |
+
+| Forum                            | Angle                                                         |
+| -------------------------------- | ------------------------------------------------------------- |
+| Indie Hackers (indiehackers.com) | Product page + milestones + build in public                   |
+| Designer News                    | Design tool launch                                            |
+| Houzz forums                     | Interior design community — share as concept exploration tool |
+| ArchDaily forums                 | Architecture/design community                                 |
 
 ---
 
 ## 8. LinkedIn B2B Strategy
 
 ### Target Audiences on LinkedIn
+
 1. **Real estate agents** — virtual staging at 1/50th the cost
 2. **Interior designers** — rapid concept generation for client presentations
 3. **Property managers** — visualize renovation potential for units
@@ -684,6 +728,7 @@ Pinterest is a search engine. Treat hashtags like keywords (up to 20):
 ### LinkedIn Content Ideas
 
 #### Post 1: The Virtual Staging Cost Problem
+
 ```
 The average real estate listing has 15-25 photos.
 
@@ -709,6 +754,7 @@ Who else thinks the virtual staging industry is overdue for disruption?
 ```
 
 #### Post 2: Interior Designer Tool, Not Replacement
+
 ```
 Hot take: AI interior design tools don't replace interior designers.
 
@@ -731,6 +777,7 @@ Those are very different skills, and only one requires years of training.
 ```
 
 #### Post 3: Property Manager Case Study Format
+
 ```
 Property managers: You're sitting on unrealized rental income.
 
@@ -752,6 +799,7 @@ Cost: about €3 for 30 rooms.
 ```
 
 #### Post 4: Build-in-Public / Founder Story
+
 ```
 6 months ago, I was a developer who couldn't decorate his apartment.
 
@@ -773,6 +821,7 @@ magic-room.dev
 ```
 
 #### Post 5: Architect/Designer Workflow
+
 ```
 Architects: You don't need to spend 4 hours in SketchUp for an initial style exploration.
 
@@ -795,6 +844,7 @@ Free to try. No credit card required.
 ```
 
 ### LinkedIn Engagement Strategy
+
 - **Connect with**: Real estate agents, interior designers, property managers, home stagers in your area and nationally
 - **Comment on** their posts about staging, renovation, design trends — add genuine value before pitching
 - **Post 3x/week**: Tuesday, Wednesday, Thursday mornings (highest LinkedIn engagement)
@@ -807,13 +857,13 @@ Free to try. No credit card required.
 
 All content should fall into one of these 5 categories:
 
-| Pillar | % of Content | Examples |
-|--------|-------------|----------|
-| **Showcase** (before/afters, results) | 40% | Room transformations, style comparisons, user results |
-| **Education** (tips, how-tos) | 25% | Design mistakes, style guides, color theory, room layout tips |
-| **Founder/Behind-the-scenes** | 15% | Build in public, tech decisions, revenue updates, challenges |
-| **Engagement** (polls, questions, debates) | 10% | Style preference polls, "which is better?", design debates |
-| **Promotional** (pricing, CTAs, launches) | 10% | New features, pricing breakdowns, credit packages, launches |
+| Pillar                                     | % of Content | Examples                                                      |
+| ------------------------------------------ | ------------ | ------------------------------------------------------------- |
+| **Showcase** (before/afters, results)      | 40%          | Room transformations, style comparisons, user results         |
+| **Education** (tips, how-tos)              | 25%          | Design mistakes, style guides, color theory, room layout tips |
+| **Founder/Behind-the-scenes**              | 15%          | Build in public, tech decisions, revenue updates, challenges  |
+| **Engagement** (polls, questions, debates) | 10%          | Style preference polls, "which is better?", design debates    |
+| **Promotional** (pricing, CTAs, launches)  | 10%          | New features, pricing breakdowns, credit packages, launches   |
 
 ---
 
@@ -832,4 +882,4 @@ All content should fall into one of these 5 categories:
 
 ---
 
-*Last updated: 2026-03-25*
+_Last updated: 2026-03-25_

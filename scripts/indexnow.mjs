@@ -5,40 +5,45 @@ const SITEMAP_URL = `https://${HOST}/sitemap.xml`;
 const ENDPOINT = "https://api.indexnow.org/indexnow";
 
 async function getSitemapUrls() {
-    const response = await fetch(SITEMAP_URL);
-    if (!response.ok) {
-        throw new Error(`Sitemap fetch failed: ${response.status}`);
-    }
-    const xml = await response.text();
-    return Array.from(xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g), (match) => match[1]);
+  const response = await fetch(SITEMAP_URL);
+  if (!response.ok) {
+    throw new Error(`Sitemap fetch failed: ${response.status}`);
+  }
+  const xml = await response.text();
+  return Array.from(
+    xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g),
+    (match) => match[1],
+  );
 }
 
 async function main() {
-    const urlList = await getSitemapUrls();
-    if (urlList.length === 0) {
-        throw new Error("No URLs found in sitemap");
-    }
+  const urlList = await getSitemapUrls();
+  if (urlList.length === 0) {
+    throw new Error("No URLs found in sitemap");
+  }
 
-    const payload = { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList };
+  const payload = { host: HOST, key: KEY, keyLocation: KEY_LOCATION, urlList };
 
-    if (process.argv.includes("--dry-run")) {
-        console.log(JSON.stringify(payload, null, 2));
-        return;
-    }
+  if (process.argv.includes("--dry-run")) {
+    console.log(JSON.stringify(payload, null, 2));
+    return;
+  }
 
-    const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify(payload),
-    });
-    console.log(`IndexNow: submitted ${urlList.length} URLs, HTTP ${response.status}`);
-    if (!response.ok && response.status !== 202) {
-        console.log(await response.text());
-        process.exitCode = 1;
-    }
+  const response = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(payload),
+  });
+  console.log(
+    `IndexNow: submitted ${urlList.length} URLs, HTTP ${response.status}`,
+  );
+  if (!response.ok && response.status !== 202) {
+    console.log(await response.text());
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
+  console.error(error);
+  process.exitCode = 1;
 });

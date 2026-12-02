@@ -34,7 +34,7 @@ Never commit sensitive information like API keys, passwords, or personal data. U
 
 Before you begin, ensure you have:
 
-- Node.js 20 or higher
+- Node.js 26 (`.nvmrc`)
 - pnpm package manager
 - Git
 - Accounts for: Clerk, Supabase, Stripe, OpenRouter, Upstash Redis
@@ -105,8 +105,11 @@ Before committing, ensure all quality checks pass:
 # Lint code
 pnpm lint
 
+# Format check
+pnpm format:check
+
 # Type check
-pnpm type-check
+pnpm typecheck
 
 # Run tests
 pnpm test:run
@@ -174,8 +177,8 @@ git commit -m "refactor: optimize image processing logic"
 
 ### Code Quality
 
-- **ESLint**: Follow all linting rules - no warnings allowed
-- **Prettier**: Code formatting is handled automatically
+- **Oxlint**: Follow all linting rules (`pnpm lint`, config in `.oxlintrc.json`) - no warnings allowed
+- **oxfmt**: Code formatting is handled by `pnpm format`; CI runs `pnpm format:check`
 - **Imports**: Group imports (React, third-party, local) with empty lines between groups
 - **Error handling**: Use try/catch blocks and proper error types
 
@@ -206,7 +209,7 @@ git rebase upstream/main
 2. **Run all quality checks**:
 
 ```bash
-pnpm lint && pnpm type-check && pnpm test:run
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:run
 ```
 
 3. **Test your changes** thoroughly, including:

@@ -27,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
       });
     }
 
-    const body = await request.json();
+    const body: unknown = await request.json();
     const parsed = CheckoutSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -36,7 +36,7 @@ export async function POST(request: Request): Promise<Response> {
         {
           status: 400,
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
@@ -68,7 +68,7 @@ export async function POST(request: Request): Promise<Response> {
       {
         status: 200,
         headers: { "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error) {
     logger.error(
@@ -76,7 +76,7 @@ export async function POST(request: Request): Promise<Response> {
         err: error,
         errorMessage: error instanceof Error ? error.message : String(error),
       },
-      "Checkout route error"
+      "Checkout route error",
     );
     return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,

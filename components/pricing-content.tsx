@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SignUpButton } from "@clerk/nextjs";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { CheckoutReturnNotice } from "@/components/checkout-return-notice";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
@@ -15,7 +16,10 @@ type Pack = (typeof PACKS)[number];
 type PackOf<Id extends Pack["id"]> = Extract<Pack, { id: Id }>;
 
 function summary(pkg: Pack) {
-  return { credits: pkg.credits, perCredit: euros(pkg.priceCents / pkg.credits) };
+  return {
+    credits: pkg.credits,
+    perCredit: euros(pkg.priceCents / pkg.credits),
+  };
 }
 
 function euros(cents: number): string {
@@ -98,9 +102,24 @@ const CREDIT_PACKAGES = [
 
 const COST_ROWS = [
   { pack: "Free", price: "€0", credits: "1", perCredit: "€0" },
-  { pack: "Starter", price: "€9.99 one-time", credits: String(STARTER.credits), perCredit: STARTER.perCredit },
-  { pack: "Growth", price: "€19.99 one-time", credits: String(GROWTH.credits), perCredit: GROWTH.perCredit },
-  { pack: "Premium", price: "€29.99 one-time", credits: String(PREMIUM.credits), perCredit: PREMIUM.perCredit },
+  {
+    pack: "Starter",
+    price: "€9.99 one-time",
+    credits: String(STARTER.credits),
+    perCredit: STARTER.perCredit,
+  },
+  {
+    pack: "Growth",
+    price: "€19.99 one-time",
+    credits: String(GROWTH.credits),
+    perCredit: GROWTH.perCredit,
+  },
+  {
+    pack: "Premium",
+    price: "€29.99 one-time",
+    credits: String(PREMIUM.credits),
+    perCredit: PREMIUM.perCredit,
+  },
 ];
 
 const FAQS = [
@@ -133,7 +152,30 @@ const FAQS = [
 const H2 =
   "font-serif text-[clamp(34px,4.4vw,56px)] font-normal leading-[1.02] tracking-[-0.022em] text-balance";
 
-export default function PricingContent() {
+const checkoutResponseSchema = z.object({ url: z.string().optional() });
+
+async function startCheckout(packageId: string) {
+  try {
+    const response = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ packageId }),
+    });
+
+    const data: unknown = await response.json();
+    const parsed = checkoutResponseSchema.safeParse(data);
+
+    if (parsed.success && parsed.data.url) {
+      window.location.href = parsed.data.url;
+    } else {
+      toast.error("Failed to create checkout session");
+    }
+  } catch {
+    toast.error("Failed to initiate purchase. Please try again.");
+  }
+}
+
+export function PricingContent() {
   const { user: clerkUser, isLoaded } = useHydratedUser();
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
@@ -142,26 +184,8 @@ export default function PricingContent() {
     if (!clerkUser) return;
 
     setLoading(packageId);
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packageId }),
-      });
-
-      const data = await response.json();
-
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        toast.error("Failed to create checkout session");
-      }
-    } catch (error) {
-      console.error("Checkout error:", error);
-      toast.error("Failed to initiate purchase. Please try again.");
-    } finally {
-      setLoading(null);
-    }
+    await startCheckout(packageId);
+    setLoading(null);
   };
 
   return (
@@ -176,17 +200,17 @@ export default function PricingContent() {
             Magic Room Pricing
           </h1>
           <p className="max-w-[38rem] text-[16px] leading-[1.6] text-ink-2 sm:text-[17px] lg:col-span-6 lg:pb-2">
-            Magic Room costs €9.99 for {STARTER.credits} credits, €19.99 for {GROWTH.credits} credits, or
-            €29.99 for {PREMIUM.credits} credits — all one-time payments, never a subscription. That
-            works out to {STARTER.perCredit}, {GROWTH.perCredit}, and {PREMIUM.perCredit} per credit. A Quick
-            design uses 1 credit, Pro 2 and Ultra 3. Credits never expire, and every new account
-            gets 1 free design with no card required.
+            Magic Room costs €9.99 for {STARTER.credits} credits, €19.99 for{" "}
+            {GROWTH.credits} credits, or €29.99 for {PREMIUM.credits} credits —
+            all one-time payments, never a subscription. That works out to{" "}
+            {STARTER.perCredit}, {GROWTH.perCredit}, and {PREMIUM.perCredit} per
+            credit. A Quick design uses 1 credit, Pro 2 and Ultra 3. Credits
+            never expire, and every new account gets 1 free design with no card
+            required.
           </p>
         </div>
 
-        <div
-          className="mt-12 grid gap-3 sm:grid-cols-2 md:mt-16 lg:grid-cols-4"
-        >
+        <div className="mt-12 grid gap-3 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
           {CREDIT_PACKAGES.map((pkg) => (
             <div
               key={pkg.id}
@@ -200,11 +224,16 @@ export default function PricingContent() {
               <div className="flex min-h-7 items-center justify-between gap-3">
                 {pkg.popular && (
                   <span className="order-last inline-flex items-center gap-1.5 rounded-full bg-cream/10 px-2.5 py-1 text-xs font-medium text-cream">
-                    <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+                    <span
+                      aria-hidden
+                      className="size-1.5 rounded-full bg-accent"
+                    />
                     Most popular
                   </span>
                 )}
-                <h3 className="text-[15px] font-medium tracking-[-0.005em]">{pkg.name}</h3>
+                <h3 className="text-[15px] font-medium tracking-[-0.005em]">
+                  {pkg.name}
+                </h3>
               </div>
 
               <div className="mt-8 flex items-baseline gap-2">
@@ -212,13 +241,24 @@ export default function PricingContent() {
                   {pkg.priceDisplay}
                 </span>
                 {!pkg.free && (
-                  <span className={pkg.popular ? "text-cream-2" : "text-ink-3"}> one-time</span>
+                  <span className={pkg.popular ? "text-cream-2" : "text-ink-3"}>
+                    {" "}
+                    one-time
+                  </span>
                 )}
                 {pkg.free && (
-                  <span className={pkg.popular ? "text-cream-2" : "text-ink-3"}> forever</span>
+                  <span className={pkg.popular ? "text-cream-2" : "text-ink-3"}>
+                    {" "}
+                    forever
+                  </span>
                 )}
               </div>
-              <p className={cn("mt-3 text-sm", pkg.popular ? "text-cream-2" : "text-ink-2")}>
+              <p
+                className={cn(
+                  "mt-3 text-sm",
+                  pkg.popular ? "text-cream-2" : "text-ink-2",
+                )}
+              >
                 {pkg.description}
               </p>
 
@@ -229,7 +269,10 @@ export default function PricingContent() {
                 )}
               >
                 {pkg.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5 text-[14.5px] leading-snug">
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2.5 text-[14.5px] leading-snug"
+                  >
                     <Check
                       aria-hidden
                       className={cn(
@@ -263,14 +306,17 @@ export default function PricingContent() {
                   <Button
                     variant={pkg.popular ? "cream" : "default"}
                     className="w-full"
-                    onClick={() => handlePurchase(pkg.id)}
+                    onClick={() => void handlePurchase(pkg.id)}
                     disabled={loading === pkg.id}
                   >
                     {loading === pkg.id ? "Loading..." : `Purchase ${pkg.name}`}
                   </Button>
                 ) : (
                   <SignUpButton mode="modal">
-                    <Button variant={pkg.popular ? "cream" : "default"} className="w-full">
+                    <Button
+                      variant={pkg.popular ? "cream" : "default"}
+                      className="w-full"
+                    >
                       {isLoaded ? "Sign up to purchase" : "Loading..."}
                     </Button>
                   </SignUpButton>
@@ -286,15 +332,21 @@ export default function PricingContent() {
           <div className="lg:col-span-5">
             <h2 className={H2}>What does one credit get you?</h2>
             <p className="mt-5 max-w-[34rem] text-[16px] leading-[1.6] text-ink-2">
-              Each design returns one redesign of your room you can compare with your original
-              photo. What it costs depends on the quality you pick:
+              Each design returns one redesign of your room you can compare with
+              your original photo. What it costs depends on the quality you
+              pick:
             </p>
             <ul className="mt-5 max-w-[34rem] divide-y divide-line border-y border-line">
               {TIERS.map((tier) => (
-                <li key={tier.id} className="flex items-baseline justify-between gap-4 py-3.5">
+                <li
+                  key={tier.id}
+                  className="flex items-baseline justify-between gap-4 py-3.5"
+                >
                   <span className="shrink-0 whitespace-nowrap">
                     <span className="font-medium text-ink">{tier.name}</span>{" "}
-                    <span className="text-ink-2">{formatCredits(tier.credits)}</span>
+                    <span className="text-ink-2">
+                      {formatCredits(tier.credits)}
+                    </span>
                   </span>
                   <span className="text-right text-[14px] text-ink-3">
                     {tier.description}, {tier.waitText}
@@ -307,18 +359,35 @@ export default function PricingContent() {
             <table className="w-full text-left text-[14px] sm:text-[14.5px]">
               <thead>
                 <tr className="border-b border-line bg-paper-2 text-[11px] uppercase tracking-[0.14em] text-ink-3">
-                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">Pack</th>
-                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">Price</th>
-                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">Credits</th>
-                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">Cost per credit</th>
+                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                    Pack
+                  </th>
+                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                    Price
+                  </th>
+                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                    Credits
+                  </th>
+                  <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                    Cost per credit
+                  </th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
                 {COST_ROWS.map((row) => (
-                  <tr key={row.pack} className="border-b border-line last:border-b-0">
-                    <td className="px-3 py-4 font-medium sm:px-5">{row.pack}</td>
-                    <td className="px-3 py-4 text-ink-2 sm:px-5">{row.price}</td>
-                    <td className="px-3 py-4 text-ink-2 sm:px-5">{row.credits}</td>
+                  <tr
+                    key={row.pack}
+                    className="border-b border-line last:border-b-0"
+                  >
+                    <td className="px-3 py-4 font-medium sm:px-5">
+                      {row.pack}
+                    </td>
+                    <td className="px-3 py-4 text-ink-2 sm:px-5">
+                      {row.price}
+                    </td>
+                    <td className="px-3 py-4 text-ink-2 sm:px-5">
+                      {row.credits}
+                    </td>
                     <td className="px-3 py-4 font-serif text-[22px] leading-none sm:px-5">
                       {row.perCredit}
                     </td>
@@ -333,19 +402,22 @@ export default function PricingContent() {
       <section className="mx-3 mt-24 rounded-3xl bg-night text-cream sm:mx-4 sm:rounded-4xl md:mt-36">
         <div className="container-page py-16 sm:py-20 md:py-28">
           <h2 className={cn(H2, "max-w-[18ch]")}>
-            How does Magic Room pricing compare to other AI interior design tools?
+            How does Magic Room pricing compare to other AI interior design
+            tools?
           </h2>
           <div className="mt-8 grid gap-6 md:mt-12 md:grid-cols-12">
             <p className="text-[16px] leading-[1.65] text-cream-2 sm:text-[17px] md:col-span-7">
-              Magic Room is the only widely used AI room redesign tool that sells non-expiring
-              one-time credits. RoomGPT, Interior AI, Reimagine Home, and DecorAI all require a
-              subscription for full access, and Reimagine Home resets unused credits every month.
-              Traditional virtual staging services charge €75–150 per room with a 24–72 hour
-              turnaround, against {PREMIUM.perCredit}–{STARTER.perCredit} for a Quick design in under a minute here.
+              Magic Room is the only widely used AI room redesign tool that
+              sells non-expiring one-time credits. RoomGPT, Interior AI,
+              Reimagine Home, and DecorAI all require a subscription for full
+              access, and Reimagine Home resets unused credits every month.
+              Traditional virtual staging services charge €75–150 per room with
+              a 24–72 hour turnaround, against {PREMIUM.perCredit}–
+              {STARTER.perCredit} for a Quick design in under a minute here.
             </p>
             <p className="text-sm leading-[1.6] text-cream-2 md:col-span-4 md:col-start-9 md:self-end">
-              Competitor plans change often — check each vendor&apos;s own pricing page for their
-              current figures.
+              Competitor plans change often — check each vendor&apos;s own
+              pricing page for their current figures.
             </p>
           </div>
         </div>
@@ -353,7 +425,12 @@ export default function PricingContent() {
 
       <section className="container-page mt-24 md:mt-36">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <h2 className={cn(H2, "lg:sticky lg:top-28 lg:col-span-4 lg:self-start")}>
+          <h2
+            className={cn(
+              H2,
+              "lg:sticky lg:top-28 lg:col-span-4 lg:self-start",
+            )}
+          >
             Pricing questions
           </h2>
           <div className="border-t border-line lg:col-span-8">

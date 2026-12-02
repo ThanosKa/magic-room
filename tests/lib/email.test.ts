@@ -20,11 +20,15 @@ vi.mock("@/lib/logger", () => ({
 
 describe("welcome email", () => {
   it("greets by first name", () => {
-    expect(buildWelcomeEmailHtml({ firstName: "Maria" })).toContain("<em>Maria.</em>");
+    expect(buildWelcomeEmailHtml({ firstName: "Maria" })).toContain(
+      "<em>Maria.</em>",
+    );
   });
 
   it("greets generically without a name", () => {
-    expect(buildWelcomeEmailHtml({})).toContain("Welcome to <em>Magic Room.</em>");
+    expect(buildWelcomeEmailHtml({})).toContain(
+      "Welcome to <em>Magic Room.</em>",
+    );
   });
 
   it("escapes a name that contains HTML", () => {
@@ -36,7 +40,7 @@ describe("welcome email", () => {
   it("promises one redesign and the real wait for each tier", () => {
     const html = buildWelcomeEmailHtml({});
     expect(html).toContain(
-      "You get one redesign of your room. Quick and Pro take 30 to 60 seconds, Ultra about 2 minutes."
+      "You get one redesign of your room. Quick and Pro take 30 to 60 seconds, Ultra about 2 minutes.",
     );
   });
 
@@ -49,18 +53,27 @@ describe("welcome email", () => {
 
 describe("purchase email", () => {
   it("names the pack and the credits", () => {
-    const html = buildPurchaseEmailHtml({ packageName: "Starter", credits: 20 });
+    const html = buildPurchaseEmailHtml({
+      packageName: "Starter",
+      credits: 20,
+    });
     expect(html).toContain("Starter");
     expect(html).toContain("20 credits");
   });
 
   it("states what each tier costs", () => {
-    const html = buildPurchaseEmailHtml({ packageName: "Starter", credits: 20 });
+    const html = buildPurchaseEmailHtml({
+      packageName: "Starter",
+      credits: 20,
+    });
     expect(html).toContain("A Quick design uses 1 credit, Pro 2 and Ultra 3.");
   });
 
   it("leaves out the price, which a promotion code could make wrong", () => {
-    const html = buildPurchaseEmailHtml({ packageName: "Starter", credits: 20 });
+    const html = buildPurchaseEmailHtml({
+      packageName: "Starter",
+      credits: 20,
+    });
     expect(html).not.toContain("&euro;");
   });
 });
@@ -71,18 +84,29 @@ describe("sending", () => {
   });
 
   it.each([
-    ["purchase", () => sendPurchaseEmail({ to: "a@example.com", packageName: "Starter", credits: 20 })],
+    [
+      "purchase",
+      () =>
+        sendPurchaseEmail({
+          to: "a@example.com",
+          packageName: "Starter",
+          credits: 20,
+        }),
+    ],
     ["welcome", () => sendWelcomeEmail({ to: "a@example.com" })],
-  ])("gives up on a %s email Resend has not answered after 10 seconds", async (_kind, send) => {
-    vi.useFakeTimers();
-    resendSend.mockImplementationOnce(() => new Promise(() => {}));
+  ])(
+    "gives up on a %s email Resend has not answered after 10 seconds",
+    async (_kind, send) => {
+      vi.useFakeTimers();
+      resendSend.mockImplementationOnce(() => new Promise(() => {}));
 
-    const outcome = send().then(
-      () => "sent",
-      (error: Error) => error.message
-    );
-    await vi.advanceTimersByTimeAsync(10_000);
+      const outcome = send().then(
+        () => "sent",
+        (error: Error) => error.message,
+      );
+      await vi.advanceTimersByTimeAsync(10_000);
 
-    expect(await outcome).toMatch(/did not answer within 10 s/);
-  });
+      expect(await outcome).toMatch(/did not answer within 10 s/);
+    },
+  );
 });

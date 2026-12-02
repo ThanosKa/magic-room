@@ -1,25 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+function readInset(): number {
+  const viewport = window.visualViewport;
+  if (!viewport) return 0;
+  const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+  return covered > 1 ? Math.round(covered) : 0;
+}
+
+function subscribeToViewport(onChange: () => void) {
+  const viewport = window.visualViewport;
+  if (!viewport) return () => {};
+  viewport.addEventListener("resize", onChange);
+  viewport.addEventListener("scroll", onChange);
+  return () => {
+    viewport.removeEventListener("resize", onChange);
+    viewport.removeEventListener("scroll", onChange);
+  };
+}
+
+const subscribeToNothing = () => () => {};
+const noInset = () => 0;
 
 export function useKeyboardInset(enabled: boolean): number {
-    const [inset, setInset] = useState(0);
-
-    useEffect(() => {
-        const viewport = window.visualViewport;
-        if (!enabled || !viewport) return;
-        const update = () => {
-            const covered = window.innerHeight - viewport.height - viewport.offsetTop;
-            setInset(covered > 1 ? Math.round(covered) : 0);
-        };
-        update();
-        viewport.addEventListener("resize", update);
-        viewport.addEventListener("scroll", update);
-        return () => {
-            viewport.removeEventListener("resize", update);
-            viewport.removeEventListener("scroll", update);
-        };
-    }, [enabled]);
-
-    return enabled ? inset : 0;
+  return useSyncExternalStore(
+    enabled ? subscribeToViewport : subscribeToNothing,
+    enabled ? readInset : noInset,
+    noInset,
+  );
 }

@@ -1,7 +1,7 @@
-export interface HomeFaqItem {
+export type HomeFaqItem = {
   question: string;
   answer: string;
-}
+};
 
 export const HOME_FAQ: HomeFaqItem[] = [
   {
