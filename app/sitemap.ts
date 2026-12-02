@@ -15,6 +15,7 @@ const CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-09");
 const MODEL_CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-13");
 const WAIT_TIME_2026_11_LAST_UPDATED = new Date("2026-11-27");
 const ALTERNATIVE_PAGE_DATES: Record<string, Date> = {
+    genroom: new Date("2026-12-02"),
     reimaginehome: new Date("2026-11-30"),
 };
 const DESIGN_PAGE_DATES: Record<string, Date> = {

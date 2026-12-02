@@ -85,6 +85,7 @@ export const PRUNED: readonly PrunedEntry[] = [
     vsRedirect({ slug: "roomgpt", impressions: 0, julyImpressions: 0 }),
     vsRedirect({ slug: "decorai", impressions: 5, julyImpressions: 11 }),
     vsRedirect({ slug: "interior-ai", impressions: 0, julyImpressions: 0 }),
+    vsRedirect({ slug: "genroom", impressions: 0, julyImpressions: 0 }),
 ];
 
 export const PRUNED_NOINDEX_PATHS: readonly string[] = PRUNED.flatMap((entry) =>
