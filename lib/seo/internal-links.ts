@@ -331,7 +331,7 @@ export function getComparisonLinksForDesign(
     hub: {
       label: "best RoomGPT alternatives for AI interior design",
       description:
-        "All four tools compared on AI model, photo retention, pricing model and output quality.",
+        "All five tools compared on AI model, photo retention, pricing model and output quality.",
     },
     vsTargets: "first",
   });
