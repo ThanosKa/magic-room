@@ -38,7 +38,7 @@ export const metadata: Metadata = createMetadata({
     absolute: "RoomGPT Alternatives (2026): 4 Tools Compared Head-to-Head",
   },
   description:
-    "RoomGPT, Interior AI, DecorAI and Reimagine Home compared on AI model, whether they keep your room photos, and real cost. One charges once, not monthly.",
+    "RoomGPT, Interior AI, DecorAI, Reimagine Home and GenRoom compared on AI model, whether they keep your room photos, and real cost. One charges once, not monthly.",
   path: "/alternatives",
   keywords: [
     "roomgpt alternative",
@@ -58,14 +58,14 @@ const breadcrumb = breadcrumbSchema([
 
 const product = softwareApplicationSchema({
   description:
-    "Privacy-first AI interior design tool and a pay-per-use alternative to RoomGPT, Interior AI, DecorAI, and Reimagine Home. One-time credit packages from €9.99, no subscription, photos never stored.",
+    "Privacy-first AI interior design tool and a pay-per-use alternative to RoomGPT, Interior AI, DecorAI, Reimagine Home, and GenRoom. One-time credit packages from €9.99, no subscription, photos never stored.",
   includeOffers: true,
 });
 
 const itemList = itemListSchema({
   name: "AI Interior Design Tool Alternatives Compared",
   description:
-    "Comparison of Magic Room versus RoomGPT, DecorAI, Reimagine Home, and Interior AI on privacy, AI model, pricing, and output quality.",
+    "Comparison of Magic Room versus RoomGPT, DecorAI, Reimagine Home, Interior AI, and GenRoom on privacy, AI model, pricing, and output quality.",
   items: COMPETITORS.map((c, i) => ({
     position: i + 1,
     name: `Best ${c.name} Alternative`,
@@ -111,9 +111,9 @@ export default function AlternativesHubPage() {
               for an alternative are looking for one of three specific things:
               outputs that keep their room&apos;s real geometry, a tool that
               does not keep their room photos, or a way to pay once instead of
-              monthly. This page compares the four tools people most often
-              evaluate against each other — RoomGPT, Interior AI, DecorAI and
-              Reimagine Home — plus Magic Room, which I build.
+              monthly. This page compares the five tools people most often
+              evaluate against each other — RoomGPT, Interior AI, DecorAI
+              Reimagine Home and GenRoom — plus Magic Room, which I build.
             </p>
           </div>
           <div
@@ -314,6 +314,12 @@ export default function AlternativesHubPage() {
                   model:
                     "Multiple rendering modes across interior, exterior and landscape",
                   best: "Anyone who needs gardens, facades or exteriors as well as rooms",
+                },
+                {
+                  slug: "genroom",
+                  model:
+                    "Not named on genroom.io; brush edits, floor-plan rooms and 3D walkthroughs",
+                  best: "Projects that need facade, yard or floor-plan design and edits on top of the redesign",
                 },
               ].flatMap((row) => {
                 const c = getCompetitorBySlug(row.slug);

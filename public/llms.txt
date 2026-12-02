@@ -53,11 +53,12 @@ A user uploads one photo of a real room, picks a design theme and a room type, a
 
 ## Competitor comparisons
 
-- [All alternatives](https://magic-room.dev/alternatives): Magic Room against the four most-asked alternatives
+- [All alternatives](https://magic-room.dev/alternatives): Magic Room against the five most-asked alternatives
 - [RoomGPT alternative](https://magic-room.dev/alternatives/roomgpt)
 - [Interior AI alternative](https://magic-room.dev/alternatives/interior-ai)
 - [Reimagine Home alternative](https://magic-room.dev/alternatives/reimaginehome)
 - [DecorAI alternative](https://magic-room.dev/alternatives/decorai)
+- [GenRoom alternative](https://magic-room.dev/alternatives/genroom)
 - [Magic Room vs Reimagine Home](https://magic-room.dev/vs/reimaginehome)
 
 ## Featured guides

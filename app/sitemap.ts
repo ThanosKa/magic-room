@@ -14,6 +14,10 @@ const RIGHTS_2026_11_LAST_UPDATED = new Date("2026-11-01");
 const CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-09");
 const MODEL_CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-13");
 const WAIT_TIME_2026_11_LAST_UPDATED = new Date("2026-11-27");
+const ALTERNATIVE_PAGE_DATES: Record<string, Date> = {
+  genroom: new Date("2026-12-02"),
+  reimaginehome: new Date("2026-11-30"),
+};
 const DESIGN_PAGE_DATES: Record<string, Date> = {
   "art-deco-bedroom": new Date("2026-11-23"),
   "modern-sunroom": new Date("2026-11-25"),
@@ -98,7 +102,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const alternativePages: MetadataRoute.Sitemap = getAllCompetitorSlugs().map(
     (slug) => ({
       url: `${baseUrl}/alternatives/${slug}`,
-      lastModified: MODEL_CLAIMS_2026_11_LAST_UPDATED,
+      lastModified:
+        ALTERNATIVE_PAGE_DATES[slug] ?? MODEL_CLAIMS_2026_11_LAST_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     }),
