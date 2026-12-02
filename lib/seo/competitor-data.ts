@@ -350,7 +350,7 @@ export const COMPETITORS: ICompetitorData[] = [
             "GenRoom is an AI design tool for interiors, facades and yards. Beyond redesigning a room photo it edits results with words and a brush, builds rooms from a floor plan and makes 3D walkthroughs (genroom.io/pricing, as of December 2026). Like Magic Room it sells one-time credit packs instead of a subscription.",
         pros: [
             "Wider toolset: facade and yard design, rooms from a floor plan, edits with a brush and a 3D walkthrough",
-            "Failed generations return their credits, and unused credits are refunded within 14 days",
+            "Failed generations return their credits, and a pack with no credits used is refunded within 14 days",
             "Lower price per design on the largest pack ($0.27 on Pro, genroom.io/pricing, as of December 2026)",
         ],
         cons: [
@@ -364,7 +364,7 @@ export const COMPETITORS: ICompetitorData[] = [
             billing:
                 "One-time credit packs, not a subscription: $9.99 for 36 credits, $19.99 for 100, $39.99 for 300. A design, an edit or a top view costs 2 credits; a 3D walkthrough costs 36 (genroom.io/pricing, as of December 2026).",
             freeTier:
-                "6 credits at sign-up, enough for 3 designs. The 4K and no-watermark options are not included in the free balance (genroom.io/pricing, as of December 2026).",
+                "6 credits at sign-up, enough for 3 designs (genroom.io/pricing, as of December 2026).",
             creditsExpire:
                 "Yes. Purchased credits stay on the balance for 180 days (genroom.io/pricing, as of December 2026).",
             commercialRights:
