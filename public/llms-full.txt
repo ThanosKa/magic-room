@@ -143,6 +143,7 @@ Please do not attribute to Magic Room: exterior or landscape design, floor-plan 
 - Interior AI alternative: https://magic-room.dev/alternatives/interior-ai
 - Reimagine Home alternative: https://magic-room.dev/alternatives/reimaginehome
 - DecorAI alternative: https://magic-room.dev/alternatives/decorai
+- GenRoom alternative: https://magic-room.dev/alternatives/genroom
 - Magic Room vs Reimagine Home: https://magic-room.dev/vs/reimaginehome
 - Virtual staging: https://magic-room.dev/virtual-staging
 - Design ideas: https://magic-room.dev/design

@@ -340,6 +340,84 @@ export const COMPETITORS: ICompetitorData[] = [
             "better interior ai",
         ],
     },
+    {
+        slug: "genroom",
+        name: "GenRoom",
+        metaDescription:
+            "GenRoom and Magic Room both sell one-time credit packs. GenRoom credits expire after 180 days and its images are kept; Magic Room credits never expire and no photo is stored.",
+        website: "genroom.io",
+        description:
+            "GenRoom is an AI design tool for interiors, facades and yards. Beyond redesigning a room photo it edits results with words and a brush, builds rooms from a floor plan and makes 3D walkthroughs (genroom.io/pricing, as of December 2026). Like Magic Room it sells one-time credit packs instead of a subscription.",
+        pros: [
+            "Wider toolset: facade and yard design, rooms from a floor plan, edits with a brush and a 3D walkthrough",
+            "Failed generations return their credits, and a pack with no credits used is refunded within 14 days",
+            "Lower price per design on the largest pack ($0.27 on Pro, genroom.io/pricing, as of December 2026)",
+        ],
+        cons: [
+            "Purchased credits expire 180 days after purchase (genroom.io/pricing, as of December 2026)",
+            "Uploaded and generated images are kept on its servers; on accounts that bought credits they stay for as long as the account exists (genroom.io/privacy, as of December 2026)",
+            "Private designs are included only on the Pro pack; the cheaper packs do not list them (genroom.io/pricing, as of December 2026)",
+        ],
+        pricing:
+            "GenRoom sells three one-time packs: Start $9.99 for 36 credits, Basic $19.99 for 100 and Pro $39.99 for 300. A design or an edit costs 2 credits, so $0.56, $0.40 and $0.27 per design. Credits last 180 days. New accounts get 6 credits (genroom.io/pricing, as of December 2026).",
+        pricingModel: {
+            billing:
+                "One-time credit packs, not a subscription: $9.99 for 36 credits, $19.99 for 100, $39.99 for 300. A design, an edit or a top view costs 2 credits; a 3D walkthrough costs 36 (genroom.io/pricing, as of December 2026).",
+            freeTier:
+                "6 credits at sign-up, enough for 3 designs (genroom.io/pricing, as of December 2026).",
+            creditsExpire:
+                "Yes. Purchased credits stay on the balance for 180 days (genroom.io/pricing, as of December 2026).",
+            commercialRights:
+                "Generated images belong to the user and may be used for any purpose, including commercial (genroom.io/terms, as of December 2026).",
+            ifYouStopPaying:
+                "Nothing recurs. Credits left after 180 days expire, and expired credits are not refunded (genroom.io/refund, as of December 2026).",
+            officialPricingUrl: "https://genroom.io/pricing",
+        },
+        imageStorage:
+            "Uploaded and generated images are kept; on accounts with at least one purchase for as long as the account exists, on accounts without a purchase they may be deleted after 30 days (genroom.io/privacy, as of December 2026)",
+        aiModel: "Not named on genroom.io (as of December 2026)",
+        whySwitch: [
+            "GenRoom credits expire after 180 days, while Magic Room credits never expire, so a pack bought for one project is still there for the next",
+            "GenRoom keeps uploaded and generated images on its servers; Magic Room keeps nothing, so a photo of your home or of a client's listing is not stored anywhere",
+            "You only want to see one room in a new style, and do not need floor plans, facades, yards or 3D walkthroughs",
+        ],
+        migration:
+            "There is nothing to export: both tools start from a photo you already have. Your GenRoom designs stay in your GenRoom account while it exists. Magic Room's free credit lets you run one of the same photos through before you spend anything, then compare the two results side by side. If you rely on GenRoom's brush edits, floor-plan rooms or 3D walkthroughs, keep it for those, because Magic Room makes one redesign per run and has no editing studio.",
+        magicRoomAdvantages: [
+            "Magic Room credits never expire; GenRoom's expire 180 days after purchase",
+            "Magic Room never stores uploaded room photos or generated images; GenRoom keeps them in your account",
+            "Magic Room shows what each run costs before you start: Quick is 1 credit, Pro 2 and Ultra 3, from €0.25 to €0.50 per Quick design depending on the pack",
+            "Every design carries full commercial rights, the free credit included",
+        ],
+        faqs: [
+            {
+                question: "Is Magic Room a good GenRoom alternative?",
+                answer:
+                    "It is if you want one redesign of one room photo, with credits that never expire and no stored photos. GenRoom does more: it edits results with a brush, builds rooms from a floor plan, designs facades and yards and makes 3D walkthroughs (genroom.io/pricing, as of December 2026). Magic Room does none of that, so keep GenRoom if you need those tools.",
+            },
+            {
+                question: "Which is cheaper, GenRoom or Magic Room?",
+                answer:
+                    "They are close. GenRoom's packs work out to $0.56, $0.40 and $0.27 per design (genroom.io/pricing, as of December 2026). Magic Room's Quick quality costs 1 credit: about €0.50, €0.33 and €0.25 across its three packs, and Pro and Ultra cost 2 and 3 credits. GenRoom charges 2 credits for every design, so its price does not change with quality. Magic Room's credits never expire; GenRoom's last 180 days.",
+            },
+            {
+                question: "Does GenRoom keep your photos?",
+                answer:
+                    "Yes. Its privacy policy says uploaded and generated images are stored: for as long as the account exists once you have bought credits, and possibly deleted after 30 days on accounts that never bought any (genroom.io/privacy, as of December 2026). Magic Room keeps no copy: photos are processed in memory and discarded once the design is generated.",
+            },
+            {
+                question: "Do GenRoom credits expire?",
+                answer:
+                    "Yes, 180 days after purchase, and expired credits are not refunded (genroom.io/pricing and genroom.io/refund, as of December 2026). Magic Room credits never expire.",
+            },
+        ],
+        keywords: [
+            "genroom alternative",
+            "genroom alternatives",
+            "genroom vs magic room",
+            "one-time credit ai interior design",
+        ],
+    },
 ];
 
 export function getCompetitorBySlug(slug: string): ICompetitorData | undefined {
