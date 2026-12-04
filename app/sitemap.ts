@@ -20,6 +20,7 @@ const ALTERNATIVE_PAGE_DATES: Record<string, Date> = {
 };
 const DESIGN_PAGE_DATES: Record<string, Date> = {
   "art-deco-bedroom": new Date("2026-11-23"),
+  "modern-living-room": new Date("2026-12-04"),
   "modern-sunroom": new Date("2026-11-25"),
   "scandinavian-bedroom": new Date("2026-11-18"),
 };
