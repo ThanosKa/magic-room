@@ -7,7 +7,7 @@
 - [ ] `pnpm lint` - Oxlint quality checks pass
 - [ ] `pnpm format:check` - oxfmt finds nothing to format
 - [ ] `pnpm typecheck` - TypeScript compilation succeeds
-- [ ] `pnpm test:run` - All tests pass
+- [ ] `pnpm test` - All tests pass
 - [ ] Manual testing completed for:
   - [ ] Happy path functionality
   - [ ] Error scenarios

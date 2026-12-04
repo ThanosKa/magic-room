@@ -1,23 +1,25 @@
 name: CI
 
+# PR into dev: the fast job (lint, format, types). PR into main: the full job.
+# Nothing runs on a merge: deploy.yml handles main. `[skip ci]` in the head commit skips a run.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main, dev]
 
-# Cancel superseded runs for the same branch / PR.
+# A new push to the same PR cancels the older run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  quality:
+  fast:
+    name: Fast checks
+    if: ${{ github.base_ref == 'dev' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 4
 
     steps:
       - name: Checkout code
@@ -47,8 +49,39 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+  full:
+    name: Full checks
+    if: ${{ github.base_ref == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Type check
+        run: pnpm typecheck
+
       - name: Test
-        run: pnpm test:run
+        run: pnpm test
 
       - name: Build (Next)
         run: pnpm build
