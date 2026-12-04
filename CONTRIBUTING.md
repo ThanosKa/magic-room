@@ -99,20 +99,17 @@ Visit `http://localhost:3000` to see the application.
 
 ### Quality Gates
 
-Before committing, ensure all quality checks pass:
+Before pushing, ensure all quality checks pass. `pnpm check` runs them all; the pre-push hook in `.githooks/` runs it on every `git push` (`pnpm install` turns it on):
 
 ```bash
-# Lint code
+# Lint, format check, type check and tests in one go
+pnpm check
+
+# Or one at a time
 pnpm lint
-
-# Format check
 pnpm format:check
-
-# Type check
 pnpm typecheck
-
-# Run tests
-pnpm test:run
+pnpm test
 
 # Check test coverage
 pnpm test:coverage
@@ -178,7 +175,7 @@ git commit -m "refactor: optimize image processing logic"
 ### Code Quality
 
 - **Oxlint**: Follow all linting rules (`pnpm lint`, config in `.oxlintrc.json`) - no warnings allowed
-- **oxfmt**: Code formatting is handled by `pnpm format`; CI runs `pnpm format:check`
+- **oxfmt**: Code formatting is handled by `pnpm format`; `pnpm check` and CI run `pnpm format:check`
 - **Imports**: Group imports (React, third-party, local) with empty lines between groups
 - **Error handling**: Use try/catch blocks and proper error types
 
@@ -209,7 +206,7 @@ git rebase upstream/main
 2. **Run all quality checks**:
 
 ```bash
-pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:run
+pnpm check
 ```
 
 3. **Test your changes** thoroughly, including:
