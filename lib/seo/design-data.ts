@@ -957,7 +957,7 @@ export const ROOM_DATA: Record<string, IRoomData> = {
 
 export const COMBINATION_INTROS: Record<string, string> = {
   "modern-living-room":
-    "A modern living room sits at the intersection of visual restraint and daily functionality. By reducing the number of objects, materials, and colours in play, each element that remains carries more weight, and the room feels more considered as a result. AI-assisted visualisation lets you test different proportions and layouts before committing to furniture that is difficult or expensive to return.",
+    "A modern living room is a room with few objects, plain surfaces and one clear seating arrangement: a sofa, one or two chairs, a low table and a single source of storage, in a base of warm white, greige or grey with a single accent. Each element that remains carries more weight, so the room feels considered rather than empty. AI-assisted visualisation lets you test different proportions and layouts before committing to furniture that is difficult or expensive to return.",
   "modern-bedroom":
     "Sleep environments benefit from the same clarity that modern design brings to every room it inhabits. Reducing visual complexity in a bedroom makes the space feel calm before you have even adjusted the lighting, and the discipline of selecting fewer, better pieces means the room improves rather than accumulates over time. Seeing a modern bedroom concept rendered accurately before making purchases saves both money and the disruption of trial and error.",
   "modern-kitchen":
@@ -2491,6 +2491,36 @@ function clampDescription(description: string): string {
 }
 
 export const COMBINATION_DEEP_DIVES: Record<string, IDeepDiveSection[]> = {
+  "modern-living-room": [
+    {
+      heading: "Modern living room design ideas, in the order they matter",
+      paragraphs: [
+        "Six decisions make a living room read as modern. They are listed in the order in which they change how the room looks, so it is also the order in which to spend: a room with the first three right looks modern even with the old coffee table still in it.",
+      ],
+      bullets: [
+        "Seating layout: one main sofa and one or two chairs facing each other, with a clear walkway. Pushing everything against the walls makes the room look like a waiting room; floating the sofa a hand's width off the wall, or using it to divide a living-and-dining space, is the single biggest layout change.",
+        "Walls and floor: one warm, plain colour on the walls (warm white, greige or soft grey) and one floor material. Remove pattern from one of the two surfaces if both have it.",
+        "Sofa: low back, slim legs or a plinth base, in one solid colour. Keep the arms straight and the cushions few, two or three at most.",
+        "Rug: one plain or very quiet rug large enough that the front legs of the sofa and chairs sit on it. A rug that is too small is the most common reason a modern living room looks unfinished.",
+        "Lighting: one floor lamp and one table lamp at seat height, plus a dimmable ceiling light, instead of one bright overhead light. Warm bulbs keep the room from feeling cold.",
+        "Storage and surfaces: closed storage (a low sideboard or a wall unit with doors) so the shelves show only a few chosen objects. A modern room is mostly clear surface.",
+      ],
+    },
+    {
+      heading: "Making a modern living room feel warm, not like a showroom",
+      paragraphs: [
+        "The usual complaint about modern rooms is that they feel cold. The fix is material, not decoration: add natural wood on at least one large piece, a wool or linen throw, and one plant or a branch in a plain vase. That adds texture without adding objects, so the room keeps its clean lines.",
+        "If your living room is small, choose a sofa with exposed legs so you can see the floor under it, keep the largest piece against the longest wall, and leave one corner clear.",
+      ],
+    },
+    {
+      heading: "Trying a modern look on your own living room",
+      paragraphs: [
+        'When you pick Modern and Living Room in Magic Room, the instruction sent with your photo asks for a modern living room with comfortable seating in a contemporary, sleek, minimalist style with clean lines. That is the general direction; the details above are what you add yourself. The optional note on the generate screen (up to 500 characters) is added to the same instruction, so a note such as "greige walls, low sofa with slim legs, large plain wool rug, one floor lamp, closed sideboard, no clutter on shelves" steers the result towards the room you have in mind.',
+        'Photograph the room from a corner so the sofa wall and the seating area are both in view, with the curtains open and the lights on. If there is a piece you want to keep, such as a fireplace or a window, say so in the note, for example "keep the fireplace and windows". Each run returns one image of your room, so changing one detail between runs is the quickest way to compare two sofa colours or two layouts.',
+      ],
+    },
+  ],
   "art-deco-bedroom": [
     {
       heading: "Art Deco bedroom ideas, element by element",
