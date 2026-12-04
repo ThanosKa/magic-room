@@ -186,7 +186,8 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 - `pnpm lint` — Oxlint quality checks (`pnpm lint:fix` fixes what it can)
 - `pnpm format` — format with oxfmt; `pnpm format:check` only checks
 - `pnpm typecheck` — TypeScript compilation check
-- `pnpm test:run` — Run Vitest test suite
+- `pnpm test` — Run the Vitest suite once (`pnpm test:watch` for watch mode)
+- `pnpm check` — lint, format check, typecheck and tests in one go; the pre-push hook (`.githooks/pre-push`) runs it before every push, and `pnpm install` turns the hook on
 - `pnpm test:coverage` — Run tests with coverage report
 
 ## Usage
@@ -244,7 +245,7 @@ Magic Room runs on Cloudflare Workers through [vinext](https://github.com/cloudf
 2. Build with `pnpm build:vinext`, which reads the `NEXT_PUBLIC_*` values. It stops if `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_URL` is missing, or if the app URL is not `https://`
 3. Put the other values in a JSON file outside the repo, then deploy with `pnpm exec cf deploy --prebuilt --secrets-file <file>`. Later deploys keep them, so the flag is only needed when a value changes
 
-Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys once CI passes on `main`. If `supabase/migrations/` changed it stops: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
+Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys on every push to `main`, without running the checks again. If `supabase/migrations/` changed it stops: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
 
 ### Error tracking
 
@@ -272,13 +273,11 @@ pnpm start
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests into `main` and `dev` and on pushes to `main`:
+`.github/workflows/ci.yml` runs on pull requests only; nothing runs on a merge into `dev`, and a merge into `main` only deploys:
 
-- Oxlint for code quality
-- oxfmt format check
-- TypeScript type checking
-- Vitest test suite execution
-- The Next build (`pnpm build`) and the Worker build (`pnpm build:vinext`), with placeholder values only
+- Pull request into `dev`: Oxlint, oxfmt format check and TypeScript type checking
+- Pull request into `main`: those three, the Vitest suite, the Next build (`pnpm build`) and the Worker build (`pnpm build:vinext`), with placeholder values only
+- A newer push to the same pull request cancels the older run; `[skip ci]` in the head commit skips it
 - Uses Node.js from `.nvmrc` and pnpm from `packageManager` for consistency
 
 ## Contributing
