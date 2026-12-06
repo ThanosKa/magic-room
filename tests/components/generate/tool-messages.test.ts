@@ -59,6 +59,16 @@ describe("messageFor", () => {
     ).not.toContain("refunded");
   });
 
+  it("asks to reload the page when the choices are not accepted, and never blames the photo", () => {
+    const text = messageFor({
+      answer: { kind: "invalid-input" },
+      ...ctx,
+    })?.text;
+    expect(text).toContain("Reload the page");
+    expect(text).toContain("you were not charged");
+    expect(text).not.toContain("photo");
+  });
+
   it("uses the No connection message when offline", () => {
     expect(messageFor({ answer: { kind: "offline" }, ...ctx })).toBe(
       NETWORK_MESSAGE,
@@ -85,5 +95,15 @@ describe("messageFor a guest", () => {
         guest: { signUp },
       })?.text,
     ).toContain("free design was not used");
+  });
+
+  it("says the free design was not used when the choices are not accepted", () => {
+    const text = messageFor({
+      answer: { kind: "invalid-input" },
+      ...ctx,
+      guest: { signUp },
+    })?.text;
+    expect(text).toContain("free design was not used");
+    expect(text).not.toContain("charged");
   });
 });

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GenerateContent } from "@/components/generate-content";
 import { useUserStore } from "@/stores/user-store";
 import { useGenerationStore } from "@/stores/generation-store";
+import { responseFor, type GenerateOutcome } from "@/lib/generate-response";
 
 let search = "";
 const signOut = vi.fn();
@@ -232,14 +233,11 @@ function stubNetwork() {
       return new Promise((resolve) => {
         finish = () =>
           resolve(
-            new Response(
-              JSON.stringify({
-                success: true,
-                predictionId: "gen_1",
-                outputUrls: [RESULT],
-              }),
-              { status: 200 },
-            ),
+            responseFor({
+              kind: "design",
+              designId: "gen_1",
+              images: [RESULT],
+            }),
           );
       });
     }
@@ -607,8 +605,8 @@ function stubGenerate(
   return { requests };
 }
 
-function json(status: number, body: unknown) {
-  return () => Promise.resolve(new Response(JSON.stringify(body), { status }));
+function answer(outcome: GenerateOutcome) {
+  return () => Promise.resolve(responseFor(outcome));
 }
 
 async function generateAndWaitForMessage() {
@@ -625,9 +623,7 @@ async function generateAndWaitForMessage() {
 
 describe("Generate tool when something goes wrong", () => {
   it("says the design failed and the credits were refunded", async () => {
-    stubGenerate(
-      json(500, { error: "Failed to generate images", success: false }),
-    );
+    stubGenerate(answer({ kind: "failed-refunded" }));
     render();
     await uploadPhoto();
     click(option("Quality", "Pro"));
@@ -652,9 +648,8 @@ describe("Generate tool when something goes wrong", () => {
 
   it("asks to wait when there were too many designs in a short time", async () => {
     stubGenerate(
-      json(429, {
-        error: "Rate limit exceeded",
-        message: "You're making requests too quickly. Please wait a moment.",
+      answer({
+        kind: "too-many",
         remaining: 0,
         resetAt: Date.now() + 20 * 60 * 1000,
       }),
@@ -668,7 +663,7 @@ describe("Generate tool when something goes wrong", () => {
   });
 
   it("asks to sign in again when the session has ended, and comes back to the tool with the same choices", async () => {
-    stubGenerate(json(401, { error: "Unauthorized" }));
+    stubGenerate(answer({ kind: "signed-out" }));
     render();
     await uploadPhoto();
     chooseRoom("Bedroom");
@@ -690,7 +685,7 @@ describe("Generate tool when something goes wrong", () => {
 
   it("says up front when the balance is too low for the chosen quality, with a way to buy credits", async () => {
     const network = stubGenerate(
-      json(200, { success: true, predictionId: "gen_1", outputUrls: [RESULT] }),
+      answer({ kind: "design", designId: "gen_1", images: [RESULT] }),
     );
     useUserStore.getState().setUser({ id: "u1", credits: 1 } as never);
     useUserStore.getState().setCredits(1);
@@ -714,7 +709,7 @@ describe("Generate tool when something goes wrong", () => {
   });
 
   it("shows the real balance and a way to buy credits when the API says the balance is too low", async () => {
-    stubGenerate(json(402, { error: "Insufficient credits" }), {
+    stubGenerate(answer({ kind: "not-enough-credits" }), {
       creditsAfter: 0,
     });
     useUserStore.getState().setUser({ id: "u1", credits: 5 } as never);
@@ -738,7 +733,7 @@ describe("Generate tool when something goes wrong", () => {
   it("still offers to buy credits after a 402 when the balance cannot be re-read", async () => {
     vi.stubGlobal("fetch", (url: string) =>
       url === "/api/generate"
-        ? json(402, { error: "Insufficient credits" })()
+        ? answer({ kind: "not-enough-credits" })()
         : Promise.resolve(new Response("{}", { status: 500 })),
     );
     useUserStore.getState().setUser({ id: "u1", credits: 5 } as never);
@@ -839,9 +834,7 @@ describe("Generate tool when something goes wrong", () => {
   });
 
   it("says no design was made when the answer has no image", async () => {
-    stubGenerate(
-      json(200, { success: true, predictionId: "gen_1", outputUrls: [] }),
-    );
+    stubGenerate(answer({ kind: "design", designId: "gen_1", images: [] }));
     render();
     await uploadPhoto();
     await generateAndWaitForMessage();
@@ -850,18 +843,18 @@ describe("Generate tool when something goes wrong", () => {
     expect(container.querySelector('input[type="range"]')).toBeNull();
   });
 
-  it("asks for another photo when the request is not accepted", async () => {
-    stubGenerate(json(400, { error: "Invalid input", issues: [] }));
+  it("asks to reload the page when the choices are not accepted", async () => {
+    stubGenerate(answer({ kind: "invalid-input", issues: [] }));
     render();
     await uploadPhoto();
     await generateAndWaitForMessage();
 
-    expect(message().textContent).toMatch(/try another photo/i);
+    expect(message().textContent).toMatch(/reload the page/i);
     expect(message().textContent).toMatch(/not charged/i);
   });
 
   it("asks to sign in again when the account cannot be found", async () => {
-    stubGenerate(json(404, { error: "User not found" }));
+    stubGenerate(answer({ kind: "account-missing" }));
     render();
     await uploadPhoto();
     await generateAndWaitForMessage();

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GenerateContent } from "@/components/generate-content";
 import { useUserStore } from "@/stores/user-store";
 import { useGenerationStore } from "@/stores/generation-store";
+import { responseFor, type GenerateOutcome } from "@/lib/generate-response";
 
 const openSignUp = vi.fn();
 
@@ -107,7 +108,7 @@ function message(): string {
   return container.querySelector("#generate-message")?.textContent ?? "";
 }
 
-function stubGenerate(status: number, body: unknown) {
+function stubGenerate(outcome: GenerateOutcome) {
   const bodies: unknown[] = [];
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     if (url !== "/api/generate") {
@@ -116,7 +117,7 @@ function stubGenerate(status: number, body: unknown) {
     bodies.push(
       typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
     );
-    return Promise.resolve(new Response(JSON.stringify(body), { status }));
+    return Promise.resolve(responseFor(outcome));
   });
   return bodies;
 }
@@ -172,10 +173,10 @@ describe("Generate tool for a signed-out visitor", () => {
   });
 
   it("makes one free Quick design with the Turnstile token, then asks to sign up to keep it", async () => {
-    const bodies = stubGenerate(200, {
-      success: true,
-      predictionId: "guest_1",
-      outputUrls: [RESULT],
+    const bodies = stubGenerate({
+      kind: "design",
+      designId: "guest_1",
+      images: [RESULT],
     });
     render();
 
@@ -203,7 +204,7 @@ describe("Generate tool for a signed-out visitor", () => {
   });
 
   it("keeps Pro and Ultra for accounts, with a way back to Quick", async () => {
-    stubGenerate(200, {});
+    stubGenerate({ kind: "failed" });
     render();
     await uploadPhoto();
 
@@ -216,7 +217,7 @@ describe("Generate tool for a signed-out visitor", () => {
   });
 
   it("asks to sign up when today's free design is already used", async () => {
-    stubGenerate(429, { error: "Guest design used", code: "guest-used" });
+    stubGenerate({ kind: "guest-used" });
     render();
     await uploadPhoto();
     await waitFor(() => expect(generateButton().disabled).toBe(false));

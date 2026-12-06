@@ -76,7 +76,10 @@ describe("Generate route during a database failure", () => {
     );
 
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: "Internal server error" });
+    expect(await response.json()).toEqual({
+      error: "Internal server error",
+      code: "failed",
+    });
     expect(creditStore.charge).not.toHaveBeenCalled();
     expect(creditStore.refund).not.toHaveBeenCalled();
   });

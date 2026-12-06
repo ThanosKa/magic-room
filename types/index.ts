@@ -87,13 +87,6 @@ export type IGenerateRequest = {
   customPrompt?: string;
 };
 
-export type IGenerateResponse = {
-  success: boolean;
-  predictionId?: string;
-  outputUrls?: string[];
-  error?: string;
-};
-
 export type ICheckoutResponse = {
   url?: string;
   sessionId?: string;

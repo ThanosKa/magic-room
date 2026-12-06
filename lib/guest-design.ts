@@ -1,6 +1,6 @@
-import type { IGenerateResponse } from "@/types";
 import { GUEST_DESIGN_QUALITY } from "@/lib/constants";
 import { guestRequestSchema } from "@/lib/generate-request";
+import { responseFor } from "@/lib/generate-response";
 import { isGuestDesignEnabled } from "@/lib/guest-design-config";
 import {
   claimGuestDesign,
@@ -10,13 +10,6 @@ import {
 import { designRoom } from "@/lib/room-designer";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { logger } from "@/lib/logger";
-
-function json({ status, body }: { status: number; body: object }): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
 
 function clientIp(request: Request): string | null {
   const ip = request.headers.get("cf-connecting-ip")?.trim();
@@ -64,17 +57,14 @@ export async function designForGuest({
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!isGuestDesignEnabled() || !secret) {
     logger.warn({}, "[Generate] Unauthorized - no userId");
-    return json({ status: 401, body: { error: "Unauthorized" } });
+    return responseFor({ kind: "signed-out" });
   }
 
   const body: unknown = await request.json();
   const parsed = guestRequestSchema.safeParse(body);
   if (!parsed.success) {
     logger.warn({ issues: parsed.error.issues }, "[Guest] Validation failed");
-    return json({
-      status: 400,
-      body: { error: "Invalid input", issues: parsed.error.issues },
-    });
+    return responseFor({ kind: "invalid-input", issues: parsed.error.issues });
   }
 
   const {
@@ -87,17 +77,17 @@ export async function designForGuest({
   } = parsed.data;
   if (quality !== GUEST_DESIGN_QUALITY) {
     logger.warn({ quality }, "[Guest] Quality needs an account");
-    return json({ status: 401, body: { error: "Unauthorized" } });
+    return responseFor({ kind: "signed-out" });
   }
   if (!turnstileToken) {
     logger.warn({}, "[Guest] No Turnstile token");
-    return json({ status: 403, body: { error: "Verification required" } });
+    return responseFor({ kind: "not-verified", reason: "no-token" });
   }
 
   const ip = clientIp(request);
   if (!ip) {
     logger.warn({}, "[Guest] No client IP");
-    return json({ status: 403, body: { error: "Verification failed" } });
+    return responseFor({ kind: "not-verified", reason: "failed" });
   }
 
   const check = await verifyTurnstileToken({
@@ -113,7 +103,7 @@ export async function designForGuest({
       },
       "[Guest] Turnstile check failed",
     );
-    return json({ status: 403, body: { error: "Verification failed" } });
+    return responseFor({ kind: "not-verified", reason: "failed" });
   }
 
   const slot: GuestDesignSlot = {
@@ -125,16 +115,10 @@ export async function designForGuest({
   switch (claim.kind) {
     case "used":
       logger.info({ visitor }, "[Guest] Free design already used");
-      return json({
-        status: 429,
-        body: { error: "Guest design used", code: "guest-used" },
-      });
+      return responseFor({ kind: "guest-used" });
     case "closed":
       logger.warn({ visitor }, "[Guest] Daily guest cap reached");
-      return json({
-        status: 429,
-        body: { error: "Guest designs paused", code: "guest-closed" },
-      });
+      return responseFor({ kind: "guest-closed" });
     case "claimed":
       break;
     default: {
@@ -163,12 +147,11 @@ export async function designForGuest({
         { visitor, generationId: designId, roomType, theme },
         "[Guest] Design delivered",
       );
-      const response: IGenerateResponse = {
-        success: true,
-        predictionId: designId,
-        outputUrls: design.images,
-      };
-      return json({ status: 200, body: response });
+      return responseFor({
+        kind: "design",
+        designId,
+        images: design.images,
+      });
     }
 
     const { failure } = design;
@@ -181,14 +164,9 @@ export async function designForGuest({
       },
       "[Guest] Design failed - free design returned",
     );
-    return json({
-      status: 500,
-      body: {
-        error:
-          (failure.kind === "no-image" ? failure.message : undefined) ??
-          "Failed to generate images",
-        success: false,
-      },
+    return responseFor({
+      kind: "failed-refunded",
+      message: failure.kind === "no-image" ? failure.message : undefined,
     });
   } finally {
     if (!delivered) await releaseGuestDesign(slot);

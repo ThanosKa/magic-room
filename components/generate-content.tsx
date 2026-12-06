@@ -19,7 +19,8 @@ import {
   ROOM_TYPES,
   THEMES,
 } from "@/lib/constants";
-import { requestDesign, type DesignAnswer } from "@/lib/design-request";
+import { requestDesign } from "@/lib/design-request";
+import type { DesignAnswer } from "@/lib/generate-response";
 import {
   isGuestDesignOffered,
   turnstileSiteKey,
