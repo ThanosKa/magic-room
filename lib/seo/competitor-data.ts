@@ -30,6 +30,8 @@ export type ICompetitorData = {
   magicRoomAdvantages: string[];
   faqs: { question: string; answer: string }[];
   keywords: string[];
+  alternativesRow: { order: number; model: string; bestFor: string };
+  updatedDate?: string;
 };
 
 function euros(cents: number): string {
@@ -135,6 +137,13 @@ export const COMPETITORS: ICompetitorData[] = [
       "roomgpt vs magic room",
       "roomgpt competitor",
     ],
+    alternativesRow: {
+      order: 1,
+      model:
+        "Not stated; the open-source original ran ControlNet, a diffusion model",
+      bestFor:
+        "A quick free look at what a style could do, with no account setup",
+    },
   },
   {
     slug: "decorai",
@@ -208,6 +217,12 @@ export const COMPETITORS: ICompetitorData[] = [
       "decorai vs magic room",
       "room redesign tool",
     ],
+    alternativesRow: {
+      order: 3,
+      model: "Multiple modes including virtual staging output types",
+      bestFor:
+        "Property professionals who need staging-specific output formats",
+    },
   },
   {
     slug: "reimaginehome",
@@ -291,6 +306,12 @@ export const COMPETITORS: ICompetitorData[] = [
       "ai home design tool",
       "room redesign ai",
     ],
+    alternativesRow: {
+      order: 4,
+      model: "Multiple rendering modes across interior, exterior and landscape",
+      bestFor:
+        "Anyone who needs gardens, facades or exteriors as well as rooms",
+    },
   },
   {
     slug: "interior-ai",
@@ -362,6 +383,12 @@ export const COMPETITORS: ICompetitorData[] = [
       "ai room redesign tool",
       "better interior ai",
     ],
+    alternativesRow: {
+      order: 2,
+      model: 'Flux on the Pro plan, "Hyper Realism" on higher plans',
+      bestFor:
+        "Browsing an established catalogue of generated examples for inspiration",
+    },
   },
   {
     slug: "genroom",
@@ -441,6 +468,13 @@ export const COMPETITORS: ICompetitorData[] = [
       "genroom vs magic room",
       "one-time credit ai interior design",
     ],
+    alternativesRow: {
+      order: 5,
+      model:
+        "Not named on genroom.io; brush edits, floor-plan rooms and 3D walkthroughs",
+      bestFor:
+        "Projects that need facade, yard or floor-plan design and edits on top of the redesign",
+    },
   },
 ];
 

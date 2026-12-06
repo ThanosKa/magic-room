@@ -49,6 +49,7 @@ export type IDesignPageData = {
   faqs: IFaqItem[];
   keywords: string[];
   deepDive?: IDeepDiveSection[];
+  updatedDate?: string;
 };
 
 export const THEME_DATA: Record<string, IThemeData> = {
@@ -2468,6 +2469,13 @@ const META_OVERRIDES: Record<
   },
 };
 
+const COMBINATION_UPDATED_DATES: Record<string, string> = {
+  "art-deco-bedroom": "2026-11-23",
+  "modern-living-room": "2026-12-04",
+  "modern-sunroom": "2026-11-25",
+  "scandinavian-bedroom": "2026-11-18",
+};
+
 const META_DESCRIPTION_MAX_LENGTH = 158;
 const META_DESCRIPTION_TRUNCATE_AT = 155;
 
@@ -2761,6 +2769,7 @@ function generateDesignPages(): IDesignPageData[] {
           `Generate ${themeData.name.toLowerCase()} ${roomData.name.toLowerCase()} design ideas instantly with AI.`,
         faqs: COMBINATION_FAQS[slug] ?? [],
         deepDive: COMBINATION_DEEP_DIVES[slug],
+        updatedDate: COMBINATION_UPDATED_DATES[slug],
         keywords: [
           ...themeData.keywords,
           ...roomData.keywords,

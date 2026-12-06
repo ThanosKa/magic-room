@@ -7,11 +7,7 @@ import {
   softwareApplicationSchema,
 } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/seo/config";
-import {
-  COMPETITORS,
-  getCompetitorBySlug,
-  hasVsPage,
-} from "@/lib/seo/competitor-data";
+import { COMPETITORS, hasVsPage } from "@/lib/seo/competitor-data";
 import { ArrowUpRight } from "lucide-react";
 import { CtaSection } from "@/components/seo/cta-section";
 import { PageTransition } from "@/components/page-transition";
@@ -290,59 +286,24 @@ export default function AlternativesHubPage() {
                   "Homeowners redesigning in bursts; anyone who cares where their room photo goes",
                 ],
               },
-              ...[
-                {
-                  slug: "roomgpt",
-                  model:
-                    "Not stated; the open-source original ran ControlNet, a diffusion model",
-                  best: "A quick free look at what a style could do, with no account setup",
-                },
-                {
-                  slug: "interior-ai",
-                  model:
-                    'Flux on the Pro plan, "Hyper Realism" on higher plans',
-                  best: "Browsing an established catalogue of generated examples for inspiration",
-                },
-                {
-                  slug: "decorai",
-                  model:
-                    "Multiple modes including virtual staging output types",
-                  best: "Property professionals who need staging-specific output formats",
-                },
-                {
-                  slug: "reimaginehome",
-                  model:
-                    "Multiple rendering modes across interior, exterior and landscape",
-                  best: "Anyone who needs gardens, facades or exteriors as well as rooms",
-                },
-                {
-                  slug: "genroom",
-                  model:
-                    "Not named on genroom.io; brush edits, floor-plan rooms and 3D walkthroughs",
-                  best: "Projects that need facade, yard or floor-plan design and edits on top of the redesign",
-                },
-              ].flatMap((row) => {
-                const c = getCompetitorBySlug(row.slug);
-                if (!c) return [];
-                return [
-                  {
-                    key: row.slug,
-                    cells: [
-                      <Link
-                        key="name"
-                        href={`/alternatives/${c.slug}`}
-                        className={LINK_CLASS}
-                      >
-                        {c.name} alternative
-                      </Link>,
-                      row.model,
-                      c.pricingModel.billing,
-                      c.pricingModel.creditsExpire,
-                      row.best,
-                    ],
-                  },
-                ];
-              }),
+              ...COMPETITORS.toSorted(
+                (a, b) => a.alternativesRow.order - b.alternativesRow.order,
+              ).map((c) => ({
+                key: c.slug,
+                cells: [
+                  <Link
+                    key="name"
+                    href={`/alternatives/${c.slug}`}
+                    className={LINK_CLASS}
+                  >
+                    {c.name} alternative
+                  </Link>,
+                  c.alternativesRow.model,
+                  c.pricingModel.billing,
+                  c.pricingModel.creditsExpire,
+                  c.alternativesRow.bestFor,
+                ],
+              })),
             ]}
           />
         </Section>
