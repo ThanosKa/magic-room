@@ -104,10 +104,18 @@ describe("Balance writes", () => {
       });
     });
 
-    it("reports false when the database refuses the Refund", async () => {
+    it("reports false and logs the refusal when the database refuses the Refund", async () => {
       mockRpc.mockResolvedValue({ data: false, error: null });
 
       expect(await refundDesign(CHARGE)).toBe(false);
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER_ID,
+          amount: 2,
+          generationId: "gen_1_abc",
+        }),
+        "Refund refused: no matching Charge, or already refunded",
+      );
     });
 
     it("reports false and logs the error when the database call fails", async () => {

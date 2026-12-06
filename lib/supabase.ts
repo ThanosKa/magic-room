@@ -257,7 +257,15 @@ export async function refundDesign({
     return false;
   }
 
-  return data === true;
+  if (data !== true) {
+    logger.error(
+      { userId, amount, generationId: designId },
+      "Refund refused: no matching Charge, or already refunded",
+    );
+    return false;
+  }
+
+  return true;
 }
 
 export async function grantPurchaseCredits({

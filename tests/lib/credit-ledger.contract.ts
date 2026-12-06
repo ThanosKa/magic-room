@@ -374,7 +374,15 @@ export function describeCreditLedgerContract(
           unmatched,
         ]);
 
-        const oldRows = await addUser();
+        const oldRows = await addUser(2);
+        await ledger().spendCredits({
+          charge: {
+            userId: oldRows,
+            amount: 2,
+            designId: `gen_${randomUUID()}`,
+          },
+          work: deliver,
+        });
         await sql(
           `INSERT INTO transactions (user_id, type, amount, metadata)
            VALUES ($1, 'refund', 2, '{}'::jsonb)`,

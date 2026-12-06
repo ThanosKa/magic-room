@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { PGlite } from "@electric-sql/pglite";
-import { afterAll, beforeAll, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createCreditLedger,
   type CreditLedger,
@@ -66,3 +66,20 @@ describeCreditLedgerContract("PGlite, every migration", () => ({
   ledger,
   sql: async (text, params) => (await db.query(text, params)).rows,
 }));
+
+describe("a Refund call that throws", () => {
+  it("answers refund-failed instead of throwing", async () => {
+    const throwing = createCreditLedger({
+      charge: async () => true,
+      refund: () => Promise.reject(new Error("connection reset")),
+      grantPurchase: async () => "failed",
+    });
+
+    const spend = await throwing.spendCredits({
+      charge: { userId: "user_1", amount: 2, designId: "gen_1" },
+      work: async () => ({ ok: false, failure: "no-image" }),
+    });
+
+    expect(spend).toEqual({ kind: "refund-failed", failure: "no-image" });
+  });
+});
