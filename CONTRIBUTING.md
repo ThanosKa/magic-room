@@ -73,7 +73,7 @@ cp .env.example .env.local
 
 ### Database Setup
 
-Set up your local Supabase instance and run the migrations from `supabase/migrations/`.
+Start Docker, then run `supabase start`: it creates a local database from `supabase/migrations/`. See README, Run Locally, for the keys to copy into `.env.local`.
 
 ### Create a Branch
 

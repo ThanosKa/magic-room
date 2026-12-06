@@ -61,4 +61,35 @@ Money and credit rules. Each one exists to keep a user from being charged twice,
 
 - Tables in use: `users`, `transactions`. `generations` was dropped in `003`. `credit_packages` and `supabase/seed.sql` are unused and out of date; `CREDIT_PACKAGES` is what the app reads.
 - The row-level security policies in `001` compare `auth.uid()` with the Clerk id and do not apply to the service-role client.
-- Add a migration as the next `supabase/migrations/NNN_description.sql`, leaving earlier files as they are. There is no Supabase CLI config: the owner applies migrations by hand, `006` included.
+- Add a migration as the next `supabase/migrations/NNN_description.sql`, leaving earlier files as they are; the Supabase CLI reads `001` to `NNN` as the versions. Check it with `supabase db reset` on the local stack.
+- The deploy applies new migrations with `supabase db push` before the Worker build once the Supabase secrets are set (`.github/workflows/deploy.yml`); until then it stops on a changed migration and the owner applies it by hand. Either way a migration must work with the code already live, because the old code runs until the new build is up: add, never change or drop in the same release.
+
+## Reconciliation query
+
+Every User's Balance must equal 1 (the Free sign-up credit) plus their purchase, bonus and refund rows, minus their usage rows, and no User may have more refunds than charges of the same amount. Run it read-only (the Supabase SQL editor, or `psql` on the local stack); zero rows means the Balances and the Credit ledger agree. Before migration 006 a Charge could land without its `usage` row, so an old mismatch is history, not a live bug: compare its dates with the release that fixed it.
+
+```sql
+-- Read-only. Each row is a problem: a Balance that disagrees with the Credit ledger,
+-- or a refund with no matching usage.
+WITH ledger AS (
+  SELECT u.id AS user_id, u.credits,
+         1 + COALESCE(SUM(CASE WHEN t.type = 'usage' THEN -ABS(t.amount) ELSE ABS(t.amount) END), 0) AS expected
+  FROM users u LEFT JOIN transactions t ON t.user_id = u.id
+  GROUP BY u.id, u.credits
+),
+refunds_by_amount AS (
+  SELECT user_id, ABS(amount) AS amount,
+         COUNT(*) FILTER (WHERE type = 'refund') AS refunds,
+         COUNT(*) FILTER (WHERE type = 'usage') AS usages
+  FROM transactions WHERE type IN ('refund', 'usage')
+  GROUP BY user_id, ABS(amount)
+)
+SELECT user_id, 'balance differs from ledger' AS problem,
+       credits AS actual, expected
+FROM ledger WHERE credits <> expected
+UNION ALL
+SELECT user_id, 'more refunds than charges of ' || amount || ' credits',
+       refunds, usages
+FROM refunds_by_amount WHERE refunds > usages
+ORDER BY 1, 2;
+```

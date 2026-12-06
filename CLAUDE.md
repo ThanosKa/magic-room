@@ -21,7 +21,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 
 ## Run it
 
-- `pnpm dev` at `localhost:3000`. Before running the Worker build locally (`dev:vinext`, or `build:vinext` + `start:vinext` for pages that need sign-in), read README, Run Locally.
+- `pnpm dev` at `localhost:3000`. A local database: `supabase start` (Docker), on ports from 54421 (`supabase/config.toml`); `supabase db reset` rebuilds it from the migrations. Before running the Worker build locally (`dev:vinext`, or `build:vinext` + `start:vinext` for pages that need sign-in), read README, Run Locally.
 - Done means `pnpm check` passes (lint, format:check, typecheck, test); the `.githooks/pre-push` hook runs it before every push (`pnpm install` sets `core.hooksPath`).
 - Tests: `pnpm test` runs once (`pnpm test:watch` is watch mode). Vitest collects only `tests/**/*.test.{ts,tsx}`, mirroring the source tree. `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite); route tests mock Supabase and the third-party services with `vi.mock`.
 - `pnpm test:coverage` fails: `@vitest/coverage-v8` is not installed.
@@ -31,7 +31,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 
 ## Deploy
 
-- `main` is the released code; a release is a PR `dev` → `main` titled `release: ...`. CI (`.github/workflows/ci.yml`) runs lint, format:check and typecheck on a PR into `dev`, and those plus test, `build` and `build:vinext` on a PR into `main`; nothing runs on a merge into `dev`. Merging to `main` deploys straight away, with no checks run again (`.github/workflows/deploy.yml`); the deploy stops if `supabase/migrations/` changed, so the migration is applied first and then Run workflow is pressed.
+- `main` is the released code; a release is a PR `dev` → `main` titled `release: ...`. CI (`.github/workflows/ci.yml`) runs lint, format:check and typecheck on a PR into `dev`, and those plus test, `build` and `build:vinext` on a PR into `main`; nothing runs on a merge into `dev`. Merging to `main` deploys straight away, with no checks run again (`.github/workflows/deploy.yml`); with the Supabase secrets and `SUPABASE_PROJECT_REF` set it runs `supabase db push` before the build, so a migration lands before the code that needs it; without them it stops if `supabase/migrations/` changed, so the migration is applied by hand and then Run workflow is pressed.
 - The SEO autopilot (runbook in the private `ThanosKa/seo-hub` repo) opens `autopilot/seo-YYYY-MM-DD` PRs against `main`.
 - Logs: `npx wrangler tail magic-room --format pretty` streams live requests (start it before the request). The last 3 days are in Better Stack Logs, source "Magic Room (Cloudflare Worker)".
 - Errors: Better Stack Errors (Sentry SDK, `lib/error-tracking.ts`) gets server and browser errors from the live site only; a build without `NEXT_PUBLIC_ERROR_TRACKING_ENV` sends nothing.

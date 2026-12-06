@@ -166,12 +166,7 @@ cp .env.example .env.local
 
 ### Database Setup
 
-Run the Supabase migrations:
-
-```bash
-# Apply migrations from supabase/migrations/
-# Or run the SQL files in order through your Supabase dashboard
-```
+A hosted Supabase project needs the files in `supabase/migrations/` applied in order. The deploy workflow does that for production (see [Deploy to Cloudflare Workers](#deploy-to-cloudflare-workers)).
 
 ### Run Locally
 
@@ -179,6 +174,8 @@ Run the Supabase migrations:
 pnpm dev
 # Visit http://localhost:3000
 ```
+
+For a local database, start Docker, then run `supabase start` (the [Supabase CLI](https://supabase.com/docs/guides/cli)). It applies every migration and prints the API URL (`http://127.0.0.1:54421`) and the service-role key: put them in `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The ports start at 54421 so another local Supabase project on the default ports can run beside it. `supabase db reset` rebuilds the database from the migrations, and `supabase stop` shuts it down.
 
 To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on port 3001), or `pnpm build:vinext` then `pnpm start:vinext` (a local Workers preview of the production build; use this one for pages that need sign-in). Set `CLOUDFLARE_VITE_FORCE_LOCAL=true` so neither touches the Cloudflare account. Deploying is only the two commands under [Deploy to Cloudflare Workers](#deploy-to-cloudflare-workers).
 
@@ -246,7 +243,7 @@ Magic Room runs on Cloudflare Workers through [vinext](https://github.com/cloudf
 2. Build with `pnpm build:vinext`, which reads the `NEXT_PUBLIC_*` values. It stops if `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_URL` is missing, or if the app URL is not `https://`
 3. Put the other values in a JSON file outside the repo, then deploy with `pnpm exec cf deploy --prebuilt --secrets-file <file>`. Later deploys keep them, so the flag is only needed when a value changes
 
-Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys on every push to `main`, without running the checks again. If `supabase/migrations/` changed it stops: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
+Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys on every push to `main`, without running the checks again. When the `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` secrets and the `SUPABASE_PROJECT_REF` variable are set, it applies new migrations with `supabase db push` before the build. Without them, it stops if `supabase/migrations/` changed: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
 
 ### Error tracking
 
