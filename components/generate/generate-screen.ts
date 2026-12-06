@@ -19,20 +19,29 @@ import type { Quality, RoomType, Theme } from "@/types";
 
 export type Balance = number | null;
 
-export type PhotoProblem = keyof typeof PHOTO_MESSAGES;
+export type Viewer = "guest" | "member";
+
+type PhotoProblem = keyof typeof PHOTO_MESSAGES;
 
 type MissedAnswer = Exclude<DesignAnswer, { kind: "design" }>;
 
-export type Notice =
+type Notice =
   | { kind: "photo"; problem: PhotoProblem }
   | { kind: "download-failed" }
-  | { kind: "answer"; answer: MissedAnswer; cost: number; answeredAt: number };
+  | {
+      kind: "answer";
+      answer: MissedAnswer;
+      viewer: Viewer;
+      cost: number;
+      answeredAt: number;
+    };
 
 type Run =
   | { kind: "idle" }
-  | { kind: "designing"; startedAt: number; cost: number }
+  | { kind: "designing"; viewer: Viewer; startedAt: number; cost: number }
   | {
       kind: "reading-balance";
+      viewer: Viewer;
       startedAt: number;
       cost: number;
       answer: MissedAnswer;
@@ -40,7 +49,6 @@ type Run =
     };
 
 export type ScreenState = {
-  viewer: "guest" | "member";
   photo: RoomPhoto | null;
   roomType: RoomType;
   theme: Theme;
@@ -62,7 +70,7 @@ export type ScreenEvent =
   | { kind: "quality-chosen"; quality: Quality }
   | { kind: "note-changed"; note: string }
   | { kind: "turnstile-changed"; turnstile: TurnstileState }
-  | { kind: "generate-pressed"; at: number; balance: Balance }
+  | { kind: "generate-pressed"; at: number; viewer: Viewer; balance: Balance }
   | { kind: "answered"; answer: DesignAnswer; at: number }
   | { kind: "balance-read"; balance: Balance }
   | { kind: "download-failed" };
@@ -72,25 +80,37 @@ export type Effect =
   | { kind: "show-photo" }
   | { kind: "read-balance" };
 
-export type Step = { state: ScreenState; effects: Effect[] };
+type Step = { state: ScreenState; effects: Effect[] };
 
-const GUEST_SPENT_KINDS: ReadonlySet<DesignAnswer["kind"]> = new Set([
-  "design",
-  "guest-used",
-  "guest-closed",
-]);
+export type ScreenMessage = {
+  slot: "notice" | "guest-check" | "guest-quality" | "guest-result" | "balance";
+  message: ToolMessage;
+};
+
+const SPENDS_GUEST_DESIGN: Record<DesignAnswer["kind"], boolean> = {
+  design: true,
+  "guest-used": true,
+  "guest-closed": true,
+  "signed-out": false,
+  "account-missing": false,
+  "invalid-input": false,
+  "timed-out": false,
+  "not-enough-credits": false,
+  "too-many": false,
+  "not-verified": false,
+  "failed-refunded": false,
+  failed: false,
+  offline: false,
+};
 
 export function initialScreen({
-  viewer,
   roomType,
   theme,
 }: {
-  viewer: ScreenState["viewer"];
   roomType: RoomType | undefined;
   theme: Theme | undefined;
 }): ScreenState {
   return {
-    viewer,
     photo: null,
     roomType: roomType ?? "living-room",
     theme: theme ?? "modern",
@@ -105,7 +125,7 @@ export function initialScreen({
   };
 }
 
-export function costOf(state: ScreenState): number {
+function costOf(state: ScreenState): number {
   return QUALITY_OPTIONS[state.quality].credits;
 }
 
@@ -125,13 +145,15 @@ export function toolStateOf(state: ScreenState): ToolState {
 
 export function canGenerate({
   state,
+  viewer,
   balance,
 }: {
   state: ScreenState;
+  viewer: Viewer;
   balance: Balance;
 }): boolean {
   if (state.photo === null || isGenerating(state)) return false;
-  if (state.viewer === "member") {
+  if (viewer === "member") {
     return balance !== null && balance >= costOf(state);
   }
   return (
@@ -144,9 +166,11 @@ export function canGenerate({
 
 function requestChoices({
   state,
+  viewer,
   photo,
 }: {
   state: ScreenState;
+  viewer: Viewer;
   photo: RoomPhoto;
 }): DesignChoices {
   return {
@@ -155,7 +179,7 @@ function requestChoices({
     theme: state.theme,
     quality: state.quality,
     note: state.note,
-    ...(state.viewer === "guest" && state.turnstile.kind === "ready"
+    ...(viewer === "guest" && state.turnstile.kind === "ready"
       ? { turnstileToken: state.turnstile.token }
       : {}),
   };
@@ -173,18 +197,18 @@ function answered({
   at: number;
 }): Step {
   if (state.run.kind !== "designing") return still(state);
-  const { cost } = state.run;
+  const { viewer, cost } = state.run;
   const settled: ScreenState = {
     ...state,
     run: { kind: "idle" },
     ...(answer.kind === "design"
       ? { resultUrl: answer.outputUrls[0] ?? null }
-      : { notice: { kind: "answer", answer, cost, answeredAt: at } }),
+      : { notice: { kind: "answer", answer, viewer, cost, answeredAt: at } }),
   };
 
-  if (state.viewer === "guest") {
+  if (viewer === "guest") {
     return still(
-      GUEST_SPENT_KINDS.has(answer.kind)
+      SPENDS_GUEST_DESIGN[answer.kind]
         ? { ...settled, guestSpent: true }
         : {
             ...settled,
@@ -213,13 +237,13 @@ function balanceRead({
   balance: Balance;
 }): Step {
   if (state.run.kind !== "reading-balance") return still(state);
-  const { answer, cost, answeredAt } = state.run;
+  const { answer, viewer, cost, answeredAt } = state.run;
   const balanceCoversCost = balance !== null && balance >= cost;
   return still({
     ...state,
     run: { kind: "idle" },
     ...(balanceCoversCost
-      ? { notice: { kind: "answer", answer, cost, answeredAt } }
+      ? { notice: { kind: "answer", answer, viewer, cost, answeredAt } }
       : {}),
   });
 }
@@ -253,18 +277,27 @@ export const transition: (state: ScreenState, event: ScreenEvent) => Step = (
       return still({ ...state, turnstile: event.turnstile });
     case "generate-pressed": {
       const { photo } = state;
-      if (!photo || !canGenerate({ state, balance: event.balance })) {
+      const { viewer, balance, at } = event;
+      if (!photo || !canGenerate({ state, viewer, balance })) {
         return still(state);
       }
       return {
         state: {
           ...state,
           notice: null,
-          run: { kind: "designing", startedAt: event.at, cost: costOf(state) },
+          run: {
+            kind: "designing",
+            viewer,
+            startedAt: at,
+            cost: costOf(state),
+          },
         },
         effects: [
           { kind: "show-photo" },
-          { kind: "request-design", choices: requestChoices({ state, photo }) },
+          {
+            kind: "request-design",
+            choices: requestChoices({ state, viewer, photo }),
+          },
         ],
       };
     }
@@ -283,12 +316,10 @@ export const transition: (state: ScreenState, event: ScreenEvent) => Step = (
 
 function noticeMessage({
   notice,
-  viewer,
   signInAgain,
   signUp,
 }: {
   notice: Notice;
-  viewer: ScreenState["viewer"];
   signInAgain: () => void;
   signUp: () => void;
 }): ToolMessage | null {
@@ -303,7 +334,7 @@ function noticeMessage({
         cost: notice.cost,
         now: notice.answeredAt,
         signInAgain,
-        guest: viewer === "guest" ? { signUp } : undefined,
+        guest: notice.viewer === "guest" ? { signUp } : undefined,
       });
     default: {
       const _exhaustive: never = notice;
@@ -314,41 +345,55 @@ function noticeMessage({
 
 export function screenMessages({
   state,
+  viewer,
   balance,
   signInAgain,
   signUp,
   useQuick,
 }: {
   state: ScreenState;
+  viewer: Viewer;
   balance: Balance;
   signInAgain: () => void;
   signUp: () => void;
   useQuick: () => void;
-}): ToolMessage[] {
-  const guest = state.viewer === "guest";
+}): ScreenMessage[] {
+  const guest = viewer === "guest";
   const generating = isGenerating(state);
   const cost = costOf(state);
   const qualityName = QUALITY_NAMES[state.quality];
-  const messages: (ToolMessage | null)[] = [
-    state.notice &&
-      noticeMessage({
-        notice: state.notice,
-        viewer: state.viewer,
-        signInAgain,
-        signUp,
-      }),
-    guest && state.turnstile.kind === "failed" && !state.guestSpent
-      ? GUEST_CHECK_FAILED_MESSAGE
-      : null,
-    guest && state.quality !== GUEST_DESIGN_QUALITY && !generating
-      ? guestQualityMessage({ qualityName, useQuick })
-      : null,
-    guest && state.resultUrl && !generating
-      ? guestResultMessage({ signUp })
-      : null,
-    balance !== null && balance < cost && !generating
-      ? notEnoughCreditsMessage({ qualityName, cost, balance })
-      : null,
+  const slots: [ScreenMessage["slot"], ToolMessage | null][] = [
+    [
+      "notice",
+      state.notice &&
+        noticeMessage({ notice: state.notice, signInAgain, signUp }),
+    ],
+    [
+      "guest-check",
+      guest && state.turnstile.kind === "failed" && !state.guestSpent
+        ? GUEST_CHECK_FAILED_MESSAGE
+        : null,
+    ],
+    [
+      "guest-quality",
+      guest && state.quality !== GUEST_DESIGN_QUALITY && !generating
+        ? guestQualityMessage({ qualityName, useQuick })
+        : null,
+    ],
+    [
+      "guest-result",
+      guest && state.resultUrl && !generating
+        ? guestResultMessage({ signUp })
+        : null,
+    ],
+    [
+      "balance",
+      balance !== null && balance < cost && !generating
+        ? notEnoughCreditsMessage({ qualityName, cost, balance })
+        : null,
+    ],
   ];
-  return messages.filter((message) => message !== null);
+  return slots.flatMap(([slot, message]) =>
+    message === null ? [] : [{ slot, message }],
+  );
 }

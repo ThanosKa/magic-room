@@ -6,9 +6,14 @@ import { useUserStore } from "@/stores/user-store";
 import { responseFor, type GenerateOutcome } from "@/lib/generate-response";
 
 const openSignUp = vi.fn();
+const clerk = vi.hoisted(() => ({
+  isLoaded: true,
+  isSignedIn: false,
+  user: null as { id: string } | null,
+}));
 
 vi.mock("@clerk/nextjs", () => ({
-  useUser: () => ({ isLoaded: true, isSignedIn: false, user: null }),
+  useUser: () => clerk,
   useClerk: () => ({ signOut: vi.fn(), openSignUp }),
   RedirectToSignIn: () => <p data-redirect-to-sign-in />,
 }));
@@ -146,6 +151,8 @@ beforeEach(() => {
   URL.createObjectURL = () => "blob:room";
   URL.revokeObjectURL = () => {};
   openSignUp.mockReset();
+  clerk.isSignedIn = false;
+  clerk.user = null;
   useUserStore.setState({ user: null, credits: 0 });
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -196,7 +203,9 @@ describe("Generate tool for a signed-out visitor", () => {
     expect(generateButton().disabled).toBe(true);
 
     click(button("Sign up"));
-    expect(openSignUp).toHaveBeenCalledTimes(1);
+    expect(openSignUp).toHaveBeenCalledWith({
+      fallbackRedirectUrl: "/generate?style=modern&room=living-room",
+    });
     click(button("Download"));
     expect(openSignUp).toHaveBeenCalledTimes(2);
   });
@@ -226,5 +235,39 @@ describe("Generate tool for a signed-out visitor", () => {
     expect(generateButton().disabled).toBe(true);
     click(button("Sign up"));
     expect(openSignUp).toHaveBeenCalled();
+  });
+
+  it("follows the member's rules after signing in on the same screen, keeping the design", async () => {
+    stubGenerate({ kind: "design", designId: "guest_1", images: [RESULT] });
+    render();
+    await uploadPhoto();
+    await waitFor(() => expect(generateButton().disabled).toBe(false));
+    click(generateButton());
+    await waitFor(() => expect(message()).toContain("Keep this design"));
+
+    clerk.isSignedIn = true;
+    clerk.user = { id: "clerk_user_123" };
+    act(() => {
+      useUserStore.setState({
+        user: {
+          id: "u1",
+          clerk_user_id: "clerk_user_123",
+          email: "test@example.com",
+          credits: 3,
+          name: null,
+          profile_image_url: null,
+          welcome_email_sent_at: null,
+          created_at: null,
+          updated_at: null,
+        },
+        credits: 3,
+      });
+    });
+    render();
+
+    expect(container.querySelector('input[type="range"]')).not.toBeNull();
+    expect(message()).not.toContain("Keep this design");
+    expect(generateButton().textContent).not.toContain("Free");
+    expect(generateButton().disabled).toBe(false);
   });
 });

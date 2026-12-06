@@ -74,7 +74,12 @@ function useGenerateScreen({
   return [state, send] as const;
 }
 
-function balanceOf({ user, credits }: { user: unknown; credits: number }) {
+type UserBalance = Pick<
+  ReturnType<typeof useUserStore.getState>,
+  "user" | "credits"
+>;
+
+function balanceOf({ user, credits }: UserBalance) {
   return user === null ? null : credits;
 }
 
@@ -98,7 +103,6 @@ function GenerateTool({ guest }: { guest: boolean }) {
   const [screen, send] = useGenerateScreen({
     initial: () =>
       initialScreen({
-        viewer: guest ? "guest" : "member",
         roomType: preselected.roomType,
         theme: preselected.theme,
       }),
@@ -132,6 +136,7 @@ function GenerateTool({ guest }: { guest: boolean }) {
   const balance = balanceOf({ user, credits });
   const state = toolStateOf(screen);
   const generating = isGenerating(screen);
+  const viewer = guest ? "guest" : "member";
   const choices = { theme, roomType };
 
   const signInAgain = () => {
@@ -145,6 +150,7 @@ function GenerateTool({ guest }: { guest: boolean }) {
     send({
       kind: "generate-pressed",
       at: Date.now(),
+      viewer,
       balance: balanceOf(useUserStore.getState()),
     });
   };
@@ -244,7 +250,7 @@ function GenerateTool({ guest }: { guest: boolean }) {
         summary={`${ROOM_TYPES[roomType]} · ${THEMES[theme]} · ${QUALITY_NAMES[quality]}`}
         generating={generating}
         hasResult={resultUrl !== null}
-        canGenerate={canGenerate({ state: screen, balance })}
+        canGenerate={canGenerate({ state: screen, viewer, balance })}
         onGenerate={handleGenerate}
         className="lg:col-start-2 lg:row-start-2"
         priceLabel={
@@ -263,13 +269,14 @@ function GenerateTool({ guest }: { guest: boolean }) {
         }
         messages={screenMessages({
           state: screen,
+          viewer,
           balance,
           signInAgain,
           signUp,
           useQuick: () =>
             send({ kind: "quality-chosen", quality: GUEST_DESIGN_QUALITY }),
-        }).map((message) => (
-          <ToolMessageView key={message.title} message={message} />
+        }).map(({ slot, message }) => (
+          <ToolMessageView key={slot} message={message} />
         ))}
       />
     </div>

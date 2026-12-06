@@ -10,6 +10,7 @@ import {
   type Effect,
   type ScreenEvent,
   type ScreenState,
+  type Viewer,
 } from "@/components/generate/generate-screen";
 import type { DesignAnswer } from "@/lib/generate-response";
 import type { Quality } from "@/types";
@@ -34,7 +35,6 @@ function play(state: ScreenState, ...events: ScreenEvent[]) {
 
 function member(balance: Balance = 5) {
   const start = initialScreen({
-    viewer: "member",
     roomType: undefined,
     theme: undefined,
   });
@@ -46,7 +46,6 @@ function member(balance: Balance = 5) {
 
 function guestReady() {
   const start = initialScreen({
-    viewer: "guest",
     roomType: undefined,
     theme: undefined,
   });
@@ -60,9 +59,10 @@ function guestReady() {
   ).state;
 }
 
-const press = (balance: Balance): ScreenEvent => ({
+const press = (balance: Balance, viewer: Viewer = "member"): ScreenEvent => ({
   kind: "generate-pressed",
   at: AT,
+  viewer,
   balance,
 });
 const answer = (a: DesignAnswer, at = AT + 30_000): ScreenEvent => ({
@@ -73,18 +73,27 @@ const answer = (a: DesignAnswer, at = AT + 30_000): ScreenEvent => ({
 
 function shown({
   state,
+  viewer = "member",
   balance = null,
   signInAgain = vi.fn(),
   signUp = vi.fn(),
   useQuick = vi.fn(),
 }: {
   state: ScreenState;
+  viewer?: Viewer;
   balance?: Balance;
   signInAgain?: () => void;
   signUp?: () => void;
   useQuick?: () => void;
 }) {
-  return screenMessages({ state, balance, signInAgain, signUp, useQuick });
+  return screenMessages({
+    state,
+    viewer,
+    balance,
+    signInAgain,
+    signUp,
+    useQuick,
+  }).map(({ message }) => message);
 }
 
 const texts = (messages: { title: string; text: string }[]) =>
@@ -93,7 +102,6 @@ const texts = (messages: { title: string; text: string }[]) =>
 describe("starting the generate screen", () => {
   it("starts empty on a living room in the modern style, at Quick", () => {
     const state = initialScreen({
-      viewer: "member",
       roomType: undefined,
       theme: undefined,
     });
@@ -107,7 +115,6 @@ describe("starting the generate screen", () => {
 
   it("opens with the style and room type from a design page link", () => {
     const state = initialScreen({
-      viewer: "member",
       roomType: "bedroom",
       theme: "japandi",
     });
@@ -145,7 +152,6 @@ describe("generating as a member", () => {
 
   it("does nothing on Generate with no photo, while generating, or when the Balance is short or unknown", () => {
     const empty = initialScreen({
-      viewer: "member",
       roomType: undefined,
       theme: undefined,
     });
@@ -182,7 +188,9 @@ describe("generating as a member", () => {
       kind: "theme-chosen",
       theme: "coastal",
     }).state;
-    expect(canGenerate({ state: restyled, balance: 4 })).toBe(true);
+    expect(canGenerate({ state: restyled, viewer: "member", balance: 4 })).toBe(
+      true,
+    );
     const again = play(restyled, press(4));
     expect(again.effects[1]).toMatchObject({
       kind: "request-design",
@@ -247,7 +255,7 @@ describe("generating as a member", () => {
       photo: { ...PHOTO, dataUrl: "data:,new" },
     }).state;
     expect(toolStateOf(next)).toBe("ready");
-    expect(next.notice).toBeNull();
+    expect(shown({ state: next, balance: 5 })).toEqual([]);
   });
 });
 
@@ -281,7 +289,7 @@ describe("what the member is told after an answer", () => {
       /check your connection and try again/i,
     );
     expect(toolStateOf(state)).toBe("ready");
-    expect(canGenerate({ state, balance: 5 })).toBe(true);
+    expect(canGenerate({ state, viewer: "member", balance: 5 })).toBe(true);
   });
 
   it("tells the minutes until the limit resets, counted from the answer", () => {
@@ -382,7 +390,9 @@ describe("the Balance on screen", () => {
     expect(texts(shown({ state: pro, balance: 1 }))).toBe(
       "Not enough credits. Pro uses 2 credits and you have 1 credit.",
     );
-    expect(canGenerate({ state: pro, balance: 1 })).toBe(false);
+    expect(canGenerate({ state: pro, viewer: "member", balance: 1 })).toBe(
+      false,
+    );
     expect(shown({ state, balance: 1 })).toEqual([]);
   });
 
@@ -420,21 +430,22 @@ describe("photo and download problems", () => {
   it("clears an old message when Generate is pressed", () => {
     const { state } = member();
     const next = play(state, { kind: "download-failed" }, press(5)).state;
-    expect(next.notice).toBeNull();
+    expect(shown({ state: next, balance: 5 })).toEqual([]);
   });
 });
 
 describe("a Guest design", () => {
   it("waits for the Turnstile check, then sends its token", () => {
     const start = initialScreen({
-      viewer: "guest",
       roomType: undefined,
       theme: undefined,
     });
     const waiting = play(start, { kind: "photo-chosen", photo: PHOTO }).state;
-    expect(canGenerate({ state: waiting, balance: null })).toBe(false);
+    expect(
+      canGenerate({ state: waiting, viewer: "guest", balance: null }),
+    ).toBe(false);
 
-    const { effects } = play(guestReady(), press(null));
+    const { effects } = play(guestReady(), press(null, "guest"));
     expect(effects[1]).toMatchObject({
       kind: "request-design",
       choices: { turnstileToken: "token-1", quality: "standard" },
@@ -446,9 +457,11 @@ describe("a Guest design", () => {
       kind: "quality-chosen",
       quality: "premium",
     }).state;
-    expect(canGenerate({ state: pro, balance: null })).toBe(false);
+    expect(canGenerate({ state: pro, viewer: "guest", balance: null })).toBe(
+      false,
+    );
     const useQuick = vi.fn();
-    const [message] = shown({ state: pro, useQuick });
+    const [message] = shown({ state: pro, viewer: "guest", useQuick });
     expect(message?.title).toBe("Pro needs an account");
     expect(message?.action).toEqual({ label: "Use Quick", onClick: useQuick });
   });
@@ -457,13 +470,12 @@ describe("a Guest design", () => {
     const signUp = vi.fn();
     const { state, effects } = play(
       guestReady(),
-      press(null),
+      press(null, "guest"),
       answer({ kind: "design", id: "d1", outputUrls: [RESULT] }),
     );
     expect(effects).not.toContainEqual({ kind: "read-balance" });
-    expect(state.guestSpent).toBe(true);
-    expect(canGenerate({ state, balance: null })).toBe(false);
-    const [message] = shown({ state, signUp });
+    expect(canGenerate({ state, viewer: "guest", balance: null })).toBe(false);
+    const [message] = shown({ state, viewer: "guest", signUp });
     expect(message?.title).toBe("Keep this design");
     expect(message?.action).toEqual({ label: "Sign up", onClick: signUp });
   });
@@ -471,9 +483,15 @@ describe("a Guest design", () => {
   it("spends it when today's Guest design is used or paused, offering to sign up", () => {
     for (const kind of ["guest-used", "guest-closed"] as const) {
       const signUp = vi.fn();
-      const { state } = play(guestReady(), press(null), answer({ kind }));
-      expect(state.guestSpent).toBe(true);
-      expect(shown({ state, signUp })[0]?.action).toEqual({
+      const { state } = play(
+        guestReady(),
+        press(null, "guest"),
+        answer({ kind }),
+      );
+      expect(canGenerate({ state, viewer: "guest", balance: null })).toBe(
+        false,
+      );
+      expect(shown({ state, viewer: "guest", signUp })[0]?.action).toEqual({
         label: "Sign up",
         onClick: signUp,
       });
@@ -484,13 +502,25 @@ describe("a Guest design", () => {
     const ready = guestReady();
     const { state } = play(
       ready,
-      press(null),
+      press(null, "guest"),
       answer({ kind: "failed-refunded" }),
     );
-    expect(state.guestSpent).toBe(false);
-    expect(state.turnstile).toEqual({ kind: "waiting" });
     expect(state.turnstileRound).toBe(ready.turnstileRound + 1);
-    expect(texts(shown({ state }))).toMatch(/free design was not used/i);
+    expect(texts(shown({ state, viewer: "guest" }))).toMatch(
+      /free design was not used/i,
+    );
+    expect(canGenerate({ state, viewer: "guest", balance: null })).toBe(false);
+
+    const checked = play(state, {
+      kind: "turnstile-changed",
+      turnstile: { kind: "ready", token: "token-2" },
+    }).state;
+    expect(
+      canGenerate({ state: checked, viewer: "guest", balance: null }),
+    ).toBe(true);
+    expect(play(checked, press(null, "guest")).effects[1]).toMatchObject({
+      choices: { turnstileToken: "token-2" },
+    });
   });
 
   it("says when the Turnstile check did not load", () => {
@@ -498,6 +528,70 @@ describe("a Guest design", () => {
       kind: "turnstile-changed",
       turnstile: { kind: "failed" },
     }).state;
-    expect(shown({ state: failed })[0]?.title).toBe("Check didn't load");
+    expect(shown({ state: failed, viewer: "guest" })[0]?.title).toBe(
+      "Check didn't load",
+    );
+  });
+});
+
+describe("signing in or out on the same screen", () => {
+  it("follows the member's rules once a Guest signs up after the free design", () => {
+    const { state } = play(
+      guestReady(),
+      press(null, "guest"),
+      answer({ kind: "design", id: "d1", outputUrls: [RESULT] }),
+    );
+    expect(canGenerate({ state, viewer: "member", balance: 3 })).toBe(true);
+    expect(shown({ state, viewer: "member", balance: 3 })).toEqual([]);
+
+    const again = play(state, press(3), answer({ kind: "failed" }));
+    expect(again.effects[1]).toEqual({
+      kind: "request-design",
+      choices: {
+        photo: PHOTO.dataUrl,
+        roomType: "living-room",
+        theme: "modern",
+        quality: "standard",
+        note: "",
+      },
+    });
+    expect(again.effects.at(-1)).toEqual({ kind: "read-balance" });
+  });
+
+  it("follows the Guest's rules once a member signs out", () => {
+    const { state } = member();
+    expect(canGenerate({ state, viewer: "guest", balance: 5 })).toBe(false);
+    const checked = play(state, {
+      kind: "turnstile-changed",
+      turnstile: { kind: "ready", token: "token-1" },
+    }).state;
+    expect(play(checked, press(null, "guest")).effects[1]).toMatchObject({
+      choices: { turnstileToken: "token-1" },
+    });
+  });
+});
+
+describe("messages shown together", () => {
+  it("gives each message its own slot when two say Not enough credits", () => {
+    const { state } = member();
+    const read = play(
+      state,
+      press(5),
+      answer({ kind: "not-enough-credits" }),
+      { kind: "balance-read", balance: 2 },
+      { kind: "quality-chosen", quality: "ultra" },
+    ).state;
+    const messages = screenMessages({
+      state: read,
+      viewer: "member",
+      balance: 2,
+      signInAgain: vi.fn(),
+      signUp: vi.fn(),
+      useQuick: vi.fn(),
+    });
+    expect(messages.map(({ slot, message }) => [slot, message.title])).toEqual([
+      ["notice", "Not enough credits"],
+      ["balance", "Not enough credits"],
+    ]);
   });
 });

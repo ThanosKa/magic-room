@@ -677,6 +677,20 @@ describe("Generate tool when something goes wrong", () => {
     ).toBe(PHOTO);
   });
 
+  it("says which files it takes when the file is not a JPG, PNG or WebP", async () => {
+    render();
+    await uploadPhoto();
+
+    await chooseFile(new File(["GIF89a"], "room.gif", { type: "image/gif" }));
+
+    await waitFor(() =>
+      expect(message().textContent).toMatch(/JPG, PNG or WebP/i),
+    );
+    expect(
+      container.querySelector('img[alt="Your room"]')?.getAttribute("src"),
+    ).toBe(PHOTO);
+  });
+
   it("asks for another photo when the photo cannot be read", async () => {
     class BrokenImage extends LoadedImage {
       set src(_value: string) {
