@@ -3,6 +3,7 @@ import {
   type NextRequest,
   NextResponse,
 } from "next/server";
+import { isGuestDesignEnabled } from "@/lib/guest-design-config";
 
 export async function proxy(req: NextRequest, event: NextFetchEvent) {
   if (
@@ -15,7 +16,11 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
   try {
     const { clerkMiddleware, createRouteMatcher } =
       await import("@clerk/nextjs/server");
-    const isProtected = createRouteMatcher(["/generate(.*)", "/profile(.*)"]);
+    const isProtected = createRouteMatcher(
+      isGuestDesignEnabled()
+        ? ["/profile(.*)"]
+        : ["/generate(.*)", "/profile(.*)"],
+    );
 
     return clerkMiddleware(async (auth, request) => {
       if (isProtected(request)) {

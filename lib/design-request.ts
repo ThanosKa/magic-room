@@ -9,6 +9,9 @@ export type DesignAnswer =
   | { kind: "timed-out" }
   | { kind: "not-enough-credits" }
   | { kind: "too-many"; resetAt?: number }
+  | { kind: "not-verified" }
+  | { kind: "guest-used" }
+  | { kind: "guest-closed" }
   | { kind: "failed-refunded" }
   | { kind: "failed" }
   | { kind: "offline" };
@@ -19,6 +22,7 @@ export type DesignChoices = {
   theme: Theme;
   quality: Quality;
   note?: string;
+  turnstileToken?: string;
 };
 
 const generateBodySchema = z.looseObject({
@@ -26,6 +30,7 @@ const generateBodySchema = z.looseObject({
   predictionId: z.string().optional().catch(undefined),
   outputUrls: z.array(z.string()).optional().catch(undefined),
   resetAt: z.unknown(),
+  code: z.unknown(),
 });
 
 type GenerateBody = z.infer<typeof generateBodySchema>;
@@ -52,6 +57,11 @@ function classify({
   if (status === 408 || status === 502 || status === 503 || status === 504)
     return { kind: "timed-out" };
   if (status === 402) return { kind: "not-enough-credits" };
+  if (status === 403) return { kind: "not-verified" };
+  if (status === 429 && body.code === "guest-used")
+    return { kind: "guest-used" };
+  if (status === 429 && body.code === "guest-closed")
+    return { kind: "guest-closed" };
   if (status === 429) {
     return typeof body.resetAt === "number"
       ? { kind: "too-many", resetAt: body.resetAt }
@@ -68,6 +78,7 @@ export async function requestDesign({
   theme,
   quality,
   note,
+  turnstileToken,
 }: DesignChoices): Promise<DesignAnswer> {
   const customPrompt = note?.trim();
   try {
@@ -80,11 +91,13 @@ export async function requestDesign({
         theme,
         quality,
         ...(customPrompt ? { customPrompt } : {}),
+        ...(turnstileToken ? { turnstileToken } : {}),
       }),
     });
     const json: unknown = await response.json().catch(() => null);
     const body: GenerateBody = generateBodySchema.safeParse(json).data ?? {
       resetAt: undefined,
+      code: undefined,
     };
     return classify({ status: response.status, ok: response.ok, body });
   } catch {

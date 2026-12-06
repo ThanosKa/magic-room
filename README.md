@@ -161,6 +161,7 @@ cp .env.example .env.local
 # OpenRouter: OPENROUTER_API_KEY
 # Upstash Redis: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
 # App: NEXT_PUBLIC_APP_URL
+# Optional, guest design: NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY (off unless both are set)
 ```
 
 ### Database Setup
@@ -192,7 +193,7 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 
 ## Usage
 
-1. Sign up or sign in with Clerk authentication
+1. Sign up or sign in with Clerk authentication (with the Turnstile keys set, a signed-out visitor can make one free Quick design first)
 2. Upload a photo of your room via drag-and-drop
 3. Select your room type and preferred design theme
 4. Optionally add custom design instructions

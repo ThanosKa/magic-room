@@ -24,7 +24,7 @@ export function AuthGuard({ children, fallback }: AuthGuardProps) {
   return <>{children}</>;
 }
 
-function AuthLoadingFallback() {
+export function AuthLoadingFallback() {
   return (
     <div className="container mx-auto flex flex-col items-center justify-center gap-6 px-4 py-16">
       <Skeleton className="h-12 w-48" />

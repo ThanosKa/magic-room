@@ -10,6 +10,7 @@ Money and credit rules. Each one exists to keep a user from being charged twice,
 ## The generate route (`app/api/generate/route.ts`)
 
 - Order: auth → Zod → `ensureUserExists` → balance check (402) → `checkRateLimit` (429) → `spendCredits` (`deductCreditsWithUsage` → OpenRouter).
+- No Clerk user goes to `designForGuest` (`lib/guest-design.ts`) instead. Order: both Turnstile keys set, else 401 → Zod (400) → Quick only, else 401 → token present, else 403 → siteverify (`lib/turnstile.ts`, plain `fetch`; any failure, an unreachable siteverify included, is 403) → `claimGuestDesign` (429 with `code: "guest-used"` or `"guest-closed"`) → `designRoom`. Guests touch no credits. A failed or aborted design calls `releaseGuestDesign`, so the visitor can try again.
 - The route charges and refunds only through `spendCredits` in the credit ledger (`lib/credit-ledger.ts`), handing it the prompt and the OpenRouter call as the work, and has no Refund code of its own. The Charge and its `usage` row are written together or not at all: if either fails, the ledger answers `not-charged` (500 "Failed to deduct credits") and the Design never starts. After the Charge, the ledger gives every failure, a thrown error included, exactly one Refund. It answers `not-charged`, `delivered`, `refunded` or `refund-failed`, and the route maps each kind to its response.
 - The ledger's Refund adds the credits through `addCredits`, then writes a `refund` transaction. It answers `refunded` only when the credits were added, so the route never claims a refund that did not happen. `refund-failed` does not carry the Refund's error, so the route logs that line without it.
 - A 500 body with `success: false` is the client's signal that the credits came back (`components/generate/tool-messages.tsx`). Send it only on `refunded`.
@@ -45,6 +46,10 @@ Money and credit rules. Each one exists to keep a user from being charged twice,
 ## Rate limit (`lib/redis.ts`)
 
 `checkRateLimit` allows `RATE_LIMIT` generations per `RATE_LIMIT_WINDOW` per user. It always passes when `NODE_ENV` is `development`, so a limit change is testable only with mocks or outside dev. It fails closed: on a Redis error it throws, and the generate route answers 500 before charging. The webhook dedup helpers still fail open, which is safe because the SQL functions stop double grants.
+
+## Guest design limit (`lib/redis.ts`)
+
+`claimGuestDesign` allows one guest design per visitor per `GUEST_DESIGN_WINDOW` (24 hours from the claim) and `GUEST_DESIGNS_PER_DAY` guest designs in all per UTC day (`lib/constants.ts`). The visitor is the SHA-256 of the `CF-Connecting-IP` address, cut to its /64 for IPv6, so no raw IP is stored. It fails closed: a Redis error reaches the route's catch and answers 500 before any design. Unlike `checkRateLimit`, it does not pass in development.
 
 ## Models and prompts (`lib/room-designer.ts`, `lib/openrouter.ts`)
 

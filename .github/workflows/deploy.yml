@@ -30,6 +30,8 @@ jobs:
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      # Turns on the guest design (lib/guest-design-config.ts) only with the TURNSTILE_SECRET_KEY Worker secret.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
       # Turns on error tracking (lib/error-tracking.ts) and tags events with the deployed commit.
       NEXT_PUBLIC_ERROR_TRACKING_ENV: production
       NEXT_PUBLIC_ERROR_TRACKING_RELEASE: ${{ github.sha }}

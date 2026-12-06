@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { BrandMark } from "@/components/brand-mark";
 import { SiteStatus } from "@/components/site-status";
+import { isGuestDesignOffered } from "@/lib/guest-design-config";
 
 type FooterLink = {
   href: string;
@@ -121,7 +122,9 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() =>
-                    isSignedIn ? router.push("/generate") : openSignIn()
+                    isSignedIn || isGuestDesignOffered()
+                      ? router.push("/generate")
+                      : openSignIn()
                   }
                   className={linkClass}
                 >
