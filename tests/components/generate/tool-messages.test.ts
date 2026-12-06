@@ -65,3 +65,25 @@ describe("messageFor", () => {
     );
   });
 });
+
+describe("messageFor a guest", () => {
+  const signUp = vi.fn();
+
+  it("offers Sign up when the free design is used or paused", () => {
+    for (const kind of ["guest-used", "guest-closed"] as const) {
+      expect(
+        messageFor({ answer: { kind }, ...ctx, guest: { signUp } })?.action,
+      ).toEqual({ label: "Sign up", onClick: signUp });
+    }
+  });
+
+  it("says the free design was not used when the design fails", () => {
+    expect(
+      messageFor({
+        answer: { kind: "failed-refunded" },
+        ...ctx,
+        guest: { signUp },
+      })?.text,
+    ).toContain("free design was not used");
+  });
+});

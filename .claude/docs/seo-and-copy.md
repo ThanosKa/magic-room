@@ -16,6 +16,7 @@ Copy has to keep saying what these earlier fixes settled:
 - One redesign per run, in 30 to 60 seconds; Ultra takes about 2 minutes.
 - Photos are processed in memory and never stored.
 - 1 free credit at sign-up, once; there is no daily reset. Credits never expire.
+- The guest design (one free Quick design without an account) exists only when the Turnstile keys are set, so copy that promises it must depend on `isGuestDesignOffered()`; static files (`public/llms*.txt`) wait until the keys are live.
 - Every design, free credit included, carries full commercial rights.
 - All sales are final (terms 4.2 and 4.3). Credits returned after a failed generation are not a monetary refund (terms 4.4).
 
@@ -28,7 +29,7 @@ Copy has to keep saying what these earlier fixes settled:
   2. be indexable (no `robots: { index: false }` on the route);
   3. self-canonical to exactly this absolute, non-trailing-slash URL (the homepage is the exception: its `<loc>` is `https://magic-room.dev/`, matching the Search Console Pages report and `createMetadata({ path: "" })`);
   4. be reachable by at least one internal link.
-- Left out on purpose: `/generate` (noindex, behind auth), `/design/<non-priority>` (the combos outside `PRIORITY_DESIGN_SLUGS` are noindex), `/design/<pruned>` (noindex via `lib/seo/pruned.ts`), `/vs/<redirected>` (308 to `/alternatives/<slug>`), `/api/*` (disallowed in `robots.txt`), 404 and error routes.
+- Left out on purpose: `/generate` (noindex; behind auth unless guest design is on), `/design/<non-priority>` (the combos outside `PRIORITY_DESIGN_SLUGS` are noindex), `/design/<pruned>` (noindex via `lib/seo/pruned.ts`), `/vs/<redirected>` (308 to `/alternatives/<slug>`), `/api/*` (disallowed in `robots.txt`), 404 and error routes.
 - Duplicate `<loc>` values make Google ignore a sitemap; `app/sitemap.ts` drops them, so a slug in both `PRIORITY_DESIGN_SLUGS` tiers is harmless.
 
 - Design page meta descriptions come from the rotated templates in `lib/seo/design-data.ts`, never from the intro's first sentence: that reads like an encyclopedia entry and gives searchers no reason to click.

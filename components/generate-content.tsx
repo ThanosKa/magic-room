@@ -5,12 +5,26 @@ import { useSearchParams } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { useUserStore } from "@/stores/user-store";
 import { useGenerationStore } from "@/stores/generation-store";
-import { AuthGuard } from "@/components/auth-guard";
+import { AuthGuard, AuthLoadingFallback } from "@/components/auth-guard";
 import { ControlPanel } from "@/components/generate/control-panel";
 import { PhotoPanel, type ToolState } from "@/components/generate/photo-panel";
 import { QUALITY_NAMES } from "@/components/generate/option-pickers";
-import { QUALITY_OPTIONS, ROOM_TYPES, THEMES } from "@/lib/constants";
-import { requestDesign } from "@/lib/design-request";
+import {
+  TurnstileWidget,
+  type TurnstileState,
+} from "@/components/generate/turnstile-widget";
+import {
+  GUEST_DESIGN_QUALITY,
+  QUALITY_OPTIONS,
+  ROOM_TYPES,
+  THEMES,
+} from "@/lib/constants";
+import { requestDesign, type DesignAnswer } from "@/lib/design-request";
+import {
+  isGuestDesignOffered,
+  turnstileSiteKey,
+} from "@/lib/guest-design-config";
+import { useHydratedUser } from "@/hooks/use-hydrated-user";
 import { generateHref, readDesignSelection } from "@/lib/design-selection";
 import {
   MAX_PHOTO_FILE_SIZE,
@@ -21,6 +35,9 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 import {
   DOWNLOAD_FAILED_MESSAGE,
+  GUEST_CHECK_FAILED_MESSAGE,
+  guestQualityMessage,
+  guestResultMessage,
   messageFor,
   NETWORK_MESSAGE,
   notEnoughCreditsMessage,
@@ -31,18 +48,34 @@ import {
 import type { IGenerationResult, Quality, RoomType, Theme } from "@/types";
 
 export function GenerateContent() {
-  return (
-    <AuthGuard>
-      <GenerateTool />
-    </AuthGuard>
-  );
+  if (!isGuestDesignOffered()) {
+    return (
+      <AuthGuard>
+        <GenerateTool guest={false} />
+      </AuthGuard>
+    );
+  }
+  return <GuestOrSignedInTool />;
+}
+
+function GuestOrSignedInTool() {
+  const { isLoaded, isSignedIn } = useHydratedUser();
+  if (!isLoaded) return <AuthLoadingFallback />;
+  return <GenerateTool guest={!isSignedIn} />;
 }
 
 type DesignOutcome = {
+  kind: DesignAnswer["kind"];
   generation: IGenerationResult | null;
   message: ToolMessage | null;
   balanceRead: boolean;
 };
+
+const GUEST_SPENT_KINDS: ReadonlySet<DesignAnswer["kind"]> = new Set([
+  "design",
+  "guest-used",
+  "guest-closed",
+]);
 
 async function runDesignRequest({
   choices,
@@ -50,18 +83,21 @@ async function runDesignRequest({
   signedIn,
   refreshUser,
   signInAgain,
+  guest,
 }: {
   choices: Parameters<typeof requestDesign>[0];
   cost: number;
   signedIn: boolean;
   refreshUser: () => Promise<void>;
   signInAgain: () => void;
+  guest?: { signUp: () => void };
 }): Promise<DesignOutcome> {
   try {
     const answer = await requestDesign(choices);
 
     if (answer.kind === "design") {
       return {
+        kind: answer.kind,
         generation: {
           id: answer.id,
           status: "succeeded",
@@ -75,6 +111,7 @@ async function runDesignRequest({
       await refreshUser();
       const balanceCoversCost = useUserStore.getState().credits >= cost;
       return {
+        kind: answer.kind,
         generation: null,
         message: balanceCoversCost
           ? messageFor({ answer, cost, signInAgain })
@@ -83,18 +120,24 @@ async function runDesignRequest({
       };
     }
     return {
+      kind: answer.kind,
       generation: null,
-      message: messageFor({ answer, cost, signInAgain }),
+      message: messageFor({ answer, cost, signInAgain, guest }),
       balanceRead: false,
     };
   } catch {
-    return { generation: null, message: NETWORK_MESSAGE, balanceRead: false };
+    return {
+      kind: "offline",
+      generation: null,
+      message: NETWORK_MESSAGE,
+      balanceRead: false,
+    };
   }
 }
 
-function GenerateTool() {
+function GenerateTool({ guest }: { guest: boolean }) {
   const { user: clerkUser } = useUser();
-  const { signOut } = useClerk();
+  const { signOut, openSignUp } = useClerk();
   const { user, credits, refreshUser } = useUserStore();
   const { activeGeneration, setActiveGeneration } = useGenerationStore();
   const reducedMotion = usePrefersReducedMotion();
@@ -113,6 +156,11 @@ function GenerateTool() {
   );
   const [fullscreen, setFullscreen] = useState(false);
   const [message, setMessage] = useState<ToolMessage | null>(null);
+  const [turnstile, setTurnstile] = useState<TurnstileState>({
+    kind: "waiting",
+  });
+  const [turnstileRound, setTurnstileRound] = useState(0);
+  const [guestSpent, setGuestSpent] = useState(false);
   const photoRef = useRef<HTMLDivElement>(null);
 
   const resultUrl =
@@ -130,7 +178,16 @@ function GenerateTool() {
 
   const cost = QUALITY_OPTIONS[quality].credits;
   const shortOfCredits = user !== null && credits < cost;
-  const canGenerate = photo !== null && !isGenerating && credits >= cost;
+  const guestQuality = quality === GUEST_DESIGN_QUALITY;
+  const guestCanGenerate =
+    guestQuality &&
+    turnstile.kind === "ready" &&
+    !guestSpent &&
+    resultUrl === null;
+  const canGenerate =
+    photo !== null &&
+    !isGenerating &&
+    (guest ? guestCanGenerate : credits >= cost);
 
   const choicesRef = useRef({ theme, roomType });
   const chooseRoomType = (value: RoomType) => {
@@ -143,6 +200,9 @@ function GenerateTool() {
   };
   const signInAgain = () => {
     void signOut({ redirectUrl: generateHref(choicesRef.current) });
+  };
+  const signUp = () => {
+    openSignUp({ fallbackRedirectUrl: generateHref({ theme, roomType }) });
   };
 
   const showPhoto = () => {
@@ -170,27 +230,50 @@ function GenerateTool() {
   };
 
   const handleGenerate = async () => {
-    if (!photo || isGenerating || credits < cost) return;
+    if (!photo || !canGenerate) return;
 
     setMessage(null);
     setGenerationStartedAt(Date.now());
     requestAnimationFrame(showPhoto);
 
     const outcome = await runDesignRequest({
-      choices: { photo: photo.dataUrl, roomType, theme, quality, note },
+      choices: {
+        photo: photo.dataUrl,
+        roomType,
+        theme,
+        quality,
+        note,
+        ...(guest && turnstile.kind === "ready"
+          ? { turnstileToken: turnstile.token }
+          : {}),
+      },
       cost,
-      signedIn: Boolean(clerkUser?.id),
+      signedIn: !guest && Boolean(clerkUser?.id),
       refreshUser,
       signInAgain,
+      guest: guest ? { signUp } : undefined,
     });
     if (outcome.generation) setActiveGeneration(outcome.generation);
     if (outcome.message) setMessage(outcome.message);
     setGenerationStartedAt(null);
+    if (guest) {
+      if (GUEST_SPENT_KINDS.has(outcome.kind)) {
+        setGuestSpent(true);
+      } else {
+        setTurnstile({ kind: "waiting" });
+        setTurnstileRound((round) => round + 1);
+      }
+      return;
+    }
     if (!outcome.balanceRead && clerkUser?.id) void refreshUser();
   };
 
   const handleDownload = async () => {
     if (!resultUrl) return;
+    if (guest) {
+      signUp();
+      return;
+    }
     try {
       const blob = await (await fetch(resultUrl)).blob();
       const blobUrl = URL.createObjectURL(blob);
@@ -220,7 +303,7 @@ function GenerateTool() {
         </h1>
         <p className="mt-2 hidden text-[15px] leading-snug tracking-[-0.01em] text-ink-2 sm:block">
           Upload a photo, pick a room type and a style, and get a new design in
-          about a minute.
+          about a minute.{guest && " Try one free, no account needed."}
         </p>
       </div>
 
@@ -268,9 +351,33 @@ function GenerateTool() {
         canGenerate={canGenerate}
         onGenerate={() => void handleGenerate()}
         className="lg:col-start-2 lg:row-start-2"
+        priceLabel={guest && guestQuality ? "Free" : undefined}
+        verification={
+          guest && !guestSpent ? (
+            <TurnstileWidget
+              key={turnstileRound}
+              siteKey={turnstileSiteKey()}
+              onChange={setTurnstile}
+            />
+          ) : undefined
+        }
         messages={
           <>
             {message && <ToolMessageView message={message} />}
+            {guest && turnstile.kind === "failed" && !guestSpent && (
+              <ToolMessageView message={GUEST_CHECK_FAILED_MESSAGE} />
+            )}
+            {guest && !guestQuality && !isGenerating && (
+              <ToolMessageView
+                message={guestQualityMessage({
+                  qualityName: QUALITY_NAMES[quality],
+                  useQuick: () => setQuality(GUEST_DESIGN_QUALITY),
+                })}
+              />
+            )}
+            {guest && resultUrl && !isGenerating && (
+              <ToolMessageView message={guestResultMessage({ signUp })} />
+            )}
             {shortOfCredits && !isGenerating && (
               <ToolMessageView
                 message={notEnoughCreditsMessage({

@@ -50,6 +50,19 @@ describe("requestDesign", () => {
     ["503", 503, null, { kind: "timed-out" }],
     ["504", 504, null, { kind: "timed-out" }],
     ["402", 402, { error: "x" }, { kind: "not-enough-credits" }],
+    ["403", 403, { error: "x" }, { kind: "not-verified" }],
+    [
+      "429 when the guest design is used",
+      429,
+      { code: "guest-used" },
+      { kind: "guest-used" },
+    ],
+    [
+      "429 when guest designs are paused",
+      429,
+      { code: "guest-closed" },
+      { kind: "guest-closed" },
+    ],
     [
       "429 with numeric resetAt",
       429,
@@ -116,5 +129,17 @@ describe("requestDesign", () => {
     ).toMatchObject({
       customPrompt: "warm light",
     });
+  });
+
+  it("sends the Turnstile token only for a guest design", async () => {
+    const fetchMock = answerWith(200, {
+      success: true,
+      predictionId: "d",
+      outputUrls: ["u"],
+    });
+    await requestDesign({ ...choices, turnstileToken: "token-1" });
+    expect(
+      JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string),
+    ).toMatchObject({ turnstileToken: "token-1" });
   });
 });

@@ -1,32 +1,19 @@
 import { auth } from "@clerk/nextjs/server";
-import { z } from "zod";
 import { IGenerateResponse } from "@/types";
 import { ensureUserExists } from "@/lib/supabase";
 import { spendCredits } from "@/lib/credit-ledger";
 import { checkRateLimit } from "@/lib/redis";
 import { designRoom } from "@/lib/room-designer";
+import { designForGuest } from "@/lib/guest-design";
+import { generateRequestSchema } from "@/lib/generate-request";
 import { keepAliveUntilSettled } from "@/lib/keep-alive";
 import { logger } from "@/lib/logger";
-import {
-  NOTE_MAX_LENGTH,
-  QUALITY_IDS,
-  QUALITY_OPTIONS,
-  ROOM_TYPE_IDS,
-  THEME_IDS,
-} from "@/lib/constants";
+import { QUALITY_OPTIONS } from "@/lib/constants";
 
 type NoImage = {
   kind: "no-image";
   message?: string;
 };
-
-const GenerateSchema = z.object({
-  base64Image: z.string().min(1, "Image is required"),
-  roomType: z.enum(ROOM_TYPE_IDS),
-  theme: z.enum(THEME_IDS),
-  quality: z.enum(QUALITY_IDS).default("standard"),
-  customPrompt: z.string().max(NOTE_MAX_LENGTH).optional(),
-});
 
 export async function POST(request: Request): Promise<Response> {
   const handled = handleGenerate(request);
@@ -43,16 +30,12 @@ async function handleGenerate(request: Request): Promise<Response> {
 
     const { userId: clerkUserId } = await auth();
     if (!clerkUserId) {
-      logger.warn({}, "[Generate] Unauthorized - no userId");
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
+      return await designForGuest({ request });
     }
     logger.info({ userId: clerkUserId }, "[Generate] User authenticated");
 
     const body: unknown = await request.json();
-    const parsed = GenerateSchema.safeParse(body);
+    const parsed = generateRequestSchema.safeParse(body);
 
     if (!parsed.success) {
       logger.warn(

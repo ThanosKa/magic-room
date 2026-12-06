@@ -9,7 +9,8 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 - Generate: the browser shrinks the photo to base64 (`lib/room-photo.ts`) → `POST /api/generate` (synchronous, OpenRouter timeout 280 s) → one image back as a base64 data URL; any failure, a timeout or a closed tab returns the credits. No polling, no job table.
 - Purchase: `/api/checkout` → Stripe Checkout → `/api/webhooks/stripe` adds the credits.
 - Sign-up: Clerk → `/api/webhooks/clerk` creates the Supabase row with 1 free credit; `ensureUserExists` creates it if the webhook never arrived.
-- `proxy.ts` protects pages (`/generate`) and lets `/api/*` through, so each API route calls `auth()` itself. Both webhooks verify the raw body through `lib/webhook-intake.ts`.
+- Guest design: with both Turnstile keys set (`lib/guest-design-config.ts`), a signed-out visitor gets one free Quick design per IP per day; `/api/generate` sends a request with no Clerk user to `designForGuest` (`lib/guest-design.ts`): Turnstile check, then the Redis claim, then the design, with no credits. Without the keys it answers 401 as before.
+- `proxy.ts` protects pages (`/profile`, and `/generate` unless guest design is on) and lets `/api/*` through, so each API route calls `auth()` itself. Both webhooks verify the raw body through `lib/webhook-intake.ts`.
 - `lib/seo/`: data and helpers behind the marketing pages in `app/` and `components/seo/`.
 - Zustand stores: one per domain in `stores/`.
 - User-facing failure text: `components/generate/tool-messages.tsx` for the generate tool, `sonner` toasts elsewhere.

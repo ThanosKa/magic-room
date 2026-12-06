@@ -56,6 +56,10 @@ _Avoid_: transactions log, history
 The one Credit every new User gets once.
 _Avoid_: trial, bonus
 
+**Guest design**:
+The one free Quick Design a signed-out visitor can make per IP per day, with no Credits; it needs the Turnstile keys.
+_Avoid_: trial, anonymous design
+
 **User**:
 A person signed in through Clerk, with a Balance.
 _Avoid_: customer, member, account (as a code name)

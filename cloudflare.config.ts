@@ -31,6 +31,7 @@ export default defineConfig({
       STRIPE_SECRET_KEY: bindings.secret(),
       STRIPE_WEBHOOK_SECRET: bindings.secret(),
       SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
+      TURNSTILE_SECRET_KEY: bindings.secret(),
       UPSTASH_REDIS_REST_TOKEN: bindings.secret(),
       UPSTASH_REDIS_REST_URL: bindings.secret(),
     },

@@ -1,4 +1,4 @@
-import { RoomType, Theme, ICreditPackage } from "@/types";
+import { RoomType, Theme, ICreditPackage, Quality } from "@/types";
 
 export const ROOM_TYPE_IDS = [
   "living-room",
@@ -141,6 +141,10 @@ export const FREE_SIGNUP_CREDITS = 1;
 
 export const RATE_LIMIT = 100;
 export const RATE_LIMIT_WINDOW = 3600;
+
+export const GUEST_DESIGN_QUALITY = "standard" satisfies Quality;
+export const GUEST_DESIGN_WINDOW = 24 * 60 * 60;
+export const GUEST_DESIGNS_PER_DAY = 100;
 
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 export const ACCEPTED_IMAGE_FORMATS = ["image/jpeg", "image/png", "image/webp"];
