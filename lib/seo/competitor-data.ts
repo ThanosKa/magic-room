@@ -1,6 +1,8 @@
 import { isPrunedPath } from "@/lib/seo/pruned";
+import { CREDIT_PACKAGES, QUALITY_OPTIONS } from "@/lib/constants";
 
 export type IPricingModel = {
+  kind: "one-time" | "subscription";
   billing: string;
   freeTier: string;
   creditsExpire: string;
@@ -13,6 +15,7 @@ export type ICompetitorData = {
   slug: string;
   name: string;
   searchName?: string;
+  metaTitle?: string;
   metaDescription?: string;
   website: string;
   description: string;
@@ -27,94 +30,120 @@ export type ICompetitorData = {
   magicRoomAdvantages: string[];
   faqs: { question: string; answer: string }[];
   keywords: string[];
+  alternativesRow: { order: number; model: string; bestFor: string };
+  updatedDate?: string;
 };
+
+function euros(cents: number): string {
+  return `€${(Math.round(cents) / 100).toFixed(2)}`;
+}
+
+const PACK_PRICES = CREDIT_PACKAGES.map(
+  (pack) => `${euros(pack.priceCents)} for ${pack.credits}`,
+).join(", ");
+const PER_CREDIT_CENTS = CREDIT_PACKAGES.map(
+  (pack) => pack.priceCents / pack.credits,
+);
+const QUICK_COST_RANGE = `${euros(Math.min(...PER_CREDIT_CENTS))} to ${euros(Math.max(...PER_CREDIT_CENTS))}`;
+const QUICK = QUALITY_OPTIONS.standard.name;
 
 export const COMPETITORS: ICompetitorData[] = [
   {
     slug: "roomgpt",
     name: "RoomGPT",
+    metaTitle: "RoomGPT Alternative and Pricing: Credits, Expiry, Refunds",
+    metaDescription:
+      "RoomGPT sells one-time credits that never expire (roomgpt.io, Dec 2026). So does Magic Room, with prices listed: €9.99 for 20 credits, 3 named models.",
     website: "roomgpt.io",
     description:
       "RoomGPT is an AI room redesign tool that became popular for its simple drag-and-drop interface and fast generation. It started as an open-source project that ran ControlNet, a diffusion model, on Replicate (github.com/Nutlope/roomGPT); the paid version at roomgpt.io does not say which model it uses today (as of November 2026).",
     pros: [
       "One-step flow: upload a photo, pick a style",
       "Widely known and has an established user base",
+      "One-time credits that never expire, with no subscription (roomgpt.io/fulfillment, as of December 2026)",
     ],
     cons: [
-      "roomgpt.io has no privacy policy page saying how long uploaded room photos are kept (checked November 2026)",
-      "Less control over specific design direction",
+      "roomgpt.io has no privacy policy page saying how long uploaded room photos are kept (checked December 2026)",
+      "Refunds are decided case by case by email, at RoomGPT's discretion (roomgpt.io/fulfillment, as of December 2026)",
     ],
     pricing:
-      "RoomGPT sells credits on roomgpt.io/buy-credits. That page lists no prices and does not say whether plans renew (as of November 2026).",
+      "RoomGPT sells one-time credits, not a subscription, and unused credits stay valid indefinitely (roomgpt.io/fulfillment, as of December 2026). Its prices are on roomgpt.io/buy-credits.",
     pricingModel: {
+      kind: "one-time",
       billing:
-        "Credits bought on roomgpt.io/buy-credits. The page lists no prices and does not say whether a plan renews (as of November 2026).",
+        "One-time credits, no subscription: all purchases are per credit (roomgpt.io/fulfillment, as of December 2026). Prices are on roomgpt.io/buy-credits.",
       freeTier:
-        "A handful of free generations, typically gated behind a Google sign-in. Enough to evaluate output quality, not enough to redesign a house.",
-      creditsExpire: "Not stated on roomgpt.io (as of November 2026).",
+        "No free offer is stated on roomgpt.io's home or buy-credits page (as of December 2026).",
+      creditsExpire:
+        "No. Unused credits remain valid indefinitely (roomgpt.io/fulfillment, as of December 2026).",
       commercialRights:
-        "Not clearly stated for the free tier. If you are staging a listing or producing client work, confirm this before you rely on an output.",
+        "Not stated: roomgpt.io/terms returned a 404 (checked December 2026). If you are staging a listing or producing client work, confirm this before you rely on an output.",
       ifYouStopPaying:
-        "Generation stops when your credits run out. roomgpt.io does not say whether past uploads and outputs are kept or deleted.",
+        "Nothing recurs and unused credits stay on your account (roomgpt.io/fulfillment, as of December 2026). roomgpt.io does not say whether past uploads and outputs are kept or deleted.",
       officialPricingUrl: "https://www.roomgpt.io/buy-credits",
     },
     imageStorage:
-      "Not stated: roomgpt.io has no privacy policy page (checked November 2026)",
+      "Not stated: roomgpt.io has no privacy policy page (checked December 2026)",
     aiModel:
       "Not stated for the paid version; the open-source original ran ControlNet, a diffusion model (github.com/Nutlope/roomGPT)",
     whySwitch: [
-      "Room geometry drifts between attempts — walls move, windows relocate, and the output stops being usable as a planning reference for your actual room",
-      "roomgpt.io publishes no policy on what happens to uploaded room photos, which matters if the photo shows your home or a client's listing",
-      "The credits page lists no prices, so you cannot compare cost before you sign in",
-      "Limited control over specific design direction — you get a style, not a set of decisions you can steer",
+      "roomgpt.io publishes no policy on what happens to uploaded room photos, which matters if the photo shows your home or a client's listing (checked December 2026)",
+      "roomgpt.io has no terms page that says who may use the outputs commercially (checked December 2026); every Magic Room design, the free one included, carries commercial rights",
+      "RoomGPT does not say which model its paid version runs; Magic Room names the model behind each of its three quality tiers",
+      "Refunds at RoomGPT are case by case; on Magic Room a failed or timed-out run returns its credits automatically",
     ],
     migration:
-      "There is nothing to export. Both tools take the same input — a photo of your room — so switching means uploading the same photo somewhere else. Magic Room gives every new account 1 free credit with no card required, so you can run the identical photo through both and compare outputs side by side before spending anything. If you still have RoomGPT credits, use them up first; nothing carries over between the two tools.",
+      "There is nothing to export. Both tools take the same input — a photo of your room — so switching means uploading the same photo somewhere else. Magic Room gives every new account 1 free credit with no card required, so you can run the identical photo through both and compare outputs side by side before spending anything. RoomGPT credits do not expire, so there is no rush to use them up; nothing carries over between the two tools.",
     magicRoomAdvantages: [
-      "Magic Room processes images in memory and never stores your room photos; roomgpt.io publishes no policy on how long it keeps uploads",
-      "Magic Room uses Google Gemini and OpenAI multimodal models, which read your photo and your instruction together so walls, windows and layout stay in place",
-      "Magic Room credits never expire and are not tied to a monthly subscription",
+      "Magic Room does not save your photo: it is processed in memory for the request; roomgpt.io publishes no privacy policy (checked December 2026)",
+      "Magic Room uses Google Gemini and OpenAI multimodal models, which read your photo and your instruction together, so each design starts from your photo",
+      "Magic Room publishes its prices and names the model behind each of its three quality tiers (magic-room.dev/pricing.md)",
       "Magic Room provides 14 distinct design themes with AI that understands each style's specific design principles",
     ],
     faqs: [
       {
         question: "Is Magic Room better than RoomGPT?",
         answer:
-          "It depends on what you need. RoomGPT does not say which model its paid version uses (its open-source predecessor ran ControlNet, a diffusion model). Magic Room uses Google Gemini and OpenAI multimodal models, which keep the room's structure while applying the style, never stores your photos, and lists its prices up front. Run the same photo through both with the free credit and compare.",
+          "It depends on what you need. Both sell one-time credits that never expire. RoomGPT does not say which model its paid version uses (its open-source predecessor ran ControlNet, a diffusion model), and roomgpt.io has no privacy policy or terms page (checked December 2026). Magic Room names its Google Gemini and OpenAI models, does not save your photo, and gives every design commercial rights. Run the same photo through both and compare.",
       },
       {
         question: "Does RoomGPT store your photos?",
         answer:
-          "roomgpt.io does not publish a privacy policy that answers this (checked November 2026), so we cannot say either way. Magic Room processes every photo in memory and keeps no copy after the design is generated.",
+          "roomgpt.io does not publish a privacy policy that answers this (checked December 2026), so we cannot say either way. Magic Room does not save your photo: it is processed in memory for the request, and no copy is kept after the design is made.",
+      },
+      {
+        question: "How much does RoomGPT cost?",
+        answer: `RoomGPT sells credits as one-time purchases: there is no subscription, unused credits stay valid indefinitely, and refunds are decided case by case by email (roomgpt.io/fulfillment, as of December 2026). Its current prices are on roomgpt.io/buy-credits. Magic Room also sells one-time credits that never expire (${PACK_PRICES}), and a ${QUICK} design uses 1 credit.`,
       },
       {
         question: "Which tool is cheaper: Magic Room or RoomGPT?",
-        answer:
-          "Pricing changes over time on both platforms. Magic Room offers one-time credit packages starting from EUR 9.99 with no subscription requirement and credits that never expire. RoomGPT sells credits too, but its buy-credits page lists no prices and does not say whether plans renew (as of November 2026).",
-      },
-      {
-        question: "Can I use Magic Room instead of RoomGPT?",
-        answer:
-          "Yes. Magic Room accepts the same input — a photo of your room — and produces redesigned outputs in a range of styles. The workflow is similar: upload a photo, select a style, and download the result. The main differences are the AI model used, the privacy approach, and how openly prices are shown.",
+        answer: `Neither charges monthly, so compare the cost per design. On Magic Room a ${QUICK} design costs ${QUICK_COST_RANGE} depending on the pack, ${QUALITY_OPTIONS.premium.name} twice that and ${QUALITY_OPTIONS.ultra.name} three times. RoomGPT's prices are on roomgpt.io/buy-credits; divide a pack's price by the designs it buys.`,
       },
       {
         question: "How do I switch from RoomGPT to Magic Room?",
         answer:
-          "There is nothing to migrate — Magic Room works directly from your room photos, so you can switch instantly. Create an account to claim 1 free credit, upload the same photo you would use in RoomGPT, pick one of the 14 design themes, and generate. Because credits are one-time purchases that never expire, there is no subscription to cancel before you start.",
+          "There is nothing to migrate — Magic Room works directly from your room photos. Create an account to claim 1 free credit, upload the same photo you would use in RoomGPT, pick one of the 14 design themes, and generate. Your RoomGPT credits do not expire, so you can keep both and compare.",
       },
       {
         question: "Is there a free RoomGPT alternative?",
         answer:
-          "Magic Room gives every new account 1 free credit with no card required, so you can generate a full redesign before paying anything. After that, credits start at €9.99 for 20 credits (about €0.50 per Quick design) with no monthly commitment — a lower entry cost than most subscription-based RoomGPT alternatives.",
+          "Magic Room gives every new account 1 free credit with no card required, so you can generate a full redesign before paying anything. After that, credits start at €9.99 for 20 credits (about €0.50 per Quick design) with no monthly commitment.",
       },
     ],
     keywords: [
       "roomgpt alternative",
+      "roomgpt pricing",
       "better than roomgpt",
       "roomgpt vs magic room",
       "roomgpt competitor",
-      "ai room design alternative to roomgpt",
     ],
+    alternativesRow: {
+      order: 1,
+      model:
+        "Not stated; the open-source original ran ControlNet, a diffusion model",
+      bestFor:
+        "A quick free look at what a style could do, with no account setup",
+    },
   },
   {
     slug: "decorai",
@@ -135,8 +164,9 @@ export const COMPETITORS: ICompetitorData[] = [
     pricing:
       "DecorAI is a subscription billed monthly, half-yearly or yearly. Paid plans include unlimited images; AI videos are capped per plan. New users get a short trial with 3 designs, and the trial asks for a card (decorai.io/pricing, as of November 2026).",
     pricingModel: {
+      kind: "subscription",
       billing:
-        "Subscription billed monthly, half-yearly or yearly. Every paid plan includes unlimited AI images; the plans differ in how many AI videos you get (decorai.io/pricing, as of November 2026).",
+        "Subscription: $24 a month, $120 every six months or $240 a year. Every paid plan includes unlimited AI images; the plans differ in how many AI videos you get (decorai.io/pricing, as of December 2026).",
       freeTier:
         "A 1-day trial with 3 full-quality designs. The trial asks for a payment card, and the subscription starts when it ends unless you cancel.",
       creditsExpire:
@@ -187,6 +217,12 @@ export const COMPETITORS: ICompetitorData[] = [
       "decorai vs magic room",
       "room redesign tool",
     ],
+    alternativesRow: {
+      order: 3,
+      model: "Multiple modes including virtual staging output types",
+      bestFor:
+        "Property professionals who need staging-specific output formats",
+    },
   },
   {
     slug: "reimaginehome",
@@ -209,6 +245,7 @@ export const COMPETITORS: ICompetitorData[] = [
     pricing:
       "Reimagine Home is a monthly subscription from $14 to $99 a month with 30, 200, 400 or 900 credits a month; one generation is one credit. New users get 5 free designs with no card (reimaginehome.ai/pricing, as of November 2026).",
     pricingModel: {
+      kind: "subscription",
       billing:
         "Monthly subscription with a credit allowance per month: Essential 30, Pro 200, Advanced 400, Agency 900 credits, $14 to $99 a month. One generation is one credit (reimaginehome.ai/pricing, as of November 2026).",
       freeTier:
@@ -269,6 +306,12 @@ export const COMPETITORS: ICompetitorData[] = [
       "ai home design tool",
       "room redesign ai",
     ],
+    alternativesRow: {
+      order: 4,
+      model: "Multiple rendering modes across interior, exterior and landscape",
+      bestFor:
+        "Anyone who needs gardens, facades or exteriors as well as rooms",
+    },
   },
   {
     slug: "interior-ai",
@@ -288,8 +331,9 @@ export const COMPETITORS: ICompetitorData[] = [
     pricing:
       "Interior AI is a subscription: Pro $49, Premium $99, Ultra $199 a month, or $29, $49, $99 a month billed yearly, for 1,000 to 25,000 designs a month (interiorai.com/pricing, as of November 2026).",
     pricingModel: {
+      kind: "subscription",
       billing:
-        "Monthly or yearly subscription. Plans differ by designs per month (1,000, 5,000, 25,000), render quality and features such as virtual staging, which starts on Premium (interiorai.com/pricing, as of November 2026).",
+        "Monthly or yearly subscription: $49, $99 or $199 a month, or $29, $49 or $99 a month billed yearly. Plans differ by designs per month (1,000, 5,000, 25,000), render quality and features such as virtual staging, which starts on Premium (interiorai.com/pricing, as of December 2026).",
       freeTier:
         "No free tier is listed on the pricing page (as of November 2026).",
       creditsExpire:
@@ -339,6 +383,12 @@ export const COMPETITORS: ICompetitorData[] = [
       "ai room redesign tool",
       "better interior ai",
     ],
+    alternativesRow: {
+      order: 2,
+      model: 'Flux on the Pro plan, "Hyper Realism" on higher plans',
+      bestFor:
+        "Browsing an established catalogue of generated examples for inspiration",
+    },
   },
   {
     slug: "genroom",
@@ -361,6 +411,7 @@ export const COMPETITORS: ICompetitorData[] = [
     pricing:
       "GenRoom sells three one-time packs: Start $9.99 for 36 credits, Basic $19.99 for 100 and Pro $39.99 for 300. A design or an edit costs 2 credits, so $0.56, $0.40 and $0.27 per design. Credits last 180 days. New accounts get 6 credits (genroom.io/pricing, as of December 2026).",
     pricingModel: {
+      kind: "one-time",
       billing:
         "One-time credit packs, not a subscription: $9.99 for 36 credits, $19.99 for 100, $39.99 for 300. A design, an edit or a top view costs 2 credits; a 3D walkthrough costs 36 (genroom.io/pricing, as of December 2026).",
       freeTier:
@@ -417,8 +468,28 @@ export const COMPETITORS: ICompetitorData[] = [
       "genroom vs magic room",
       "one-time credit ai interior design",
     ],
+    alternativesRow: {
+      order: 5,
+      model:
+        "Not named on genroom.io; brush edits, floor-plan rooms and 3D walkthroughs",
+      bestFor:
+        "Projects that need facade, yard or floor-plan design and edits on top of the redesign",
+    },
   },
 ];
+
+export type IPricingComparisonRow = Pick<ICompetitorData, "slug" | "name"> &
+  Pick<IPricingModel, "kind" | "billing" | "creditsExpire">;
+
+export const PRICING_COMPARISON: IPricingComparisonRow[] = COMPETITORS.map(
+  ({ slug, name, pricingModel: { kind, billing, creditsExpire } }) => ({
+    slug,
+    name,
+    kind,
+    billing,
+    creditsExpire,
+  }),
+);
 
 export function getCompetitorBySlug(slug: string): ICompetitorData | undefined {
   return COMPETITORS.find((c) => c.slug === slug);

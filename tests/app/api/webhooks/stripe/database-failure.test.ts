@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { POST } from "@/app/api/webhooks/stripe/route";
-import * as supabaseLib from "@/lib/supabase";
 import * as stripeLib from "@/lib/stripe";
 import * as redisLib from "@/lib/redis";
 import { sendPurchaseEmail } from "@/lib/email";
 import { createMockCheckoutSession, TEST_USER } from "@/lib/test-utils";
 import type Stripe from "stripe";
+import type { CreditStore } from "@/lib/credit-ledger";
 
 const { mockSingle } = vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.co";
@@ -19,9 +19,15 @@ vi.mock("@supabase/supabase-js", () => ({
     from: () => ({ select: () => ({ eq: () => ({ single: mockSingle }) }) }),
   }),
 }));
-vi.mock("@/lib/supabase", async () => {
-  const actual = await vi.importActual("@/lib/supabase");
-  return { ...actual, grantPurchaseCredits: vi.fn() };
+const creditStore = vi.hoisted(() => ({
+  charge: vi.fn<CreditStore["charge"]>(),
+  refund: vi.fn<CreditStore["refund"]>(),
+  grantPurchase: vi.fn<CreditStore["grantPurchase"]>(),
+}));
+
+vi.mock("@/lib/credit-ledger", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/credit-ledger")>();
+  return { ...actual, ...actual.createCreditLedger(creditStore) };
 });
 vi.mock("@/lib/stripe", async () => {
   const actual = await vi.importActual("@/lib/stripe");
@@ -38,6 +44,7 @@ vi.mock("@/lib/redis", async () => {
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/email", () => ({
   sendPurchaseEmail: vi.fn(() => Promise.resolve()),
+  sendWelcomeEmail: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
@@ -79,7 +86,7 @@ describe("Stripe webhook during a database failure", () => {
     ["a Supabase id", TEST_USER.id],
     ["a Clerk id", TEST_USER.clerk_user_id],
   ])(
-    "answers 500, grants nothing and leaves the event unprocessed for %s",
+    "answers 500, makes no Purchase grant and leaves the event unprocessed for %s",
     async (_label, userId) => {
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(
         checkoutEvent(userId),
@@ -95,7 +102,7 @@ describe("Stripe webhook during a database failure", () => {
 
       expect(response.status).toBe(500);
       expect(await response.text()).toBe("Webhook error");
-      expect(supabaseLib.grantPurchaseCredits).not.toHaveBeenCalled();
+      expect(creditStore.grantPurchase).not.toHaveBeenCalled();
       expect(sendPurchaseEmail).not.toHaveBeenCalled();
       expect(redisLib.markWebhookProcessed).not.toHaveBeenCalled();
     },

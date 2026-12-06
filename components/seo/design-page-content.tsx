@@ -18,6 +18,7 @@ import { IDesignPageData, IThemeData, IRoomData } from "@/lib/seo/design-data";
 import { IContextualLink } from "@/lib/seo/internal-links";
 import { generateHref } from "@/lib/design-selection";
 import { FREE_SIGNUP_CREDITS, QUALITY_OPTIONS } from "@/lib/constants";
+import { isGuestDesignOffered } from "@/lib/guest-design-config";
 
 type DesignPageContentProps = {
   page: IDesignPageData;
@@ -34,7 +35,11 @@ const STEPS = [
   {
     icon: Upload,
     title: "Upload your photo",
-    description: `Take a photo of your room in good daylight and upload it from your phone or computer. Sign up free: new accounts get ${FREE_SIGNUP_CREDITS} credit, enough for one ${QUALITY_OPTIONS.standard.name} design.`,
+    description: `Take a photo of your room in good daylight and upload it from your phone or computer. ${
+      isGuestDesignOffered()
+        ? `Your first ${QUALITY_OPTIONS.standard.name} design needs no account; sign up free for ${FREE_SIGNUP_CREDITS} more credit.`
+        : `Sign up free: new accounts get ${FREE_SIGNUP_CREDITS} credit, enough for one ${QUALITY_OPTIONS.standard.name} design.`
+    }`,
   },
   {
     icon: Palette,

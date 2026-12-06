@@ -1,26 +1,13 @@
+import { getUserByClerkId, updateUser, deleteUser } from "@/lib/supabase";
 import {
-  createUser,
-  getUserByClerkId,
-  updateUser,
-  deleteUser,
-} from "@/lib/supabase";
+  ensureUser,
+  fullName,
+  personFromWebhook,
+  webhookPrimaryEmail,
+} from "@/lib/user-account";
 import { markWebhookProcessed } from "@/lib/redis";
 import { logger } from "@/lib/logger";
-import { FREE_SIGNUP_CREDITS } from "@/lib/constants";
-import { sendWelcomeEmail } from "@/lib/email";
-import { keepAliveUntilSettled } from "@/lib/keep-alive";
 import { receiveClerkEvent } from "@/lib/webhook-intake";
-
-function buildFullName({
-  firstName,
-  lastName,
-}: {
-  firstName?: string | null;
-  lastName?: string | null;
-}): string | undefined {
-  const parts = [firstName, lastName].filter(Boolean);
-  return parts.length > 0 ? parts.join(" ") : undefined;
-}
 
 export async function POST(request: Request) {
   const intake = await receiveClerkEvent(request);
@@ -28,74 +15,31 @@ export async function POST(request: Request) {
   const { event: evt, deliveryId: svixId } = intake;
 
   if (evt.type === "user.created") {
-    const { id, email_addresses, first_name, last_name, image_url } = evt.data;
-    const primaryEmail = email_addresses?.[0]?.email_address || "";
+    const person = personFromWebhook(evt.data);
 
-    if (!primaryEmail) {
-      logger.warn({ clerkUserId: id }, "No email found in Clerk webhook");
+    if (!person) {
+      logger.warn(
+        { clerkUserId: evt.data.id },
+        "No email found in Clerk webhook",
+      );
       return new Response("No email found", { status: 400 });
     }
 
     try {
-      const existingUser = await getUserByClerkId(id);
-
-      if (existingUser) {
-        logger.info(
-          { clerkUserId: id },
-          "User already exists, skipping creation",
-        );
-        await markWebhookProcessed({ webhookType: "clerk", eventId: svixId });
-        return new Response("User already exists", { status: 200 });
-      }
-
-      const fullName = buildFullName({
-        firstName: first_name,
-        lastName: last_name,
-      });
-      const newUser = await createUser({
-        clerkUserId: id,
-        email: primaryEmail,
-        initialCredits: FREE_SIGNUP_CREDITS,
-      });
-
-      if (!newUser) {
-        logger.error({ clerkUserId: id }, "Failed to create user in Supabase");
-        return new Response("Error creating user", { status: 500 });
-      }
-
-      if (fullName || image_url) {
-        await updateUser({
-          clerkUserId: id,
-          updates: {
-            name: fullName,
-            profileImageUrl: image_url || undefined,
-          },
-        });
-      }
-
+      const ensured = await ensureUser({ person });
       await markWebhookProcessed({ webhookType: "clerk", eventId: svixId });
 
-      keepAliveUntilSettled(
-        sendWelcomeEmail({
-          to: primaryEmail,
-          firstName: first_name,
-          lastName: last_name,
-        }).catch((err) => {
-          logger.error(
-            { err, userId: newUser.id },
-            "Failed to send welcome email",
-          );
-        }),
-      );
-
-      logger.info(
-        { clerkUserId: id, userId: newUser.id },
-        "User created successfully via webhook",
-      );
+      if (ensured.kind === "existing") {
+        logger.info(
+          { clerkUserId: person.clerkUserId },
+          "User already exists, skipping creation",
+        );
+        return new Response("User already exists", { status: 200 });
+      }
       return new Response("User created successfully", { status: 200 });
     } catch (error) {
       logger.error(
-        { err: error, clerkUserId: id },
+        { err: error, clerkUserId: person.clerkUserId },
         "Error creating user in Supabase",
       );
       return new Response("Error creating user", { status: 500 });
@@ -103,7 +47,7 @@ export async function POST(request: Request) {
   }
 
   if (evt.type === "user.updated") {
-    const { id, email_addresses, first_name, last_name, image_url } = evt.data;
+    const { id, first_name, last_name, image_url } = evt.data;
 
     try {
       const existingUser = await getUserByClerkId(id);
@@ -116,15 +60,12 @@ export async function POST(request: Request) {
         return new Response("User not found", { status: 404 });
       }
 
-      const primaryEmail = email_addresses?.[0]?.email_address;
-      const fullName = buildFullName({
-        firstName: first_name,
-        lastName: last_name,
-      });
+      const primaryEmail = webhookPrimaryEmail(evt.data);
+      const name = fullName({ firstName: first_name, lastName: last_name });
 
       const updates = {
         ...(primaryEmail && { email: primaryEmail }),
-        ...(fullName && { name: fullName }),
+        ...(name && { name }),
         ...(image_url && { profileImageUrl: image_url }),
       };
 

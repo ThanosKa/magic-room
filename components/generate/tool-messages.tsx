@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AlertCircle, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { DesignAnswer } from "@/lib/design-request";
+import type { DesignAnswer } from "@/lib/generate-response";
+import { FREE_SIGNUP_CREDITS } from "@/lib/constants";
 import { cn, formatCredits } from "@/lib/utils";
 
 export type ToolMessage = {
@@ -65,15 +66,59 @@ export const NETWORK_MESSAGE: ToolMessage = {
   text: "We couldn't reach Magic Room. Check your connection and try again.",
 };
 
+const SIGN_UP_OFFER = `Sign up free and get ${formatCredits(FREE_SIGNUP_CREDITS)} to keep designing.`;
+
+export function guestResultMessage({
+  signUp,
+}: {
+  signUp: () => void;
+}): ToolMessage {
+  return {
+    tone: "info",
+    title: "Keep this design",
+    text: `Sign up free to download it and make more designs. New accounts get ${formatCredits(FREE_SIGNUP_CREDITS)}.`,
+    action: { label: "Sign up", onClick: signUp },
+  };
+}
+
+export function guestQualityMessage({
+  qualityName,
+  useQuick,
+}: {
+  qualityName: string;
+  useQuick: () => void;
+}): ToolMessage {
+  return {
+    tone: "info",
+    title: `${qualityName} needs an account`,
+    text: "Your free design without an account is a Quick one.",
+    action: { label: "Use Quick", onClick: useQuick },
+  };
+}
+
+export const GUEST_CHECK_FAILED_MESSAGE: ToolMessage = {
+  tone: "error",
+  title: "Check didn't load",
+  text: "We couldn't load the check that keeps free designs fair. Reload the page, or sign up to design with your free credit.",
+};
+
 export function messageFor({
   answer,
   cost,
+  now,
   signInAgain,
+  guest,
 }: {
   answer: DesignAnswer;
   cost: number;
+  now: number;
   signInAgain: () => void;
+  guest?: { signUp: () => void };
 }): ToolMessage | null {
+  const signUpAction = guest
+    ? { label: "Sign up", onClick: guest.signUp }
+    : undefined;
+
   switch (answer.kind) {
     case "design":
       return null;
@@ -94,11 +139,13 @@ export function messageFor({
         action: { label: "Sign in again", onClick: signInAgain },
       };
 
-    case "photo-rejected":
+    case "invalid-input":
       return {
         tone: "error",
-        title: "Photo not accepted",
-        text: "We couldn't use this photo, and you were not charged. Try another photo.",
+        title: "Choices not accepted",
+        text: guest
+          ? "We couldn't use these choices, so no design was made and your free design was not used. Reload the page and try again."
+          : "We couldn't use these choices, so no design was made and you were not charged. Reload the page and try again.",
       };
 
     case "timed-out":
@@ -119,7 +166,7 @@ export function messageFor({
     case "too-many": {
       const minutes =
         answer.resetAt !== undefined
-          ? Math.ceil((answer.resetAt - Date.now()) / 60_000)
+          ? Math.ceil((answer.resetAt - now) / 60_000)
           : 0;
       return {
         tone: "error",
@@ -131,7 +178,37 @@ export function messageFor({
       };
     }
 
+    case "not-verified":
+      return {
+        tone: "error",
+        title: "Check didn't pass",
+        text: "We couldn't confirm this browser, so no design was made. Try again.",
+      };
+
+    case "guest-used":
+      return {
+        tone: "info",
+        title: "Free design used",
+        text: `You've had today's free design without an account. ${SIGN_UP_OFFER}`,
+        action: signUpAction,
+      };
+
+    case "guest-closed":
+      return {
+        tone: "info",
+        title: "Free designs paused",
+        text: `We've reached today's limit for designs without an account. ${SIGN_UP_OFFER}`,
+        action: signUpAction,
+      };
+
     case "failed-refunded":
+      if (guest) {
+        return {
+          tone: "error",
+          title: "Generation failed",
+          text: "The design could not be made, and your free design was not used. Try again.",
+        };
+      }
       return {
         tone: "error",
         title: "Generation failed",

@@ -1,8 +1,7 @@
 import {
-  addCredits,
-  createTransaction,
   deductCreditsWithUsage,
   grantPurchaseCredits,
+  refundDesign,
 } from "@/lib/supabase";
 import { logger } from "@/lib/logger";
 
@@ -24,52 +23,8 @@ export type Spend<T, F> =
 export type Charge = {
   userId: string;
   amount: number;
-  generationId: string;
+  designId: string;
 };
-
-export async function spendCredits<T, F>({
-  charge,
-  work,
-}: {
-  charge: Charge;
-  work: Work<T, F>;
-}): Promise<Spend<T, F>> {
-  const charged = await deductCreditsWithUsage({
-    userId: charge.userId,
-    amount: charge.amount,
-  });
-  if (!charged) {
-    logger.error(
-      { userId: charge.userId },
-      "[Generate] Failed to deduct credits",
-    );
-    return { kind: "not-charged" };
-  }
-  logger.info({ creditCost: charge.amount }, "[Generate] Credits deducted");
-  logger.info({}, "[Generate] Transaction recorded");
-
-  let failure: F | Threw;
-  try {
-    const result = await work();
-    if (result.ok) {
-      return { kind: "delivered", value: result.value };
-    }
-    failure = result.failure;
-  } catch (error) {
-    failure = { kind: "threw", error };
-  }
-
-  try {
-    await refundCredits({
-      userId: charge.userId,
-      amount: charge.amount,
-      generationId: charge.generationId,
-    });
-  } catch {
-    return { kind: "refund-failed", failure };
-  }
-  return { kind: "refunded", failure };
-}
 
 export type PurchaseGrant = {
   userId: string;
@@ -78,36 +33,70 @@ export type PurchaseGrant = {
   metadata: Record<string, unknown>;
 };
 
-export async function grantPurchase(
-  purchase: PurchaseGrant,
-): Promise<"granted" | "already-granted" | "failed"> {
-  const result = await grantPurchaseCredits({
-    userId: purchase.userId,
-    stripePaymentId: purchase.paymentId,
-    credits: purchase.credits,
-    metadata: purchase.metadata,
-  });
-  if (!result) return "failed";
-  return result.granted ? "granted" : "already-granted";
+export type PurchaseGrantOutcome = "granted" | "already-granted" | "failed";
+
+export type CreditStore = {
+  charge: (charge: Charge) => Promise<boolean>;
+  refund: (charge: Charge) => Promise<boolean>;
+  grantPurchase: (purchase: PurchaseGrant) => Promise<PurchaseGrantOutcome>;
+};
+
+export function createCreditLedger(store: CreditStore) {
+  async function spendCredits<T, F>({
+    charge,
+    work,
+  }: {
+    charge: Charge;
+    work: Work<T, F>;
+  }): Promise<Spend<T, F>> {
+    const charged = await store.charge(charge);
+    if (!charged) {
+      logger.error(
+        { userId: charge.userId, generationId: charge.designId },
+        "[Generate] Failed to deduct credits",
+      );
+      return { kind: "not-charged" };
+    }
+    logger.info(
+      {
+        userId: charge.userId,
+        generationId: charge.designId,
+        creditCost: charge.amount,
+      },
+      "[Generate] Credits deducted",
+    );
+
+    let failure: F | Threw;
+    try {
+      const result = await work();
+      if (result.ok) {
+        return { kind: "delivered", value: result.value };
+      }
+      failure = result.failure;
+    } catch (error) {
+      failure = { kind: "threw", error };
+    }
+
+    try {
+      if (await store.refund(charge)) {
+        return { kind: "refunded", failure };
+      }
+    } catch (error) {
+      logger.error(
+        { err: error, userId: charge.userId, generationId: charge.designId },
+        "[Generate] Refund call threw",
+      );
+    }
+    return { kind: "refund-failed", failure };
+  }
+
+  return { spendCredits, grantPurchase: store.grantPurchase };
 }
 
-async function refundCredits({
-  userId,
-  amount,
-  generationId,
-}: {
-  userId: string;
-  amount: number;
-  generationId: string | null;
-}): Promise<void> {
-  const refunded = await addCredits({ userId, amount });
-  if (!refunded) {
-    throw new Error("Credit refund failed");
-  }
-  await createTransaction({
-    userId,
-    type: "refund",
-    amount,
-    metadata: { generationId },
-  });
-}
+export type CreditLedger = ReturnType<typeof createCreditLedger>;
+
+export const { spendCredits, grantPurchase } = createCreditLedger({
+  charge: deductCreditsWithUsage,
+  refund: refundDesign,
+  grantPurchase: grantPurchaseCredits,
+});

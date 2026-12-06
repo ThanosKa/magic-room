@@ -2,6 +2,7 @@ name: Deploy
 
 # Puts main on the Cloudflare Worker on every push to main. Checks ran on the PR into main (ci.yml).
 # "Run workflow" in the Actions tab deploys main by hand and skips the database check.
+# With SUPABASE_DB_URL set, both triggers apply pending migrations before the build.
 on:
   push:
     branches: [main]
@@ -30,9 +31,13 @@ jobs:
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      # Turns on the guest design (lib/guest-design-config.ts) only with the TURNSTILE_SECRET_KEY Worker secret.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
       # Turns on error tracking (lib/error-tracking.ts) and tags events with the deployed commit.
       NEXT_PUBLIC_ERROR_TRACKING_ENV: production
       NEXT_PUBLIC_ERROR_TRACKING_RELEASE: ${{ github.sha }}
+      # With it set, the deploy applies supabase/migrations/ itself. Without it the deploy stops on a changed migration.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
 
     steps:
       - name: Checkout code
@@ -40,10 +45,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Migrations are applied by hand and must land before the code that needs them.
+      # A migration must land before the code that needs it.
+      - name: Choose how migrations are applied
+        id: db
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ]; then
+            echo "apply=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "apply=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Without SUPABASE_DB_URL, migrations are applied by hand.
       # Compares with the last successful deploy, so it keeps stopping until a manual run.
       - name: Stop if a database migration is waiting
-        if: ${{ github.event_name == 'push' }}
+        if: ${{ github.event_name == 'push' && steps.db.outputs.apply != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -66,6 +81,25 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Install the Supabase CLI
+        if: ${{ steps.db.outputs.apply == 'true' }}
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.40.7
+
+      # Stops if the remote history is empty: a migration applied by hand must be marked with
+      # `supabase migration repair --status applied` first, or it would run again.
+      - name: Apply database migrations
+        if: ${{ steps.db.outputs.apply == 'true' }}
+        run: |
+          pending=$(supabase db push --dry-run --db-url "$SUPABASE_DB_URL" 2>&1)
+          echo "$pending"
+          if grep -q '001_initial_schema' <<<"$pending"; then
+            echo "::error::The remote migration history is empty. Run supabase migration repair --status applied with every migration already applied by hand, then deploy again."
+            exit 1
+          fi
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
 
       - name: Build for Workers
         run: pnpm run build:vinext

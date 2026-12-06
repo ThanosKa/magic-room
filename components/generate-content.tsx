@@ -2,148 +2,94 @@
 
 import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useClerk } from "@clerk/nextjs";
 import { useUserStore } from "@/stores/user-store";
-import { useGenerationStore } from "@/stores/generation-store";
-import { AuthGuard } from "@/components/auth-guard";
+import { AuthGuard, AuthLoadingFallback } from "@/components/auth-guard";
 import { ControlPanel } from "@/components/generate/control-panel";
-import { PhotoPanel, type ToolState } from "@/components/generate/photo-panel";
+import { PhotoPanel } from "@/components/generate/photo-panel";
 import { QUALITY_NAMES } from "@/components/generate/option-pickers";
-import { QUALITY_OPTIONS, ROOM_TYPES, THEMES } from "@/lib/constants";
-import { requestDesign } from "@/lib/design-request";
-import { generateHref, readDesignSelection } from "@/lib/design-selection";
+import { TurnstileWidget } from "@/components/generate/turnstile-widget";
+import { ToolMessageView } from "@/components/generate/tool-messages";
 import {
-  MAX_PHOTO_FILE_SIZE,
-  prepareRoomPhoto,
-  type RoomPhoto,
-} from "@/lib/room-photo";
+  canGenerate,
+  generationStartedAt,
+  initialScreen,
+  isGenerating,
+  screenMessages,
+  toolStateOf,
+  transition,
+  type Effect,
+  type ScreenEvent,
+  type ScreenState,
+} from "@/components/generate/generate-screen";
+import {
+  GUEST_DESIGN_QUALITY,
+  QUALITY_OPTIONS,
+  ROOM_TYPES,
+  THEMES,
+} from "@/lib/constants";
+import { requestDesign } from "@/lib/design-request";
+import {
+  isGuestDesignOffered,
+  turnstileSiteKey,
+} from "@/lib/guest-design-config";
+import { useHydratedUser } from "@/hooks/use-hydrated-user";
+import { generateHref, readDesignSelection } from "@/lib/design-selection";
+import { MAX_PHOTO_FILE_SIZE, prepareRoomPhoto } from "@/lib/room-photo";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
-import {
-  DOWNLOAD_FAILED_MESSAGE,
-  messageFor,
-  NETWORK_MESSAGE,
-  notEnoughCreditsMessage,
-  PHOTO_MESSAGES,
-  ToolMessageView,
-  type ToolMessage,
-} from "@/components/generate/tool-messages";
-import type { IGenerationResult, Quality, RoomType, Theme } from "@/types";
 
 export function GenerateContent() {
-  return (
-    <AuthGuard>
-      <GenerateTool />
-    </AuthGuard>
-  );
-}
-
-type DesignOutcome = {
-  generation: IGenerationResult | null;
-  message: ToolMessage | null;
-  balanceRead: boolean;
-};
-
-async function runDesignRequest({
-  choices,
-  cost,
-  signedIn,
-  refreshUser,
-  signInAgain,
-}: {
-  choices: Parameters<typeof requestDesign>[0];
-  cost: number;
-  signedIn: boolean;
-  refreshUser: () => Promise<void>;
-  signInAgain: () => void;
-}): Promise<DesignOutcome> {
-  try {
-    const answer = await requestDesign(choices);
-
-    if (answer.kind === "design") {
-      return {
-        generation: {
-          id: answer.id,
-          status: "succeeded",
-          outputUrls: answer.outputUrls,
-        },
-        message: null,
-        balanceRead: false,
-      };
-    }
-    if (answer.kind === "not-enough-credits" && signedIn) {
-      await refreshUser();
-      const balanceCoversCost = useUserStore.getState().credits >= cost;
-      return {
-        generation: null,
-        message: balanceCoversCost
-          ? messageFor({ answer, cost, signInAgain })
-          : null,
-        balanceRead: true,
-      };
-    }
-    return {
-      generation: null,
-      message: messageFor({ answer, cost, signInAgain }),
-      balanceRead: false,
-    };
-  } catch {
-    return { generation: null, message: NETWORK_MESSAGE, balanceRead: false };
+  if (!isGuestDesignOffered()) {
+    return (
+      <AuthGuard>
+        <GenerateTool guest={false} />
+      </AuthGuard>
+    );
   }
+  return <GuestOrSignedInTool />;
 }
 
-function GenerateTool() {
-  const { user: clerkUser } = useUser();
-  const { signOut } = useClerk();
+function GuestOrSignedInTool() {
+  const { isLoaded, isSignedIn } = useHydratedUser();
+  if (!isLoaded) return <AuthLoadingFallback />;
+  return <GenerateTool guest={!isSignedIn} />;
+}
+
+function useGenerateScreen({
+  initial,
+  run,
+}: {
+  initial: () => ScreenState;
+  run: (effect: Effect, send: (event: ScreenEvent) => void) => void;
+}) {
+  const [state, setState] = useState(initial);
+  const latest = useRef(state);
+  const send = (event: ScreenEvent) => {
+    const step = transition(latest.current, event);
+    latest.current = step.state;
+    setState(step.state);
+    for (const effect of step.effects) run(effect, send);
+  };
+  return [state, send] as const;
+}
+
+type UserBalance = Pick<
+  ReturnType<typeof useUserStore.getState>,
+  "user" | "credits"
+>;
+
+function balanceOf({ user, credits }: UserBalance) {
+  return user === null ? null : credits;
+}
+
+function GenerateTool({ guest }: { guest: boolean }) {
+  const { signOut, openSignUp } = useClerk();
   const { user, credits, refreshUser } = useUserStore();
-  const { activeGeneration, setActiveGeneration } = useGenerationStore();
   const reducedMotion = usePrefersReducedMotion();
-
   const preselected = readDesignSelection(useSearchParams());
-
-  const [photo, setPhoto] = useState<RoomPhoto | null>(null);
-  const [roomType, setRoomType] = useState<RoomType>(
-    preselected.roomType ?? "living-room",
-  );
-  const [theme, setTheme] = useState<Theme>(preselected.theme ?? "modern");
-  const [quality, setQuality] = useState<Quality>("standard");
-  const [note, setNote] = useState("");
-  const [generationStartedAt, setGenerationStartedAt] = useState<number | null>(
-    null,
-  );
   const [fullscreen, setFullscreen] = useState(false);
-  const [message, setMessage] = useState<ToolMessage | null>(null);
   const photoRef = useRef<HTMLDivElement>(null);
-
-  const resultUrl =
-    activeGeneration?.status === "succeeded"
-      ? (activeGeneration.outputUrls?.[0] ?? null)
-      : null;
-  const isGenerating = generationStartedAt !== null;
-  const state: ToolState = !photo
-    ? "empty"
-    : isGenerating
-      ? "generating"
-      : resultUrl
-        ? "result"
-        : "ready";
-
-  const cost = QUALITY_OPTIONS[quality].credits;
-  const shortOfCredits = user !== null && credits < cost;
-  const canGenerate = photo !== null && !isGenerating && credits >= cost;
-
-  const choicesRef = useRef({ theme, roomType });
-  const chooseRoomType = (value: RoomType) => {
-    choicesRef.current.roomType = value;
-    setRoomType(value);
-  };
-  const chooseTheme = (value: Theme) => {
-    choicesRef.current.theme = value;
-    setTheme(value);
-  };
-  const signInAgain = () => {
-    void signOut({ redirectUrl: generateHref(choicesRef.current) });
-  };
 
   const showPhoto = () => {
     const el = photoRef.current;
@@ -154,43 +100,79 @@ function GenerateTool() {
     });
   };
 
+  const [screen, send] = useGenerateScreen({
+    initial: () =>
+      initialScreen({
+        roomType: preselected.roomType,
+        theme: preselected.theme,
+      }),
+    run: (effect, send) => {
+      switch (effect.kind) {
+        case "show-photo":
+          requestAnimationFrame(showPhoto);
+          return;
+        case "request-design":
+          void requestDesign(effect.choices).then((answer) =>
+            send({ kind: "answered", answer, at: Date.now() }),
+          );
+          return;
+        case "read-balance":
+          void refreshUser().then(() =>
+            send({
+              kind: "balance-read",
+              balance: balanceOf(useUserStore.getState()),
+            }),
+          );
+          return;
+        default: {
+          const _exhaustive: never = effect;
+          return _exhaustive;
+        }
+      }
+    },
+  });
+
+  const { photo, roomType, theme, quality, resultUrl } = screen;
+  const balance = balanceOf({ user, credits });
+  const state = toolStateOf(screen);
+  const generating = isGenerating(screen);
+  const viewer = guest ? "guest" : "member";
+  const choices = { theme, roomType };
+
+  const signInAgain = () => {
+    void signOut({ redirectUrl: generateHref(choices) });
+  };
+  const signUp = () => {
+    openSignUp({ fallbackRedirectUrl: generateHref(choices) });
+  };
+
+  const handleGenerate = () => {
+    send({
+      kind: "generate-pressed",
+      at: Date.now(),
+      viewer,
+      balance: balanceOf(useUserStore.getState()),
+    });
+  };
+
   const handleFile = async (file: File) => {
     if (file.size > MAX_PHOTO_FILE_SIZE) {
-      setMessage(PHOTO_MESSAGES.tooLarge);
+      send({ kind: "photo-rejected", problem: "tooLarge" });
       return;
     }
     try {
-      const prepared = await prepareRoomPhoto(file);
-      setActiveGeneration(null);
-      setPhoto(prepared);
-      setMessage(null);
+      send({ kind: "photo-chosen", photo: await prepareRoomPhoto(file) });
     } catch {
-      setMessage(PHOTO_MESSAGES.unreadable);
+      send({ kind: "photo-rejected", problem: "unreadable" });
     }
-  };
-
-  const handleGenerate = async () => {
-    if (!photo || isGenerating || credits < cost) return;
-
-    setMessage(null);
-    setGenerationStartedAt(Date.now());
-    requestAnimationFrame(showPhoto);
-
-    const outcome = await runDesignRequest({
-      choices: { photo: photo.dataUrl, roomType, theme, quality, note },
-      cost,
-      signedIn: Boolean(clerkUser?.id),
-      refreshUser,
-      signInAgain,
-    });
-    if (outcome.generation) setActiveGeneration(outcome.generation);
-    if (outcome.message) setMessage(outcome.message);
-    setGenerationStartedAt(null);
-    if (!outcome.balanceRead && clerkUser?.id) void refreshUser();
   };
 
   const handleDownload = async () => {
     if (!resultUrl) return;
+    if (guest) {
+      signUp();
+      return;
+    }
     try {
       const blob = await (await fetch(resultUrl)).blob();
       const blobUrl = URL.createObjectURL(blob);
@@ -202,7 +184,7 @@ function GenerateTool() {
       link.remove();
       URL.revokeObjectURL(blobUrl);
     } catch {
-      setMessage(DOWNLOAD_FAILED_MESSAGE);
+      send({ kind: "download-failed" });
     }
   };
 
@@ -220,7 +202,7 @@ function GenerateTool() {
         </h1>
         <p className="mt-2 hidden text-[15px] leading-snug tracking-[-0.01em] text-ink-2 sm:block">
           Upload a photo, pick a room type and a style, and get a new design in
-          about a minute.
+          about a minute.{guest && " Try one free, no account needed."}
         </p>
       </div>
 
@@ -237,16 +219,15 @@ function GenerateTool() {
             seconds: QUALITY_OPTIONS[quality].waitSeconds,
             text: QUALITY_OPTIONS[quality].waitText,
           }}
-          generationStartedAt={generationStartedAt}
+          generationStartedAt={generationStartedAt(screen)}
           fullscreen={fullscreen}
           onFullscreenChange={setFullscreen}
           onFile={(file) => void handleFile(file)}
           onReject={(reason) =>
-            setMessage(
-              reason === "too-many"
-                ? PHOTO_MESSAGES.tooMany
-                : PHOTO_MESSAGES.wrongType,
-            )
+            send({
+              kind: "photo-rejected",
+              problem: reason === "too-many" ? "tooMany" : "wrongType",
+            })
           }
           onDownload={() => void handleDownload()}
           className="flex-1"
@@ -255,33 +236,48 @@ function GenerateTool() {
 
       <ControlPanel
         roomType={roomType}
-        onRoomTypeChange={chooseRoomType}
-        theme={theme}
-        onThemeChange={chooseTheme}
-        quality={quality}
-        onQualityChange={setQuality}
-        note={note}
-        onNoteChange={setNote}
-        summary={`${ROOM_TYPES[roomType]} · ${THEMES[theme]} · ${QUALITY_NAMES[quality]}`}
-        generating={isGenerating}
-        hasResult={resultUrl !== null}
-        canGenerate={canGenerate}
-        onGenerate={() => void handleGenerate()}
-        className="lg:col-start-2 lg:row-start-2"
-        messages={
-          <>
-            {message && <ToolMessageView message={message} />}
-            {shortOfCredits && !isGenerating && (
-              <ToolMessageView
-                message={notEnoughCreditsMessage({
-                  qualityName: QUALITY_NAMES[quality],
-                  cost,
-                  balance: credits,
-                })}
-              />
-            )}
-          </>
+        onRoomTypeChange={(value) =>
+          send({ kind: "room-type-chosen", roomType: value })
         }
+        theme={theme}
+        onThemeChange={(value) => send({ kind: "theme-chosen", theme: value })}
+        quality={quality}
+        onQualityChange={(value) =>
+          send({ kind: "quality-chosen", quality: value })
+        }
+        note={screen.note}
+        onNoteChange={(value) => send({ kind: "note-changed", note: value })}
+        summary={`${ROOM_TYPES[roomType]} · ${THEMES[theme]} · ${QUALITY_NAMES[quality]}`}
+        generating={generating}
+        hasResult={resultUrl !== null}
+        canGenerate={canGenerate({ state: screen, viewer, balance })}
+        onGenerate={handleGenerate}
+        className="lg:col-start-2 lg:row-start-2"
+        priceLabel={
+          guest && quality === GUEST_DESIGN_QUALITY ? "Free" : undefined
+        }
+        verification={
+          guest && !screen.guestSpent ? (
+            <TurnstileWidget
+              key={screen.turnstileRound}
+              siteKey={turnstileSiteKey()}
+              onChange={(turnstile) =>
+                send({ kind: "turnstile-changed", turnstile })
+              }
+            />
+          ) : undefined
+        }
+        messages={screenMessages({
+          state: screen,
+          viewer,
+          balance,
+          signInAgain,
+          signUp,
+          useQuick: () =>
+            send({ kind: "quality-chosen", quality: GUEST_DESIGN_QUALITY }),
+        }).map(({ slot, message }) => (
+          <ToolMessageView key={slot} message={message} />
+        ))}
       />
     </div>
   );

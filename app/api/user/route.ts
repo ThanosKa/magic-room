@@ -1,28 +1,12 @@
-import { auth } from "@clerk/nextjs/server";
-import { ensureUserExists } from "@/lib/supabase";
+import { signedInUser } from "@/lib/user-account";
 import { logger } from "@/lib/logger";
 
 export async function GET() {
   try {
-    const { userId } = await auth();
+    const account = await signedInUser();
+    if (!account.ok) return account.response;
 
-    if (!userId) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    const user = await ensureUserExists(userId);
-
-    if (!user) {
-      return new Response(JSON.stringify({ error: "User not found" }), {
-        status: 404,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    return new Response(JSON.stringify({ user }), {
+    return new Response(JSON.stringify({ user: account.user }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });

@@ -88,6 +88,7 @@ export const TEST_USER = {
   credits: 10,
   name: null,
   profile_image_url: null,
+  welcome_email_sent_at: null,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };

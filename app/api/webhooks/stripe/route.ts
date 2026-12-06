@@ -1,6 +1,7 @@
 import { receiveStripeEvent } from "@/lib/webhook-intake";
 import { CREDIT_PACKAGES } from "@/lib/constants";
-import { ensureUserExists, getUserById } from "@/lib/supabase";
+import { getUserById } from "@/lib/supabase";
+import { ensureUser } from "@/lib/user-account";
 import { grantPurchase } from "@/lib/credit-ledger";
 import { isWebhookProcessed, markWebhookProcessed } from "@/lib/redis";
 import { logger } from "@/lib/logger";
@@ -25,7 +26,8 @@ async function resolveUser(identifier: string | undefined) {
     }
   }
 
-  return ensureUserExists(identifier);
+  const ensured = await ensureUser({ clerkUserId: identifier });
+  return ensured.kind === "no-clerk-person" ? null : ensured.user;
 }
 
 export async function POST(request: Request): Promise<Response> {

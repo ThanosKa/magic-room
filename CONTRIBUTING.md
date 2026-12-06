@@ -73,7 +73,7 @@ cp .env.example .env.local
 
 ### Database Setup
 
-Set up your local Supabase instance and run the migrations from `supabase/migrations/`.
+Start Docker, then run `supabase start`: it creates a local database from `supabase/migrations/`. See README, Run Locally, for the keys to copy into `.env.local`.
 
 ### Create a Branch
 
@@ -168,7 +168,8 @@ git commit -m "refactor: optimize image processing logic"
 
 ### State Management
 
-- **Zustand**: Use for global state (user credits, generation status)
+- **Zustand**: Use for global state (the User and Balance)
+- **Screen state with rules**: a pure `transition(state, event)` module that returns the next state and its side effects, like `components/generate/generate-screen.ts`
 - **Server state**: Use Supabase for persistent data
 - **Local state**: Use React hooks for component-specific state
 

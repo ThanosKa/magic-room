@@ -7,11 +7,7 @@ import {
   softwareApplicationSchema,
 } from "@/lib/seo/schema";
 import { SITE_URL } from "@/lib/seo/config";
-import {
-  COMPETITORS,
-  getCompetitorBySlug,
-  hasVsPage,
-} from "@/lib/seo/competitor-data";
+import { COMPETITORS, hasVsPage } from "@/lib/seo/competitor-data";
 import { ArrowUpRight } from "lucide-react";
 import { CtaSection } from "@/components/seo/cta-section";
 import { PageTransition } from "@/components/page-transition";
@@ -178,7 +174,7 @@ export default function AlternativesHubPage() {
                 },
                 {
                   title: "They realised the photos are stored",
-                  body: "A photo of your living room shows your possessions, your layout, and often your family. DecorAI and Reimagine Home say they keep uploads while your account is active; Interior AI says it stores photos and only you can access them, with no retention period; RoomGPT has no privacy policy page at all (checked November 2026). Almost nobody reads these before uploading.",
+                  body: "A photo of your living room shows your possessions, your layout, and often your family. DecorAI and Reimagine Home say they keep uploads while your account is active; Interior AI says it stores photos and only you can access them, with no retention period; RoomGPT has no privacy policy page at all (checked December 2026). Almost nobody reads these before uploading.",
                 },
                 {
                   title: "The free tier ran out mid-evaluation",
@@ -290,59 +286,24 @@ export default function AlternativesHubPage() {
                   "Homeowners redesigning in bursts; anyone who cares where their room photo goes",
                 ],
               },
-              ...[
-                {
-                  slug: "roomgpt",
-                  model:
-                    "Not stated; the open-source original ran ControlNet, a diffusion model",
-                  best: "A quick free look at what a style could do, with no account setup",
-                },
-                {
-                  slug: "interior-ai",
-                  model:
-                    'Flux on the Pro plan, "Hyper Realism" on higher plans',
-                  best: "Browsing an established catalogue of generated examples for inspiration",
-                },
-                {
-                  slug: "decorai",
-                  model:
-                    "Multiple modes including virtual staging output types",
-                  best: "Property professionals who need staging-specific output formats",
-                },
-                {
-                  slug: "reimaginehome",
-                  model:
-                    "Multiple rendering modes across interior, exterior and landscape",
-                  best: "Anyone who needs gardens, facades or exteriors as well as rooms",
-                },
-                {
-                  slug: "genroom",
-                  model:
-                    "Not named on genroom.io; brush edits, floor-plan rooms and 3D walkthroughs",
-                  best: "Projects that need facade, yard or floor-plan design and edits on top of the redesign",
-                },
-              ].flatMap((row) => {
-                const c = getCompetitorBySlug(row.slug);
-                if (!c) return [];
-                return [
-                  {
-                    key: row.slug,
-                    cells: [
-                      <Link
-                        key="name"
-                        href={`/alternatives/${c.slug}`}
-                        className={LINK_CLASS}
-                      >
-                        {c.name} alternative
-                      </Link>,
-                      row.model,
-                      c.pricingModel.billing,
-                      c.pricingModel.creditsExpire,
-                      row.best,
-                    ],
-                  },
-                ];
-              }),
+              ...COMPETITORS.toSorted(
+                (a, b) => a.alternativesRow.order - b.alternativesRow.order,
+              ).map((c) => ({
+                key: c.slug,
+                cells: [
+                  <Link
+                    key="name"
+                    href={`/alternatives/${c.slug}`}
+                    className={LINK_CLASS}
+                  >
+                    {c.name} alternative
+                  </Link>,
+                  c.alternativesRow.model,
+                  c.pricingModel.billing,
+                  c.pricingModel.creditsExpire,
+                  c.alternativesRow.bestFor,
+                ],
+              })),
             ]}
           />
         </Section>
@@ -443,7 +404,7 @@ export default function AlternativesHubPage() {
               },
               {
                 who: "You just want a free look at one room",
-                pick: "RoomGPT's free tier, or Magic Room's free credit — both let you see output without paying. The difference is what happens next: Magic Room's step-up is €9.99 once, not a recurring plan.",
+                pick: "Magic Room's free credit lets you see a full redesign of your own room without paying. Reimagine Home and GenRoom also give new users free designs. Magic Room's step-up is €9.99 once, not a recurring plan.",
               },
               {
                 who: "Photo privacy is your deciding factor",
@@ -472,7 +433,7 @@ export default function AlternativesHubPage() {
                 },
                 {
                   q: "Is there a free RoomGPT alternative?",
-                  a: "Every tool here has some free access. Magic Room gives 1 free credit on signup with no card, and one credit produces a full redesign, so you see real output on your own room before paying. The meaningful difference is the step up afterwards: Magic Room's is €9.99 once for 20 credits, where most competitors move you onto a recurring plan.",
+                  a: "Yes. Magic Room gives 1 free credit on signup with no card, and one credit produces a full redesign, so you see real output on your own room before paying. Reimagine Home gives new users 5 free designs and GenRoom gives 6 credits at sign-up; DecorAI's trial asks for a card, and Interior AI and RoomGPT state no free offer on their pricing pages (as of December 2026). The step up afterwards differs: Magic Room's is €9.99 once for 20 credits.",
                 },
                 {
                   q: "Why do AI room redesigns not look like my actual room?",
@@ -480,7 +441,7 @@ export default function AlternativesHubPage() {
                 },
                 {
                   q: "Do these tools store my room photos?",
-                  a: "Most do. DecorAI and Reimagine Home keep uploads while your account is active, and Reimagine Home may use them to train its own models unless you opt out; Interior AI stores photos, says only you can access them, and gives no retention period; RoomGPT publishes no policy (checked November 2026). Magic Room processes images in memory for the duration of the request only — nothing is written to storage and nothing is used for training. Check each tool's policy directly before uploading photos of a home you live in.",
+                  a: "Most do. DecorAI and Reimagine Home keep uploads while your account is active, and Reimagine Home may use them to train its own models unless you opt out; Interior AI stores photos, says only you can access them, and gives no retention period; RoomGPT publishes no policy (checked December 2026). Magic Room processes images in memory for the duration of the request only — nothing is written to storage and nothing is used for training. Check each tool's policy directly before uploading photos of a home you live in.",
                 },
                 {
                   q: "Which AI interior design tool is cheapest?",

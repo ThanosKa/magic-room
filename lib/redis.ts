@@ -1,5 +1,10 @@
 import { Redis } from "@upstash/redis";
-import { RATE_LIMIT, RATE_LIMIT_WINDOW } from "@/lib/constants";
+import {
+  GUEST_DESIGN_WINDOW,
+  GUEST_DESIGNS_PER_DAY,
+  RATE_LIMIT,
+  RATE_LIMIT_WINDOW,
+} from "@/lib/constants";
 import { logger } from "@/lib/logger";
 
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
@@ -120,6 +125,58 @@ export async function getRateLimitStatus(userId: string) {
   } catch (error) {
     logger.error({ err: error }, "Error getting rate limit status");
     return null;
+  }
+}
+
+export type GuestDesignSlot = { visitorKey: string; day: string };
+
+export type GuestDesignClaim =
+  | { kind: "claimed" }
+  | { kind: "used" }
+  | { kind: "closed" };
+
+function guestVisitorKey(visitorKey: string): string {
+  return `guest-design:visitor:${visitorKey}`;
+}
+
+function guestDayKey(day: string): string {
+  return `guest-design:day:${day}`;
+}
+
+export async function claimGuestDesign({
+  visitorKey,
+  day,
+}: GuestDesignSlot): Promise<GuestDesignClaim> {
+  const visitor = guestVisitorKey(visitorKey);
+  const taken = await redis.set(visitor, "1", {
+    nx: true,
+    ex: GUEST_DESIGN_WINDOW,
+  });
+  if (taken === null) return { kind: "used" };
+
+  const dayKey = guestDayKey(day);
+  const count = await redis.incr(dayKey);
+  if (count === 1) await redis.expire(dayKey, 2 * GUEST_DESIGN_WINDOW);
+  if (count > GUEST_DESIGNS_PER_DAY) {
+    await redis.decr(dayKey);
+    await redis.del(visitor);
+    return { kind: "closed" };
+  }
+  return { kind: "claimed" };
+}
+
+export async function releaseGuestDesign({
+  visitorKey,
+  day,
+}: GuestDesignSlot): Promise<void> {
+  try {
+    await redis.del(guestVisitorKey(visitorKey));
+    await redis.decr(guestDayKey(day));
+  } catch (error) {
+    logger.error(
+      { err: error, visitorKey },
+      "Redis error returning a guest design",
+    );
   }
 }
 

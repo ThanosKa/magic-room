@@ -4,8 +4,20 @@ import * as supabaseLib from "@/lib/supabase";
 import * as redisLib from "@/lib/redis";
 import * as openrouterLib from "@/lib/openrouter";
 import { auth } from "@clerk/nextjs/server";
+import type { CreditStore } from "@/lib/credit-ledger";
 
 type AuthResult = Awaited<ReturnType<typeof auth>>;
+
+const creditStore = vi.hoisted(() => ({
+  charge: vi.fn<CreditStore["charge"]>(),
+  refund: vi.fn<CreditStore["refund"]>(),
+  grantPurchase: vi.fn<CreditStore["grantPurchase"]>(),
+}));
+
+vi.mock("@/lib/credit-ledger", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/credit-ledger")>();
+  return { ...actual, ...actual.createCreditLedger(creditStore) };
+});
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
@@ -15,10 +27,7 @@ vi.mock("@/lib/supabase", async () => {
   const actual = await vi.importActual("@/lib/supabase");
   return {
     ...actual,
-    ensureUserExists: vi.fn(),
-    deductCreditsWithUsage: vi.fn(),
-    createTransaction: vi.fn(),
-    addCredits: vi.fn(),
+    getUserByClerkId: vi.fn(),
   };
 });
 
@@ -53,6 +62,7 @@ const TEST_USER = {
   credits: 10,
   name: null,
   profile_image_url: null,
+  welcome_email_sent_at: null,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
@@ -105,8 +115,8 @@ describe("Generate Route - all 14 styles and 14 room types", () => {
       remaining: 99,
       resetAt: Date.now() + 3600000,
     });
-    vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
-    vi.mocked(supabaseLib.deductCreditsWithUsage).mockResolvedValue(true);
+    vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
+    creditStore.charge.mockResolvedValue(true);
     vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
       success: true,
       images: ["data:image/png;base64,result"],
@@ -161,7 +171,7 @@ describe("Generate Route - all 14 styles and 14 room types", () => {
 
       expect(response.status).toBe(400);
       expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
-      expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
+      expect(creditStore.charge).not.toHaveBeenCalled();
     },
   );
 
@@ -174,7 +184,7 @@ describe("Generate Route - all 14 styles and 14 room types", () => {
 
       expect(response.status).toBe(400);
       expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
-      expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
+      expect(creditStore.charge).not.toHaveBeenCalled();
     },
   );
 });

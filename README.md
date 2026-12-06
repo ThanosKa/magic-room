@@ -161,16 +161,12 @@ cp .env.example .env.local
 # OpenRouter: OPENROUTER_API_KEY
 # Upstash Redis: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
 # App: NEXT_PUBLIC_APP_URL
+# Optional, guest design: NEXT_PUBLIC_TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY (off unless both are set)
 ```
 
 ### Database Setup
 
-Run the Supabase migrations:
-
-```bash
-# Apply migrations from supabase/migrations/
-# Or run the SQL files in order through your Supabase dashboard
-```
+A hosted Supabase project needs the files in `supabase/migrations/` applied in order. The deploy workflow does that for production (see [Deploy to Cloudflare Workers](#deploy-to-cloudflare-workers)).
 
 ### Run Locally
 
@@ -178,6 +174,8 @@ Run the Supabase migrations:
 pnpm dev
 # Visit http://localhost:3000
 ```
+
+For a local database, start Docker, then run `supabase start` (the [Supabase CLI](https://supabase.com/docs/guides/cli)). It applies every migration and prints the API URL (`http://127.0.0.1:54421`) and the service-role key: put them in `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The ports start at 54421 so another local Supabase project on the default ports can run beside it. `supabase db reset` rebuilds the database from the migrations, and `supabase stop` shuts it down.
 
 To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on port 3001), or `pnpm build:vinext` then `pnpm start:vinext` (a local Workers preview of the production build; use this one for pages that need sign-in). Set `CLOUDFLARE_VITE_FORCE_LOCAL=true` so neither touches the Cloudflare account. Deploying is only the two commands under [Deploy to Cloudflare Workers](#deploy-to-cloudflare-workers).
 
@@ -187,12 +185,13 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 - `pnpm format` — format with oxfmt; `pnpm format:check` only checks
 - `pnpm typecheck` — TypeScript compilation check
 - `pnpm test` — Run the Vitest suite once (`pnpm test:watch` for watch mode)
+- `pnpm test:db` — Run the Credit ledger contract on the local Supabase stack (`supabase start`); not part of `pnpm check`, and skipped when no local stack is running
 - `pnpm check` — lint, format check, typecheck and tests in one go; the pre-push hook (`.githooks/pre-push`) runs it before every push, and `pnpm install` turns the hook on
 - `pnpm test:coverage` — Run tests with coverage report
 
 ## Usage
 
-1. Sign up or sign in with Clerk authentication
+1. Sign up or sign in with Clerk authentication (with the Turnstile keys set, a signed-out visitor can make one free Quick design first)
 2. Upload a photo of your room via drag-and-drop
 3. Select your room type and preferred design theme
 4. Optionally add custom design instructions
@@ -217,7 +216,7 @@ magic-room/
 │   ├── openrouter.ts     # AI model integration
 │   ├── stripe.ts         # Payment processing
 │   └── supabase.ts       # Database client
-├── stores/               # Zustand state management
+├── stores/               # Zustand store for the User and Balance
 ├── supabase/             # Database migrations and seed data
 ├── tests/                # Test files
 └── .github/              # GitHub configuration
@@ -231,7 +230,7 @@ magic-room/
 - **AI Processing**: Synchronous OpenRouter API calls with Google Gemini and OpenAI image models
 - **Privacy**: Images processed in-memory only, no persistent storage
 - **Rate Limiting**: Upstash Redis for abuse prevention (100 generations/hour per user)
-- **State Management**: Zustand for client-side state (credits, generation status)
+- **State Management**: Zustand for the User and Balance; the generate screen's state is a pure transition module (`components/generate/generate-screen.ts`)
 - **Validation**: Zod schemas for type-safe API validation
 - **Logging**: Structured logging with Pino
 
@@ -245,7 +244,7 @@ Magic Room runs on Cloudflare Workers through [vinext](https://github.com/cloudf
 2. Build with `pnpm build:vinext`, which reads the `NEXT_PUBLIC_*` values. It stops if `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_URL` is missing, or if the app URL is not `https://`
 3. Put the other values in a JSON file outside the repo, then deploy with `pnpm exec cf deploy --prebuilt --secrets-file <file>`. Later deploys keep them, so the flag is only needed when a value changes
 
-Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys on every push to `main`, without running the checks again. If `supabase/migrations/` changed it stops: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
+Merging to `main` updates the Worker: `.github/workflows/deploy.yml` builds and deploys on every push to `main`, without running the checks again. When the `SUPABASE_DB_URL` secret (production, session pooler) is set, it applies new migrations with `supabase db push` before the build. Without it, it stops if `supabase/migrations/` changed: apply the migration, then press Run workflow in the Actions tab. To deploy by hand, run `pnpm build:vinext`, then `pnpm exec cf deploy --prebuilt`, on Node 26 (`.nvmrc`).
 
 ### Error tracking
 

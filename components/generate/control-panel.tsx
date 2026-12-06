@@ -39,6 +39,8 @@ type ControlPanelProps = {
   canGenerate: boolean;
   onGenerate: () => void;
   messages: React.ReactNode;
+  priceLabel?: string;
+  verification?: React.ReactNode;
   className?: string;
 };
 
@@ -92,6 +94,8 @@ export function ControlPanel({
   canGenerate,
   onGenerate,
   messages,
+  priceLabel,
+  verification,
   className,
 }: ControlPanelProps) {
   const [expanded, setExpandedState] = useState(false);
@@ -343,6 +347,8 @@ export function ControlPanel({
             {messages}
           </output>
 
+          {verification}
+
           <Button
             size="lg"
             onClick={generate}
@@ -362,7 +368,7 @@ export function ControlPanel({
               <>
                 {hasResult ? "Regenerate" : "Generate"}
                 <span className="rounded-full bg-cream/15 px-2 py-0.5 text-[12px] font-medium tabular-nums">
-                  {formatCredits(cost)}
+                  {priceLabel ?? formatCredits(cost)}
                 </span>
               </>
             )}
