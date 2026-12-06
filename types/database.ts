@@ -44,6 +44,20 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      create_user_if_absent: {
+        Args: {
+          p_clerk_user_id: string;
+          p_email: string;
+          p_name: string | null;
+          p_profile_image_url: string | null;
+          p_credits: number;
+        };
+        Returns: IUser[];
+      };
+      claim_welcome_email: {
+        Args: { p_user_id: string };
+        Returns: boolean;
+      };
       charge_design: {
         Args: { p_user_id: string; p_amount: number; p_design_id: string };
         Returns: boolean;

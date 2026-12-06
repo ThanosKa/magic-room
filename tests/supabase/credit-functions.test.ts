@@ -348,6 +348,8 @@ describe("execute rights", () => {
     "deduct_credits_with_usage(uuid, integer)",
     "charge_design(uuid, integer, text)",
     "refund_design(uuid, integer, text)",
+    "create_user_if_absent(text, text, text, text, integer)",
+    "claim_welcome_email(uuid)",
   ];
 
   it.each(signatures)(
