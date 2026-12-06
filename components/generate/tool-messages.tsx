@@ -105,11 +105,13 @@ export const GUEST_CHECK_FAILED_MESSAGE: ToolMessage = {
 export function messageFor({
   answer,
   cost,
+  now,
   signInAgain,
   guest,
 }: {
   answer: DesignAnswer;
   cost: number;
+  now: number;
   signInAgain: () => void;
   guest?: { signUp: () => void };
 }): ToolMessage | null {
@@ -164,7 +166,7 @@ export function messageFor({
     case "too-many": {
       const minutes =
         answer.resetAt !== undefined
-          ? Math.ceil((answer.resetAt - Date.now()) / 60_000)
+          ? Math.ceil((answer.resetAt - now) / 60_000)
           : 0;
       return {
         tone: "error",

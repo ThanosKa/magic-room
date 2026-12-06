@@ -1,12 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   messageFor,
   NETWORK_MESSAGE,
 } from "@/components/generate/tool-messages";
 
-const ctx = { cost: 2, signInAgain: vi.fn() };
-
-afterEach(() => vi.useRealTimers());
+const ctx = { cost: 2, now: 0, signInAgain: vi.fn() };
 
 describe("messageFor", () => {
   it("says nothing for a delivered design", () => {
@@ -35,8 +33,6 @@ describe("messageFor", () => {
   });
 
   it("tells the minutes until the limit resets, or to wait a minute", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(0);
     expect(
       messageFor({ answer: { kind: "too-many", resetAt: 5 * 60_000 }, ...ctx })
         ?.text,

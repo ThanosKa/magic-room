@@ -3,7 +3,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GenerateContent } from "@/components/generate-content";
 import { useUserStore } from "@/stores/user-store";
-import { useGenerationStore } from "@/stores/generation-store";
 import { responseFor, type GenerateOutcome } from "@/lib/generate-response";
 
 const openSignUp = vi.fn();
@@ -147,8 +146,7 @@ beforeEach(() => {
   URL.createObjectURL = () => "blob:room";
   URL.revokeObjectURL = () => {};
   openSignUp.mockReset();
-  useUserStore.getState().reset();
-  useGenerationStore.getState().reset();
+  useUserStore.setState({ user: null, credits: 0 });
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
