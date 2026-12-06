@@ -109,6 +109,49 @@
       "rules": {
         "typescript/no-explicit-any": "off"
       }
+    },
+    {
+      "files": ["**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@/lib/supabase",
+                "importNames": ["getUserByClerkId"],
+                "message": "Get the User through `signedInUser` or `ensureUser` (`@/lib/user-account`): a lookup alone leaves a new User stuck on \"User not found\" when the Clerk webhook has not arrived."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Import with `@/` instead of `../`, so the import survives a move."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "lib/user-account.ts",
+        "app/api/webhooks/clerk/route.ts",
+        "tests/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "Import with `@/` instead of `../`, so the import survives a move."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
