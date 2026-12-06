@@ -144,7 +144,7 @@ export const RATE_LIMIT_WINDOW = 3600;
 
 export const GUEST_DESIGN_QUALITY = "standard" satisfies Quality;
 export const GUEST_DESIGN_WINDOW = 24 * 60 * 60;
-export const GUEST_DESIGNS_PER_DAY = 100;
+export const GUEST_DESIGNS_PER_DAY = 30;
 
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 export const ACCEPTED_IMAGE_FORMATS = ["image/jpeg", "image/png", "image/webp"];
