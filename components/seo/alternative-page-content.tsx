@@ -69,10 +69,9 @@ export function AlternativePageContent({
           <p className={`${LEAD_CLASS} mt-8`}>
             Magic Room is the closest {competitor.name} alternative for anyone
             who wants the same upload-a-photo workflow without the trade-offs.
-            It runs Google Gemini and OpenAI image models so your room&apos;s
-            actual layout survives the redesign, never stores your uploaded
-            photo, and costs €9.99 one-time for 20 credits instead of a
-            subscription.
+            It runs Google Gemini and OpenAI image models that start from your
+            photo, does not save your uploaded photo, and costs €9.99 one-time
+            for 20 credits that never expire.
           </p>
           <p className={`${BODY_CLASS} mt-5`}>
             {competitor.description} Below is how the two tools compare on AI

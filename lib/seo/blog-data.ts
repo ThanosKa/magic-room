@@ -1182,7 +1182,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       "RoomGPT, Interior AI and Reimagine Home compared on AI model, photo retention and real cost — by someone who built one of them. No affiliate links.",
     authorName: "Thanos Kazakis",
     publishedDate: "2026-02-15",
-    updatedDate: "2026-11-11",
+    updatedDate: "2026-12-06",
     readingTime: 8,
     keywords: [
       "best AI interior design tools 2026",
@@ -1243,7 +1243,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         type: "paragraph",
         content:
-          "RoomGPT was one of the first AI interior design tools to gain mainstream attention. It began as an open-source project that ran ControlNet, a diffusion model (github.com/Nutlope/roomGPT); the paid version at roomgpt.io does not say which model it uses now. It sells credits, but its buy-credits page lists no prices, and the site has no privacy policy page saying what happens to uploaded photos (checked November 2026).",
+          "RoomGPT was one of the first AI interior design tools to gain mainstream attention. It began as an open-source project that ran ControlNet, a diffusion model (github.com/Nutlope/roomGPT); the paid version at roomgpt.io does not say which model it uses now. It sells one-time credits with no subscription, and unused credits stay valid indefinitely (roomgpt.io/fulfillment, checked December 2026), but the site has no privacy policy page saying what happens to uploaded photos.",
       },
       {
         type: "h3",
@@ -1278,8 +1278,8 @@ export const BLOG_POSTS: IBlogPost[] = [
             "RoomGPT",
             "Not stated (open-source original: ControlNet)",
             "No privacy policy page found",
-            "Credits; prices not listed",
-            "Limited free tier",
+            "One-time credits, no subscription; credits never expire",
+            "None stated",
           ],
           [
             "Interior AI",

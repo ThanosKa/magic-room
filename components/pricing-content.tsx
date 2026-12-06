@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SignUpButton } from "@clerk/nextjs";
 import { Check } from "lucide-react";
@@ -8,9 +9,11 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { CheckoutReturnNotice } from "@/components/checkout-return-notice";
+import { LINK_CLASS } from "@/components/seo/comparison-layout";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
 import { CREDIT_PACKAGES as PACKS, QUALITY_OPTIONS } from "@/lib/constants";
 import { cn, formatCredits } from "@/lib/utils";
+import type { IPricingComparisonRow } from "@/lib/seo/competitor-data";
 
 type Pack = (typeof PACKS)[number];
 type PackOf<Id extends Pack["id"]> = Extract<Pack, { id: Id }>;
@@ -35,6 +38,14 @@ const STARTER = summary(starterPack);
 const GROWTH = summary(growthPack);
 const PREMIUM = summary(premiumPack);
 const TIERS = Object.values(QUALITY_OPTIONS);
+const QUICK = QUALITY_OPTIONS.standard;
+const PRO = QUALITY_OPTIONS.premium;
+const ULTRA = QUALITY_OPTIONS.ultra;
+
+function listNames(names: string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
 
 const CREDIT_PACKAGES = [
   {
@@ -136,12 +147,16 @@ const FAQS = [
     a: "No. Magic Room has no subscription of any kind — checkout creates a one-time payment, so there is no recurring charge and nothing to cancel. You buy credits when you need them and they stay on your account.",
   },
   {
+    q: "How much does AI interior design cost?",
+    a: `On Magic Room, one design costs ${PREMIUM.perCredit} to ${STARTER.perCredit} for ${QUICK.name} (${formatCredits(QUICK.credits)}), twice that for ${PRO.name} and three times for ${ULTRA.name}, depending on the pack you buy. Subscription tools charge a fee every month or year instead, whether you design or not: Reimagine Home costs $14 to $99 a month and DecorAI $24 a month (their pricing pages, as of December 2026). The table above shows how each tool bills.`,
+  },
+  {
     q: "Can you use the designs commercially?",
     a: "Yes. Every design carries full commercial rights, including the one from your free credit — real estate listing photos, client presentations, Airbnb listing imagery, and renovation decks are all permitted.",
   },
   {
     q: "What happens to your photo when you generate a design?",
-    a: "Nothing is kept. Your room photo is processed in memory for the length of the request and then discarded — it is never written to a storage bucket, never saved to a database, and never used to train an AI model.",
+    a: "Magic Room does not save your photo. It is processed in memory for the length of the request; to make the design it goes through OpenRouter to Google or OpenAI, under their terms. No copy is written to a storage bucket or a database.",
   },
   {
     q: "What if a generation fails?",
@@ -175,7 +190,11 @@ async function startCheckout(packageId: string) {
   }
 }
 
-export function PricingContent() {
+export function PricingContent({
+  comparison,
+}: {
+  comparison: IPricingComparisonRow[];
+}) {
   const { user: clerkUser, isLoaded } = useHydratedUser();
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
@@ -399,27 +418,78 @@ export function PricingContent() {
         </div>
       </section>
 
-      <section className="mx-3 mt-24 rounded-3xl bg-night text-cream sm:mx-4 sm:rounded-4xl md:mt-36">
-        <div className="container-page py-16 sm:py-20 md:py-28">
-          <h2 className={cn(H2, "max-w-[18ch]")}>
-            How does Magic Room pricing compare to other AI interior design
-            tools?
-          </h2>
-          <div className="mt-8 grid gap-6 md:mt-12 md:grid-cols-12">
-            <p className="text-[16px] leading-[1.65] text-cream-2 sm:text-[17px] md:col-span-7">
-              Magic Room is the only widely used AI room redesign tool that
-              sells non-expiring one-time credits. RoomGPT, Interior AI,
-              Reimagine Home, and DecorAI all require a subscription for full
-              access, and Reimagine Home resets unused credits every month.
-              Traditional virtual staging services charge €75–150 per room with
-              a 24–72 hour turnaround, against {PREMIUM.perCredit}–
-              {STARTER.perCredit} for a Quick design in under a minute here.
-            </p>
-            <p className="text-sm leading-[1.6] text-cream-2 md:col-span-4 md:col-start-9 md:self-end">
-              Competitor plans change often — check each vendor&apos;s own
-              pricing page for their current figures.
-            </p>
-          </div>
+      <section className="container-page mt-24 md:mt-36">
+        <h2 className={cn(H2, "max-w-[22ch]")}>
+          AI interior design without a subscription
+        </h2>
+        <p className="mt-6 max-w-[44rem] text-[16px] leading-[1.6] text-ink-2 sm:text-[17px]">
+          Magic Room sells one-time credit packs with no subscription, and so do{" "}
+          {listNames(
+            comparison.filter((c) => c.kind === "one-time").map((c) => c.name),
+          )}
+          .{" "}
+          {listNames(
+            comparison
+              .filter((c) => c.kind === "subscription")
+              .map((c) => c.name),
+          )}{" "}
+          are subscriptions: you pay every month or year whether you design or
+          not. Here is how each tool bills and whether its credits expire, taken
+          from its own pricing page; each row says when we read it.
+        </p>
+        <div className="mt-10 overflow-x-auto rounded-xl border border-line">
+          <table className="w-full min-w-[40rem] text-left text-[14px] leading-relaxed sm:text-[14.5px]">
+            <thead>
+              <tr className="border-b border-line bg-paper-2 text-[11px] uppercase tracking-[0.14em] text-ink-3">
+                <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                  Tool
+                </th>
+                <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                  How you pay
+                </th>
+                <th className="px-3 py-3.5 align-bottom font-medium sm:px-5">
+                  Do credits expire?
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-line">
+                <td className="px-3 py-4 align-top font-medium sm:px-5">
+                  Magic Room
+                </td>
+                <td className="px-3 py-4 align-top text-ink-2 sm:px-5">
+                  One-time packs, no subscription: €9.99 for {STARTER.credits},
+                  €19.99 for {GROWTH.credits} or €29.99 for {PREMIUM.credits}{" "}
+                  credits. A {QUICK.name} design uses{" "}
+                  {formatCredits(QUICK.credits)}.
+                </td>
+                <td className="px-3 py-4 align-top text-ink-2 sm:px-5">
+                  No. Credits stay on your balance until you use them.
+                </td>
+              </tr>
+              {comparison.map((row) => (
+                <tr
+                  key={row.slug}
+                  className="border-b border-line last:border-b-0"
+                >
+                  <td className="px-3 py-4 align-top font-medium sm:px-5">
+                    <Link
+                      href={`/alternatives/${row.slug}`}
+                      className={LINK_CLASS}
+                    >
+                      {row.name}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-4 align-top text-ink-2 sm:px-5">
+                    {row.billing}
+                  </td>
+                  <td className="px-3 py-4 align-top text-ink-2 sm:px-5">
+                    {row.creditsExpire}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
