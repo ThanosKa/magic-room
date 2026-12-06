@@ -2,7 +2,7 @@ name: Deploy
 
 # Puts main on the Cloudflare Worker on every push to main. Checks ran on the PR into main (ci.yml).
 # "Run workflow" in the Actions tab deploys main by hand and skips the database check.
-# With the Supabase secrets set, both triggers apply pending migrations before the build.
+# With SUPABASE_DB_URL set, both triggers apply pending migrations before the build.
 on:
   push:
     branches: [main]
@@ -36,10 +36,8 @@ jobs:
       # Turns on error tracking (lib/error-tracking.ts) and tags events with the deployed commit.
       NEXT_PUBLIC_ERROR_TRACKING_ENV: production
       NEXT_PUBLIC_ERROR_TRACKING_RELEASE: ${{ github.sha }}
-      # With all three set, the deploy applies supabase/migrations/ itself. Without them it stops on a changed migration.
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      # With it set, the deploy applies supabase/migrations/ itself. Without it the deploy stops on a changed migration.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
 
     steps:
       - name: Checkout code
@@ -51,13 +49,13 @@ jobs:
       - name: Choose how migrations are applied
         id: db
         run: |
-          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
+          if [ -n "$SUPABASE_DB_URL" ]; then
             echo "apply=true" >> "$GITHUB_OUTPUT"
           else
             echo "apply=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Without the Supabase secrets, migrations are applied by hand.
+      # Without SUPABASE_DB_URL, migrations are applied by hand.
       # Compares with the last successful deploy, so it keeps stopping until a manual run.
       - name: Stop if a database migration is waiting
         if: ${{ github.event_name == 'push' && steps.db.outputs.apply != 'true' }}
@@ -90,20 +88,18 @@ jobs:
         with:
           version: 2.40.7
 
-      # Stops if the remote history is empty: every migration applied by hand (001-006, and
-      # any later one applied before the secrets existed) must be marked with
+      # Stops if the remote history is empty: a migration applied by hand must be marked with
       # `supabase migration repair --status applied` first, or it would run again.
       - name: Apply database migrations
         if: ${{ steps.db.outputs.apply == 'true' }}
         run: |
-          supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          pending=$(supabase db push --dry-run 2>&1)
+          pending=$(supabase db push --dry-run --db-url "$SUPABASE_DB_URL" 2>&1)
           echo "$pending"
           if grep -q '001_initial_schema' <<<"$pending"; then
-            echo "::error::The remote migration history is empty. Run supabase migration repair --status applied with every migration already applied by hand (001 to 006, and any later one applied by hand), then deploy again."
+            echo "::error::The remote migration history is empty. Run supabase migration repair --status applied with every migration already applied by hand, then deploy again."
             exit 1
           fi
-          supabase db push
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
 
       - name: Build for Workers
         run: pnpm run build:vinext
