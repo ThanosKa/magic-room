@@ -32,23 +32,6 @@ export type Theme =
 
 export type Quality = "standard" | "premium" | "ultra";
 
-export type IDesignOptions = {
-  roomType: RoomType;
-  theme: Theme;
-  quality: Quality;
-  customPrompt?: string;
-  imageUrl: string;
-};
-
-export type IGenerationResult = {
-  id: string;
-  status: "starting" | "processing" | "succeeded" | "failed" | "canceled";
-  outputUrls?: string[];
-  error?: string;
-  createdAt?: string;
-  completedAt?: string;
-};
-
 export type IUser = {
   id: string;
   clerk_user_id: string;
@@ -78,14 +61,6 @@ export type ICreditPackage = {
   priceCents: number;
   stripePriceId: string;
   active: boolean;
-};
-
-export type IGenerateRequest = {
-  imageUrl: string;
-  roomType: RoomType;
-  theme: Theme;
-  quality?: Quality;
-  customPrompt?: string;
 };
 
 export type ICheckoutResponse = {

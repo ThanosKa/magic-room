@@ -22,15 +22,7 @@ type UserStore = {
   isLoading: boolean;
   error: string | null;
 
-  setUser: (user: IUser | null) => void;
-  setCredits: (credits: number) => void;
-  setIsLoading: (loading: boolean) => void;
-  setError: (error: string | null) => void;
-
   refreshUser: () => Promise<void>;
-  deductCredit: () => void;
-  addCredits: (amount: number) => void;
-  reset: () => void;
 };
 
 export const useUserStore = create<UserStore>((set) => ({
@@ -38,11 +30,6 @@ export const useUserStore = create<UserStore>((set) => ({
   credits: 0,
   isLoading: false,
   error: null,
-
-  setUser: (user) => set({ user }),
-  setCredits: (credits) => set({ credits }),
-  setIsLoading: (loading) => set({ isLoading: loading }),
-  setError: (error) => set({ error }),
 
   refreshUser: async () => {
     set({ isLoading: true, error: null });
@@ -64,26 +51,5 @@ export const useUserStore = create<UserStore>((set) => ({
     } finally {
       set({ isLoading: false });
     }
-  },
-
-  deductCredit: () => {
-    set((state) => ({
-      credits: Math.max(0, state.credits - 1),
-    }));
-  },
-
-  addCredits: (amount) => {
-    set((state) => ({
-      credits: state.credits + amount,
-    }));
-  },
-
-  reset: () => {
-    set({
-      user: null,
-      credits: 0,
-      isLoading: false,
-      error: null,
-    });
   },
 }));
