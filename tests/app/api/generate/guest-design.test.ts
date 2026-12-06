@@ -257,7 +257,8 @@ describe("Guest design (signed out)", () => {
     const retry = await send(guestRequest({ token: GOOD_TOKEN }));
 
     expect(failed.status).toBe(500);
-    expect(failed.body).toMatchObject({
+    expect(failed.body).toEqual({
+      error: "No image returned",
       success: false,
       code: "failed-refunded",
     });

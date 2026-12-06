@@ -297,6 +297,11 @@ describe("Generate Route - Quality Feature", () => {
       const response = await POST(request);
 
       expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
+        error: "Generation failed",
+        success: false,
+        code: "failed-refunded",
+      });
       expect(creditStore.charge).toHaveBeenCalledWith(chargeOf(cost));
       expect(creditStore.refund).toHaveBeenCalledOnce();
       expect(creditStore.refund).toHaveBeenCalledWith(theCharge());
@@ -323,7 +328,8 @@ describe("Generate Route - Quality Feature", () => {
       const response = await POST(request);
 
       expect(response.status).toBe(500);
-      expect(await response.json()).toMatchObject({
+      expect(await response.json()).toEqual({
+        error: "Failed to generate images",
         success: false,
         code: "failed-refunded",
       });
@@ -381,6 +387,31 @@ describe("Generate Route - Quality Feature", () => {
       },
     );
 
+    it("answers not charged, and starts no Design, when the Charge is not written", async () => {
+      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      creditStore.charge.mockResolvedValue(false);
+
+      const response = await POST(
+        new Request("http://localhost:3000/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            base64Image: TEST_BASE64_IMAGE,
+            roomType: "living-room",
+            theme: "modern",
+          }),
+        }),
+      );
+
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
+        error: "Failed to deduct credits",
+        code: "failed",
+      });
+      expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
+      expect(creditStore.refund).not.toHaveBeenCalled();
+    });
+
     it("does not Refund or claim a Refund when it fails before the Charge", async () => {
       vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
       vi.mocked(redisLib.checkRateLimit).mockRejectedValue(
@@ -407,6 +438,29 @@ describe("Generate Route - Quality Feature", () => {
   });
 
   describe("Validation", () => {
+    it("answers account missing when no User row can be found or made", async () => {
+      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(null);
+
+      const response = await POST(
+        new Request("http://localhost:3000/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            base64Image: TEST_BASE64_IMAGE,
+            roomType: "living-room",
+            theme: "modern",
+          }),
+        }),
+      );
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({
+        error: "User not found",
+        code: "account-missing",
+      });
+      expect(creditStore.charge).not.toHaveBeenCalled();
+    });
+
     it("should reject invalid quality value", async () => {
       const request = new Request("http://localhost:3000/api/generate", {
         method: "POST",

@@ -178,6 +178,10 @@ describe("generate response round trip", () => {
       code: c.code,
     });
     expect(await readDesignAnswer(response)).toEqual(c.answer);
+    const sentBefore = new Response(JSON.stringify(c.bodyBefore), {
+      status: c.status,
+    });
+    expect(await classifyBefore0007(sentBefore)).toEqual(c.answerBefore);
     expect(await classifyBefore0007(oldTab)).toEqual(c.answerBefore);
   });
 });
@@ -196,7 +200,13 @@ describe("readDesignAnswer on a response the route did not write", () => {
     },
   );
 
-  it("reads a body without a code as failed, whatever the status", async () => {
+  it("reads a 429 with no code, such as a platform rate limit, as too many", async () => {
+    expect(
+      await readDesignAnswer(raw({ status: 429, body: "<html>1015</html>" })),
+    ).toEqual({ kind: "too-many" });
+  });
+
+  it("reads any other body without a code as failed", async () => {
     const before = [
       { status: 500, body: { success: false } },
       { status: 401, body: { error: "Unauthorized" } },

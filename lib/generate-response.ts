@@ -29,7 +29,13 @@ export type DesignAnswer =
   | { kind: "failed" }
   | { kind: "offline" };
 
-type Wire = { status: number; body: Record<string, unknown> };
+type ResponseCode = Exclude<DesignAnswer["kind"], "timed-out" | "offline">;
+type PlainCode = Exclude<ResponseCode, "design" | "too-many">;
+
+type Wire = {
+  status: number;
+  body: { code: ResponseCode } & Record<string, unknown>;
+};
 
 function wireFor(outcome: GenerateOutcome): Wire {
   switch (outcome.kind) {
@@ -133,6 +139,18 @@ export function responseFor(outcome: GenerateOutcome): Response {
   });
 }
 
+const PLAIN_CODES: { [C in PlainCode]: C } = {
+  "signed-out": "signed-out",
+  "invalid-input": "invalid-input",
+  "account-missing": "account-missing",
+  "not-enough-credits": "not-enough-credits",
+  "not-verified": "not-verified",
+  "guest-used": "guest-used",
+  "guest-closed": "guest-closed",
+  "failed-refunded": "failed-refunded",
+  failed: "failed",
+};
+
 const answerBodySchema = z.discriminatedUnion("code", [
   z.object({
     code: z.literal("design"),
@@ -143,33 +161,23 @@ const answerBodySchema = z.discriminatedUnion("code", [
     code: z.literal("too-many"),
     resetAt: z.number().optional().catch(undefined),
   }),
-  z.object({
-    code: z.enum([
-      "signed-out",
-      "invalid-input",
-      "account-missing",
-      "not-enough-credits",
-      "not-verified",
-      "guest-used",
-      "guest-closed",
-      "failed-refunded",
-      "failed",
-    ]),
-  }),
+  z.object({ code: z.enum(PLAIN_CODES) }),
 ]);
 
 const GATEWAY_TIMEOUTS: ReadonlySet<number> = new Set([408, 502, 503, 504]);
+
+function answerWithoutCode(status: number): DesignAnswer {
+  if (GATEWAY_TIMEOUTS.has(status)) return { kind: "timed-out" };
+  if (status === 429) return { kind: "too-many" };
+  return { kind: "failed" };
+}
 
 export async function readDesignAnswer(
   response: Response,
 ): Promise<DesignAnswer> {
   const json: unknown = await response.json().catch(() => null);
   const parsed = answerBodySchema.safeParse(json);
-  if (!parsed.success) {
-    return GATEWAY_TIMEOUTS.has(response.status)
-      ? { kind: "timed-out" }
-      : { kind: "failed" };
-  }
+  if (!parsed.success) return answerWithoutCode(response.status);
   const body = parsed.data;
   if (body.code === "design") {
     return {
