@@ -77,12 +77,12 @@ Quick gives fast ideas for your room. Pro gives a bolder, magazine-style makeove
 | Tool | Billing model | Subscription required | Unused credits |
 |---|---|---|---|
 | Magic Room | One-time credit packs | No | Never expire |
-| RoomGPT | Credit purchases | Check roomgpt.io/buy-credits | Check vendor |
+| RoomGPT | One-time credits (prices on roomgpt.io/buy-credits) | No | Remain valid indefinitely |
 | Interior AI | Monthly or yearly subscription | Yes | Plan allowance per billing period |
-| Reimagine Home | Monthly or yearly subscription with a credit allowance | Yes | Reset each billing period on most plans |
+| Reimagine Home | Monthly subscription with a credit allowance, $14–$99 a month | Yes | Not stated on the pricing page |
 | DecorAI | Monthly, half-yearly or yearly subscription, unlimited images | Yes (the trial asks for a card) | No image credits; you pay per period |
 
-Competitor pricing changes often; check each vendor's own pricing page for current figures (interiorai.com/pricing, reimaginehome.ai/pricing, decorai.io/pricing). Read on 2026-11-01. The stable difference: Magic Room sells credits once that never expire, and never stores uploaded photos.
+Competitor pricing changes often; check each vendor's own pricing page for current figures (roomgpt.io/fulfillment, interiorai.com/pricing, reimaginehome.ai/pricing, decorai.io/pricing). Read on 2026-12-06. The stable difference from the subscriptions: Magic Room sells credits once that never expire, and it does not save your photo.
 
 ## Comparison to traditional virtual staging
 

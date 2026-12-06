@@ -12,14 +12,12 @@ const PASS_2026_10_LAST_UPDATED = new Date("2026-10-01");
 const LEGAL_LAST_UPDATED = new Date("2026-11-07");
 const RIGHTS_2026_11_LAST_UPDATED = new Date("2026-11-01");
 const CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-09");
-const MODEL_CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-13");
 const WAIT_TIME_2026_11_LAST_UPDATED = new Date("2026-11-27");
-const ALTERNATIVE_PAGE_DATES: Record<string, Date> = {
-  genroom: new Date("2026-12-02"),
-  reimaginehome: new Date("2026-11-30"),
-};
+const COMPETITOR_FACTS_2026_12_LAST_UPDATED = new Date("2026-12-06");
+const ALTERNATIVE_PAGE_DATES: Record<string, Date> = {};
 const DESIGN_PAGE_DATES: Record<string, Date> = {
   "art-deco-bedroom": new Date("2026-11-23"),
+  "modern-living-room": new Date("2026-12-04"),
   "modern-sunroom": new Date("2026-11-25"),
   "scandinavian-bedroom": new Date("2026-11-18"),
 };
@@ -30,13 +28,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const corePages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
-      lastModified: WAIT_TIME_2026_11_LAST_UPDATED,
+      lastModified: COMPETITOR_FACTS_2026_12_LAST_UPDATED,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${baseUrl}/pricing`,
-      lastModified: RIGHTS_2026_11_LAST_UPDATED,
+      lastModified: COMPETITOR_FACTS_2026_12_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -93,7 +91,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const alternativesHub: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/alternatives`,
-      lastModified: MODEL_CLAIMS_2026_11_LAST_UPDATED,
+      lastModified: COMPETITOR_FACTS_2026_12_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -103,7 +101,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     (slug) => ({
       url: `${baseUrl}/alternatives/${slug}`,
       lastModified:
-        ALTERNATIVE_PAGE_DATES[slug] ?? MODEL_CLAIMS_2026_11_LAST_UPDATED,
+        ALTERNATIVE_PAGE_DATES[slug] ?? COMPETITOR_FACTS_2026_12_LAST_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     }),

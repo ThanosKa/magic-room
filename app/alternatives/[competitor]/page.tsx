@@ -42,11 +42,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return createMetadata({
     title: {
-      absolute: `${competitor.searchName ?? competitor.name} Alternative — ${ENTRY_PRICE} Once, No Subscription`,
+      absolute:
+        competitor.metaTitle ??
+        `${competitor.searchName ?? competitor.name} Alternative — ${ENTRY_PRICE} Once, No Subscription`,
     },
     description:
       competitor.metaDescription ??
-      `${/^[AEIOU]/i.test(competitor.name) ? "An" : "A"} ${competitor.name} alternative you pay for once: ${ENTRY_PRICE} for ${ENTRY_PACK.credits} credits that never expire. Your room photos are never stored. 1 free design, no card.`,
+      `${/^[AEIOU]/i.test(competitor.name) ? "An" : "A"} ${competitor.name} alternative you pay for once: ${ENTRY_PRICE} for ${ENTRY_PACK.credits} credits that never expire. Magic Room does not save your photo. 1 free design, no card.`,
     path: `/alternatives/${slug}`,
     keywords: competitor.keywords,
   });
@@ -70,7 +72,7 @@ export default async function AlternativePage({ params }: Props) {
       },
     ]),
     softwareApplicationSchema({
-      description: `AI interior design tool offered as a ${competitor.name} alternative. One-time credit packages from €9.99, no subscription, photos never stored.`,
+      description: `AI interior design tool offered as a ${competitor.name} alternative. One-time credit packages from ${ENTRY_PRICE}, no subscription, and Magic Room does not save your photo.`,
       includeOffers: true,
     }),
     ...(competitor.faqs.length > 0

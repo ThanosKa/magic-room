@@ -100,8 +100,7 @@ export function homeMetadata(): Metadata {
     title: {
       absolute: "AI Interior Design: Redesign Any Room From One Photo (2026)",
     },
-    description:
-      "Turn one room photo into an AI redesign in 60 seconds, powered by Gemini and OpenAI. Photos never stored. €9.99 once, not monthly. 1 free credit, no card.",
+    description: `Turn one room photo into an AI redesign in 30 s to 2 min, powered by Gemini and OpenAI. Magic Room does not save your photo. ${ENTRY_PRICE} once, 1 free credit.`,
     path: "",
     keywords: [
       "ai interior design tools",
@@ -118,8 +117,8 @@ export function homeMetadata(): Metadata {
 
 export function pricingMetadata(): Metadata {
   return createMetadata({
-    title: `Pricing — From ${ENTRY_PRICE} for ${ENTRY_PACK.credits} AI Designs`,
-    description: `AI interior design from ${ENTRY_PRICE} for ${ENTRY_PACK.credits} credits (~${ENTRY_PER_DESIGN} per design). No subscription, credits never expire, full commercial rights included.`,
+    title: "AI Interior Design Pricing, No Subscription",
+    description: `AI interior design from ${ENTRY_PRICE} for ${ENTRY_PACK.credits} credits (~${ENTRY_PER_DESIGN} per design). No subscription, credits never expire. See how other AI design tools bill.`,
     path: "/pricing",
   });
 }

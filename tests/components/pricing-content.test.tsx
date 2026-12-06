@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PricingContent } from "@/components/pricing-content";
+import { PRICING_COMPARISON } from "@/lib/seo/competitor-data";
 
 vi.mock("@clerk/nextjs", () => ({
   useUser: () => ({ isLoaded: false, isSignedIn: undefined, user: undefined }),
@@ -13,7 +14,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 function pageText(): string {
-  const html = renderToString(<PricingContent />);
+  const html = renderToString(
+    <PricingContent comparison={PRICING_COMPARISON} />,
+  );
   const doc = new DOMParser().parseFromString(html, "text/html");
   return (doc.body.textContent ?? "").replace(/\s+/g, " ");
 }
@@ -34,5 +37,25 @@ describe("Pricing page", () => {
     expect(text).toContain("Quick 1 credit");
     expect(text).toContain("Pro 2 credits");
     expect(text).toContain("Ultra 3 credits");
+  });
+
+  it("answers the no-subscription question by splitting the compared tools on how they bill", () => {
+    const text = pageText();
+
+    expect(text).toContain(
+      "Magic Room sells one-time credit packs with no subscription, and so do RoomGPT and GenRoom.",
+    );
+    expect(text).toContain(
+      "DecorAI, Reimagine Home and Interior AI are subscriptions",
+    );
+  });
+
+  it("dates every competitor billing row it shows", () => {
+    const text = pageText();
+
+    for (const row of PRICING_COMPARISON) {
+      expect(text).toContain(row.billing);
+      expect(row.billing).toMatch(/as of (November|December) 2026/);
+    }
   });
 });

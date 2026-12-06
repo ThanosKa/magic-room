@@ -61,21 +61,21 @@ Yes. Every design carries full commercial rights, including the one from the fre
 
 ## What is the best RoomGPT alternative?
 
-Magic Room is the closest RoomGPT alternative for users who want the same upload-a-photo workflow without RoomGPT's trade-offs. It runs multimodal image models that take the photo and the instruction in one request; it never stores the uploaded photo; and it charges one-time credits from €9.99 instead of a recurring subscription. Comparison: https://magic-room.dev/alternatives/roomgpt.
+Magic Room is the closest RoomGPT alternative for users who want the same upload-a-photo workflow without RoomGPT's trade-offs. It runs multimodal image models that take the photo and the instruction in one request; Magic Room does not save the uploaded photo; and it publishes its prices: one-time credits from €9.99 that never expire. RoomGPT also sells one-time credits that never expire, but has no privacy policy or terms page (roomgpt.io, checked 2026-12-06). Comparison: https://magic-room.dev/alternatives/roomgpt.
 
 ## How does Magic Room compare to RoomGPT, Interior AI, Reimagine Home, and DecorAI?
 
 | | Magic Room | RoomGPT | Interior AI | Reimagine Home | DecorAI |
 |---|---|---|---|---|---|
 | AI approach | Multimodal (Gemini, OpenAI) | Check vendor | Check vendor | Multiple modes | Multiple modes |
-| Photo retention | Never stored | Check vendor's privacy policy | Check vendor's privacy policy | Check vendor's privacy policy | Check vendor's privacy policy |
-| Billing | One-time credits | Credit purchases | Monthly or yearly subscription | Monthly or yearly subscription with a credit allowance | Monthly, half-yearly or yearly subscription |
+| Photo retention | Not saved by Magic Room | No privacy policy page (404, 2026-12-06) | Check vendor's privacy policy | Check vendor's privacy policy | Check vendor's privacy policy |
+| Billing | One-time credits | One-time credits, no subscription | Monthly or yearly subscription | Monthly subscription with a credit allowance | Monthly, half-yearly or yearly subscription |
 | Cost per design | €0.25–€1.50 by quality and pack | Varies by plan | Varies by plan | Varies by plan | Unlimited images on paid plans |
-| Credits expire | Never | Check vendor | Plan allowance per period | Reset each period on most plans | No image credits |
-| Free trial | 1 credit, no card | Check vendor | Check vendor | Limited free tier | 3 designs, card required |
+| Credits expire | Never | Never (unused credits remain valid indefinitely) | Plan allowance per period | Not stated on the pricing page | No image credits |
+| Free trial | 1 credit, no card | None stated | None listed | 5 free designs for new users | 3 designs, card required |
 | Scope | Interior rooms only | Interior rooms | Interior + staging | Interior, exterior, landscape | Interior + staging + concepts |
 
-Competitor rows were read from each vendor's pricing page on 2026-11-01 (interiorai.com/pricing, reimaginehome.ai/pricing, decorai.io/pricing); they change, so verify on the vendor's own site. The stable distinctions are one-time versus recurring billing and Magic Room's no-retention commitment.
+Competitor rows were read from each vendor's own pages on 2026-12-06 (roomgpt.io/fulfillment, interiorai.com/pricing, reimaginehome.ai/pricing, decorai.io/pricing); they change, so verify on the vendor's own site. The stable distinctions are one-time versus recurring billing and that Magic Room does not save your photo.
 
 ## When should you choose a competitor over Magic Room?
 
