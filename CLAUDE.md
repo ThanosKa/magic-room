@@ -5,7 +5,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 ## Where things are
 
 - `lib/constants.ts`: the single source for quality tiers (credits, OpenRouter model, wait time), credit packs, room types, styles and the rate limit.
-- `lib/supabase.ts`: service-role client plus every user and credit query; `types/database.ts` types its tables and SQL functions and changes with each migration. The service-role client bypasses row-level security, so each route's user filter is the only access check.
+- `lib/supabase.ts`: service-role client plus every user query and the three credit calls (Charge, Refund, Purchase grant) that only the Credit ledger (`lib/credit-ledger.ts`) imports; `types/database.ts` types its tables and SQL functions and changes with each migration. The service-role client bypasses row-level security, so each route's user filter is the only access check.
 - Generate: the browser shrinks the photo to base64 (`lib/room-photo.ts`) → `POST /api/generate` (synchronous, OpenRouter timeout 280 s) → one image back as a base64 data URL; any failure, a timeout or a closed tab returns the credits. No polling, no job table.
 - Purchase: `/api/checkout` → Stripe Checkout → `/api/webhooks/stripe` adds the credits.
 - Sign-up: Clerk → `/api/webhooks/clerk` creates the Supabase row with 1 free credit; `ensureUserExists` creates it if the webhook never arrived.
@@ -23,7 +23,8 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 
 - `pnpm dev` at `localhost:3000`. A local database: `supabase start` (Docker), on ports from 54421 (`supabase/config.toml`); `supabase db reset` rebuilds it from the migrations. Before running the Worker build locally (`dev:vinext`, or `build:vinext` + `start:vinext` for pages that need sign-in), read README, Run Locally.
 - Done means `pnpm check` passes (lint, format:check, typecheck, test); the `.githooks/pre-push` hook runs it before every push (`pnpm install` sets `core.hooksPath`).
-- Tests: `pnpm test` runs once (`pnpm test:watch` is watch mode). Vitest collects only `tests/**/*.test.{ts,tsx}`, mirroring the source tree. `tests/supabase/` runs the credit SQL functions on in-memory Postgres (PGlite); route tests mock Supabase and the third-party services with `vi.mock`.
+- Tests: `pnpm test` runs once (`pnpm test:watch` is watch mode). Vitest collects only `tests/**/*.test.{ts,tsx}` except `*.db.test.ts`, mirroring the source tree. `tests/supabase/` runs the credit SQL functions, and `tests/lib/credit-ledger.test.ts` the Credit ledger contract, on in-memory Postgres (PGlite) with every migration; route tests mock the ledger's store, the user queries and the third-party services with `vi.mock`.
+- `pnpm test:db` runs the same Credit ledger contract on the local stack (`supabase start`, then `supabase db reset` after a new migration) through the production Supabase client. It is not part of `pnpm check` and skips unless `supabase status` points at this machine.
 - `pnpm test:coverage` fails: `@vitest/coverage-v8` is not installed.
 - A `pnpm typecheck` error only in `.next/types/` is a stale generated file: `pnpm build`, then typecheck again.
 - A package with a build script must be listed in `allowBuilds` in `pnpm-workspace.yaml`, or `pnpm install` fails.

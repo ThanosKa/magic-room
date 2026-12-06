@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  addCredits,
   deductCreditsWithUsage,
   ensureUserExists,
   getUserByClerkId,
   getUserById,
+  grantPurchaseCredits,
+  refundDesign,
 } from "@/lib/supabase";
 import { logger } from "@/lib/logger";
 
@@ -44,32 +45,36 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 const USER_ID = "33333333-3333-3333-3333-333333333333";
+const CHARGE = { userId: USER_ID, amount: 2, designId: "gen_1_abc" };
+const PURCHASE = {
+  userId: USER_ID,
+  paymentId: "pi_123",
+  credits: 30,
+  metadata: { packageId: "starter", packageName: "Starter" },
+};
 
-describe("balance writes", () => {
+describe("Balance writes", () => {
   beforeEach(() => {
     mockRpc.mockReset();
     vi.mocked(logger.error).mockClear();
   });
 
   describe("deductCreditsWithUsage", () => {
-    it("asks the database to take the amount and write the usage row", async () => {
+    it("asks the database to make the Charge for the Design", async () => {
       mockRpc.mockResolvedValue({ data: true, error: null });
 
-      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(
-        true,
-      );
-      expect(mockRpc).toHaveBeenCalledWith("deduct_credits_with_usage", {
+      expect(await deductCreditsWithUsage(CHARGE)).toBe(true);
+      expect(mockRpc).toHaveBeenCalledWith("charge_design", {
         p_user_id: USER_ID,
         p_amount: 2,
+        p_design_id: "gen_1_abc",
       });
     });
 
-    it("reports false when the balance is too low", async () => {
+    it("reports false when the Balance is too low", async () => {
       mockRpc.mockResolvedValue({ data: false, error: null });
 
-      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(
-        false,
-      );
+      expect(await deductCreditsWithUsage(CHARGE)).toBe(false);
     });
 
     it("reports false and logs the error when the database call fails", async () => {
@@ -79,9 +84,7 @@ describe("balance writes", () => {
       };
       mockRpc.mockResolvedValue({ data: null, error });
 
-      expect(await deductCreditsWithUsage({ userId: USER_ID, amount: 2 })).toBe(
-        false,
-      );
+      expect(await deductCreditsWithUsage(CHARGE)).toBe(false);
       expect(logger.error).toHaveBeenCalledWith(
         expect.objectContaining({ err: error, userId: USER_ID, amount: 2 }),
         expect.any(String),
@@ -89,27 +92,72 @@ describe("balance writes", () => {
     });
   });
 
-  describe("addCredits", () => {
-    it("asks the database to add the amount", async () => {
+  describe("refundDesign", () => {
+    it("asks the database to Refund the Charge for the Design", async () => {
       mockRpc.mockResolvedValue({ data: true, error: null });
 
-      expect(await addCredits({ userId: USER_ID, amount: 3 })).toBe(true);
-      expect(mockRpc).toHaveBeenCalledWith("add_credits", {
+      expect(await refundDesign(CHARGE)).toBe(true);
+      expect(mockRpc).toHaveBeenCalledWith("refund_design", {
         p_user_id: USER_ID,
-        p_amount: 3,
+        p_amount: 2,
+        p_design_id: "gen_1_abc",
       });
     });
 
-    it("reports false when the user does not exist", async () => {
+    it("reports false and logs the refusal when the database refuses the Refund", async () => {
       mockRpc.mockResolvedValue({ data: false, error: null });
 
-      expect(await addCredits({ userId: USER_ID, amount: 3 })).toBe(false);
+      expect(await refundDesign(CHARGE)).toBe(false);
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER_ID,
+          amount: 2,
+          generationId: "gen_1_abc",
+        }),
+        "Refund refused: no matching Charge, or already refunded",
+      );
     });
 
-    it("reports false when the database call fails", async () => {
-      mockRpc.mockResolvedValue({ data: null, error: { message: "down" } });
+    it("reports false and logs the error when the database call fails", async () => {
+      const error = { message: "down" };
+      mockRpc.mockResolvedValue({ data: null, error });
 
-      expect(await addCredits({ userId: USER_ID, amount: 3 })).toBe(false);
+      expect(await refundDesign(CHARGE)).toBe(false);
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ err: error, userId: USER_ID, amount: 2 }),
+        expect.any(String),
+      );
+    });
+  });
+
+  describe("grantPurchaseCredits", () => {
+    it("asks the database for the Purchase grant and reports it granted", async () => {
+      mockRpc.mockResolvedValue({ data: true, error: null });
+
+      expect(await grantPurchaseCredits(PURCHASE)).toBe("granted");
+      expect(mockRpc).toHaveBeenCalledWith("grant_purchase_credits", {
+        p_user_id: USER_ID,
+        p_stripe_payment_id: "pi_123",
+        p_credits: 30,
+        p_metadata: { packageId: "starter", packageName: "Starter" },
+      });
+    });
+
+    it("reports already-granted when the payment already has its Purchase grant", async () => {
+      mockRpc.mockResolvedValue({ data: false, error: null });
+
+      expect(await grantPurchaseCredits(PURCHASE)).toBe("already-granted");
+    });
+
+    it("reports failed and logs the error when the database call fails", async () => {
+      const error = { message: "down" };
+      mockRpc.mockResolvedValue({ data: null, error });
+
+      expect(await grantPurchaseCredits(PURCHASE)).toBe("failed");
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ err: error, userId: USER_ID, credits: 30 }),
+        expect.any(String),
+      );
     });
   });
 });

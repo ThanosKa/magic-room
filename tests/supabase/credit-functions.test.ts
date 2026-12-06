@@ -1,20 +1,7 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
-import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
-import { uuid_ossp } from "@electric-sql/pglite/contrib/uuid_ossp";
+import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
-const MIGRATIONS_DIR = path.resolve(__dirname, "../../supabase/migrations");
-
-const SUPABASE_STAND_INS = `
-  CREATE ROLE anon NOLOGIN;
-  CREATE ROLE authenticated NOLOGIN;
-  CREATE ROLE service_role NOLOGIN;
-  CREATE SCHEMA auth;
-  CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
-`;
+import { createMigratedDatabase } from "@/tests/supabase/migrated-database";
 
 let db: PGlite;
 
@@ -52,6 +39,18 @@ async function transactionsOf(userId: string) {
   return result.rows;
 }
 
+async function designRowsOf(userId: string) {
+  const result = await db.query<{
+    type: string;
+    amount: number;
+    design_id: string | null;
+  }>(
+    "SELECT type, amount, design_id FROM transactions WHERE user_id = $1 ORDER BY type",
+    [userId],
+  );
+  return result.rows;
+}
+
 async function callBoolean(sql: string, params: unknown[]): Promise<boolean> {
   const result = await db.query<{ result: boolean }>(
     `SELECT ${sql} AS result`,
@@ -65,14 +64,7 @@ async function callBoolean(sql: string, params: unknown[]): Promise<boolean> {
 const UNKNOWN_USER = "00000000-0000-0000-0000-000000000000";
 
 beforeAll(async () => {
-  db = await PGlite.create({ extensions: { uuid_ossp, pgcrypto } });
-  await db.exec(SUPABASE_STAND_INS);
-  const files = readdirSync(MIGRATIONS_DIR)
-    .filter((name) => name.endsWith(".sql"))
-    .sort();
-  for (const file of files) {
-    await db.exec(readFileSync(path.join(MIGRATIONS_DIR, file), "utf8"));
-  }
+  db = await createMigratedDatabase();
 }, 60_000);
 
 afterAll(async () => {
@@ -207,12 +199,155 @@ describe("deduct_credits_with_usage (006)", () => {
   });
 });
 
+describe("charge_design (007)", () => {
+  it("drops the Balance and writes one usage row that names the Design", async () => {
+    const userId = await addUser(5);
+    expect(
+      await callBoolean("charge_design($1, $2, $3)", [userId, 3, "gen_a"]),
+    ).toBe(true);
+    expect(await balanceOf(userId)).toBe(2);
+    expect(await designRowsOf(userId)).toEqual([
+      { type: "usage", amount: 3, design_id: "gen_a" },
+    ]);
+  });
+
+  it("returns false and changes nothing when the Balance is too low", async () => {
+    const userId = await addUser(2);
+    expect(
+      await callBoolean("charge_design($1, $2, $3)", [userId, 3, "gen_a"]),
+    ).toBe(false);
+    expect(await balanceOf(userId)).toBe(2);
+    expect(await designRowsOf(userId)).toEqual([]);
+  });
+
+  it("refuses a second Charge for the same Design and changes nothing", async () => {
+    const userId = await addUser(5);
+    await callBoolean("charge_design($1, $2, $3)", [userId, 1, "gen_a"]);
+    await expect(
+      db.query("SELECT charge_design($1, $2, $3)", [userId, 1, "gen_a"]),
+    ).rejects.toThrow("idx_transactions_usage_design_unique");
+    expect(await balanceOf(userId)).toBe(4);
+    expect(await designRowsOf(userId)).toHaveLength(1);
+  });
+});
+
+describe("refund_design (007)", () => {
+  it("gives the Charge back and writes one refund row that names the Design", async () => {
+    const userId = await addUser(5);
+    await callBoolean("charge_design($1, $2, $3)", [userId, 2, "gen_a"]);
+    expect(
+      await callBoolean("refund_design($1, $2, $3)", [userId, 2, "gen_a"]),
+    ).toBe(true);
+    expect(await balanceOf(userId)).toBe(5);
+    expect(await designRowsOf(userId)).toEqual([
+      { type: "refund", amount: 2, design_id: "gen_a" },
+      { type: "usage", amount: 2, design_id: "gen_a" },
+    ]);
+  });
+
+  it("refunds a Design at most once", async () => {
+    const userId = await addUser(5);
+    await callBoolean("charge_design($1, $2, $3)", [userId, 2, "gen_a"]);
+    await callBoolean("refund_design($1, $2, $3)", [userId, 2, "gen_a"]);
+    expect(
+      await callBoolean("refund_design($1, $2, $3)", [userId, 2, "gen_a"]),
+    ).toBe(false);
+    expect(await balanceOf(userId)).toBe(5);
+    expect(await designRowsOf(userId)).toHaveLength(2);
+  });
+
+  it.each([
+    ["a Design that was never charged", { amount: 2, designId: "gen_b" }],
+    ["a different amount than the Charge", { amount: 5, designId: "gen_a" }],
+  ])("refuses %s and changes nothing", async (_, refund) => {
+    const userId = await addUser(5);
+    await callBoolean("charge_design($1, $2, $3)", [userId, 2, "gen_a"]);
+    expect(
+      await callBoolean("refund_design($1, $2, $3)", [
+        userId,
+        refund.amount,
+        refund.designId,
+      ]),
+    ).toBe(false);
+    expect(await balanceOf(userId)).toBe(3);
+    expect(await designRowsOf(userId)).toEqual([
+      { type: "usage", amount: 2, design_id: "gen_a" },
+    ]);
+  });
+
+  it("refuses a Refund to a User other than the one charged", async () => {
+    const charged = await addUser(5);
+    const other = await addUser(5);
+    await callBoolean("charge_design($1, $2, $3)", [charged, 2, "gen_a"]);
+    expect(
+      await callBoolean("refund_design($1, $2, $3)", [other, 2, "gen_a"]),
+    ).toBe(false);
+    expect(await balanceOf(charged)).toBe(3);
+    expect(await balanceOf(other)).toBe(5);
+    expect(await designRowsOf(other)).toEqual([]);
+  });
+
+  it("refuses a Design charged by 006, which recorded no Design id", async () => {
+    const userId = await addUser(5);
+    await callBoolean("deduct_credits_with_usage($1, $2)", [userId, 2]);
+    expect(
+      await callBoolean("refund_design($1, $2, $3)", [userId, 2, "gen_a"]),
+    ).toBe(false);
+    expect(await balanceOf(userId)).toBe(3);
+  });
+
+  it("lets the release before 007 keep refunding through add_credits and a plain insert", async () => {
+    const userId = await addUser(5);
+    for (const generationId of ["gen_old_1", "gen_old_2"]) {
+      await callBoolean("deduct_credits_with_usage($1, $2)", [userId, 1]);
+      await callBoolean("add_credits($1, $2)", [userId, 1]);
+      await db.query(
+        `INSERT INTO transactions (user_id, type, amount, metadata)
+         VALUES ($1, 'refund', 1, $2::jsonb)`,
+        [userId, JSON.stringify({ generationId })],
+      );
+    }
+    expect(await balanceOf(userId)).toBe(5);
+    expect(await designRowsOf(userId)).toHaveLength(4);
+  });
+
+  it("changes nothing when the Balance update fails after the refund row: both or neither", async () => {
+    const userId = await addUser(5);
+    await callBoolean("charge_design($1, $2, $3)", [userId, 2, "gen_a"]);
+    await db.exec(`
+          CREATE FUNCTION fail_balance_raise() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            IF NEW.credits > OLD.credits THEN RAISE EXCEPTION 'balance update refused'; END IF;
+            RETURN NEW;
+          END; $$;
+          CREATE TRIGGER fail_balance_raise BEFORE UPDATE ON users
+            FOR EACH ROW EXECUTE FUNCTION fail_balance_raise();
+        `);
+    try {
+      await expect(
+        db.query("SELECT refund_design($1, $2, $3)", [userId, 2, "gen_a"]),
+      ).rejects.toThrow("balance update refused");
+    } finally {
+      await db.exec(`
+            DROP TRIGGER fail_balance_raise ON users;
+            DROP FUNCTION fail_balance_raise();
+          `);
+    }
+    expect(await balanceOf(userId)).toBe(3);
+    expect(await designRowsOf(userId)).toEqual([
+      { type: "usage", amount: 2, design_id: "gen_a" },
+    ]);
+  });
+});
+
 describe("execute rights", () => {
   const signatures = [
     "deduct_credits(uuid, integer)",
     "add_credits(uuid, integer)",
     "grant_purchase_credits(uuid, text, integer, jsonb)",
     "deduct_credits_with_usage(uuid, integer)",
+    "charge_design(uuid, integer, text)",
+    "refund_design(uuid, integer, text)",
   ];
 
   it.each(signatures)(

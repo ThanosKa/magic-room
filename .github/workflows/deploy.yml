@@ -90,8 +90,9 @@ jobs:
         with:
           version: 2.40.7
 
-      # Stops if the remote history is empty: 001-006 were applied by hand and must be
-      # marked with `supabase migration repair --status applied` first, or they would run again.
+      # Stops if the remote history is empty: every migration applied by hand (001-006, and
+      # any later one applied before the secrets existed) must be marked with
+      # `supabase migration repair --status applied` first, or it would run again.
       - name: Apply database migrations
         if: ${{ steps.db.outputs.apply == 'true' }}
         run: |
@@ -99,7 +100,7 @@ jobs:
           pending=$(supabase db push --dry-run 2>&1)
           echo "$pending"
           if grep -q '001_initial_schema' <<<"$pending"; then
-            echo "::error::The remote migration history is empty. Run supabase migration repair --status applied 001 002 003 004 005 006, then deploy again."
+            echo "::error::The remote migration history is empty. Run supabase migration repair --status applied with every migration already applied by hand (001 to 006, and any later one applied by hand), then deploy again."
             exit 1
           fi
           supabase db push

@@ -185,6 +185,7 @@ To run the app the way the Worker does: `pnpm dev:vinext` (Vite dev server on po
 - `pnpm format` — format with oxfmt; `pnpm format:check` only checks
 - `pnpm typecheck` — TypeScript compilation check
 - `pnpm test` — Run the Vitest suite once (`pnpm test:watch` for watch mode)
+- `pnpm test:db` — Run the Credit ledger contract on the local Supabase stack (`supabase start`); not part of `pnpm check`, and skipped when no local stack is running
 - `pnpm check` — lint, format check, typecheck and tests in one go; the pre-push hook (`.githooks/pre-push`) runs it before every push, and `pnpm install` turns the hook on
 - `pnpm test:coverage` — Run tests with coverage report
 

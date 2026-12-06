@@ -108,7 +108,7 @@ async function handleGenerate(request: Request): Promise<Response> {
     generationId = designId;
 
     const spend = await spendCredits<string[], NoImage>({
-      charge: { userId: user.id, amount: creditCost, generationId: designId },
+      charge: { userId: user.id, amount: creditCost, designId },
       work: async () => {
         const design = await designRoom({
           req: {

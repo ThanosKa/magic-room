@@ -7,6 +7,7 @@ type TransactionRow = {
   amount: number;
   stripe_payment_id: string | null;
   metadata: Record<string, unknown> | null;
+  design_id: string | null;
   created_at: string | null;
 };
 
@@ -35,6 +36,7 @@ export type Database = {
           amount: number;
           stripe_payment_id?: string;
           metadata?: Record<string, unknown>;
+          design_id?: string;
         };
         Update: never;
         Relationships: [];
@@ -42,12 +44,12 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
-      deduct_credits_with_usage: {
-        Args: { p_user_id: string; p_amount: number };
+      charge_design: {
+        Args: { p_user_id: string; p_amount: number; p_design_id: string };
         Returns: boolean;
       };
-      add_credits: {
-        Args: { p_user_id: string; p_amount: number };
+      refund_design: {
+        Args: { p_user_id: string; p_amount: number; p_design_id: string };
         Returns: boolean;
       };
       grant_purchase_credits: {

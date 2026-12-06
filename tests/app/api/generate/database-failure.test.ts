@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { POST } from "@/app/api/generate/route";
-import * as supabaseLib from "@/lib/supabase";
 import * as redisLib from "@/lib/redis";
 import { auth } from "@clerk/nextjs/server";
 import { TEST_USER } from "@/lib/test-utils";
+import type { CreditStore } from "@/lib/credit-ledger";
 
 const { mockSingle } = vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.co";
@@ -23,14 +23,15 @@ vi.mock("@/lib/redis", async () => {
   const actual = await vi.importActual("@/lib/redis");
   return { ...actual, checkRateLimit: vi.fn() };
 });
-vi.mock("@/lib/supabase", async () => {
-  const actual = await vi.importActual("@/lib/supabase");
-  return {
-    ...actual,
-    deductCreditsWithUsage: vi.fn(),
-    createTransaction: vi.fn(),
-    addCredits: vi.fn(),
-  };
+const creditStore = vi.hoisted(() => ({
+  charge: vi.fn<CreditStore["charge"]>(),
+  refund: vi.fn<CreditStore["refund"]>(),
+  grantPurchase: vi.fn<CreditStore["grantPurchase"]>(),
+}));
+
+vi.mock("@/lib/credit-ledger", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/credit-ledger")>();
+  return { ...actual, ...actual.createCreditLedger(creditStore) };
 });
 vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
@@ -55,7 +56,7 @@ describe("Generate route during a database failure", () => {
     });
   });
 
-  it("answers 500 and charges nothing when the User lookup fails", async () => {
+  it("answers 500 and makes no Charge when the User lookup fails", async () => {
     mockSingle.mockResolvedValue({
       data: null,
       error: { code: "08006", message: "connection failure" },
@@ -76,7 +77,7 @@ describe("Generate route during a database failure", () => {
 
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "Internal server error" });
-    expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
-    expect(supabaseLib.createTransaction).not.toHaveBeenCalled();
+    expect(creditStore.charge).not.toHaveBeenCalled();
+    expect(creditStore.refund).not.toHaveBeenCalled();
   });
 });
