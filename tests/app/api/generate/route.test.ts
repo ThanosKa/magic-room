@@ -4,7 +4,7 @@ import { POST } from "@/app/api/generate/route";
 import * as supabaseLib from "@/lib/supabase";
 import * as redisLib from "@/lib/redis";
 import * as openrouterLib from "@/lib/openrouter";
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { after } from "next/server";
 import type { Charge, CreditStore } from "@/lib/credit-ledger";
 
@@ -23,6 +23,7 @@ vi.mock("@/lib/credit-ledger", async (importActual) => {
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
+  clerkClient: vi.fn(),
 }));
 
 vi.mock("next/server", () => ({
@@ -33,7 +34,7 @@ vi.mock("@/lib/supabase", async () => {
   const actual = await vi.importActual("@/lib/supabase");
   return {
     ...actual,
-    ensureUserExists: vi.fn(),
+    getUserByClerkId: vi.fn(),
   };
 });
 
@@ -69,6 +70,7 @@ const TEST_USER = {
   credits: 10,
   name: null,
   profile_image_url: null,
+  welcome_email_sent_at: null,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
@@ -107,7 +109,7 @@ describe("Generate Route - Quality Feature", () => {
 
   describe("Standard Quality (1 credit)", () => {
     it("Charges 1 Credit for a standard-quality Design", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: true,
@@ -134,7 +136,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("should use gemini-3.1-flash-image model for standard quality", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: true,
@@ -163,7 +165,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("Charges 1 Credit when no quality is given", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: true,
@@ -189,7 +191,7 @@ describe("Generate Route - Quality Feature", () => {
 
   describe("Premium Quality (2 credits)", () => {
     it("Charges 2 Credits for a premium-quality Design", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: true,
@@ -216,7 +218,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("should use gemini-3-pro-image model for premium quality", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: true,
@@ -245,7 +247,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("refuses a premium Design without a Charge when the Balance is 1", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue({
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue({
         ...TEST_USER,
         credits: 1,
       });
@@ -275,7 +277,7 @@ describe("Generate Route - Quality Feature", () => {
       ["standard", 1],
       ["premium", 2],
     ])("Refunds the Charge when a %s Design fails", async (quality, cost) => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: false,
@@ -308,7 +310,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("Refunds the Charge and says so when the AI call throws", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockRejectedValue(
         new Error("OpenRouter API error: 502"),
@@ -358,7 +360,7 @@ describe("Generate Route - Quality Feature", () => {
     ])(
       "does not claim a Refund that failed when %s",
       async (_name, failGeneration) => {
-        vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+        vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
         creditStore.refund.mockResolvedValue(false);
         vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue(
           "test prompt",
@@ -388,7 +390,7 @@ describe("Generate Route - Quality Feature", () => {
     );
 
     it("answers not charged, and starts no Design, when the Charge is not written", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       creditStore.charge.mockResolvedValue(false);
 
       const response = await POST(
@@ -413,7 +415,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("does not Refund or claim a Refund when it fails before the Charge", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(redisLib.checkRateLimit).mockRejectedValue(
         new Error("Redis down"),
       );
@@ -439,7 +441,8 @@ describe("Generate Route - Quality Feature", () => {
 
   describe("Validation", () => {
     it("answers account missing when no User row can be found or made", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(null);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
+      vi.mocked(clerkClient).mockRejectedValue(new Error("Not Found"));
 
       const response = await POST(
         new Request("http://localhost:3000/api/generate", {
@@ -462,6 +465,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("should reject invalid quality value", async () => {
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       const request = new Request("http://localhost:3000/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -481,7 +485,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("should reject when user has 0 credits", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue({
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue({
         ...TEST_USER,
         credits: 0,
       });
@@ -528,7 +532,7 @@ describe("Generate Route - Quality Feature", () => {
 
   describe("Rate Limiting", () => {
     it("refuses without a Charge when the rate limit is exceeded", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(redisLib.checkRateLimit).mockResolvedValue({
         success: false,
         remaining: 0,
@@ -569,7 +573,7 @@ describe("Generate Route - Quality Feature", () => {
       });
 
     it("Charges 3 Credits and asks for an ultra Design", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
         success: true,
@@ -589,7 +593,7 @@ describe("Generate Route - Quality Feature", () => {
     });
 
     it("refuses an ultra Design without a Charge when the Balance is 2", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue({
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue({
         ...TEST_USER,
         credits: 2,
       });
@@ -603,7 +607,7 @@ describe("Generate Route - Quality Feature", () => {
 
   describe("Browser disconnects mid-generation", () => {
     it("stops the AI call, Refunds the Charge and keeps the request alive until the Refund is written", async () => {
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(openrouterLib.buildDesignPrompt).mockReturnValue("test prompt");
       vi.mocked(openrouterLib.generateDesign).mockImplementation(
         ({ signal }) =>

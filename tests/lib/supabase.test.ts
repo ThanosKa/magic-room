@@ -1,43 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  claimWelcomeEmail,
+  createUserIfAbsent,
   deductCreditsWithUsage,
-  ensureUserExists,
   getUserByClerkId,
   getUserById,
   grantPurchaseCredits,
   refundDesign,
 } from "@/lib/supabase";
 import { logger } from "@/lib/logger";
+import { TEST_USER } from "@/lib/test-utils";
 
-const { mockRpc, mockSingle, mockEq, mockSelect, mockFrom, mockInsert } =
-  vi.hoisted(() => {
-    process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.co";
-    process.env.SUPABASE_SERVICE_ROLE_KEY ??= "test-key";
-    const mockSingle = vi.fn();
-    const mockEq = vi.fn(() => ({ single: mockSingle }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockInsert = vi.fn(() => ({
-      select: () => ({ single: mockSingle }),
-    }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect, insert: mockInsert }));
-    return {
-      mockRpc: vi.fn(),
-      mockSingle,
-      mockEq,
-      mockSelect,
-      mockFrom,
-      mockInsert,
-    };
-  });
+const { mockRpc, mockSingle, mockEq, mockSelect, mockFrom } = vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL ??= "https://test.supabase.co";
+  process.env.SUPABASE_SERVICE_ROLE_KEY ??= "test-key";
+  const mockSingle = vi.fn();
+  const mockEq = vi.fn(() => ({ single: mockSingle }));
+  const mockSelect = vi.fn(() => ({ eq: mockEq }));
+  const mockFrom = vi.fn(() => ({ select: mockSelect }));
+  return {
+    mockRpc: vi.fn(),
+    mockSingle,
+    mockEq,
+    mockSelect,
+    mockFrom,
+  };
+});
 
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({ rpc: mockRpc, from: mockFrom }),
-}));
-
-const { mockGetClerkUser } = vi.hoisted(() => ({ mockGetClerkUser: vi.fn() }));
-
-vi.mock("@clerk/nextjs/server", () => ({
-  clerkClient: async () => ({ users: { getUser: mockGetClerkUser } }),
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -224,75 +215,75 @@ describe("getUserById", () => {
   });
 });
 
-describe("ensureUserExists", () => {
+describe("User creation writes", () => {
+  const NEW_USER = {
+    clerkUserId: "user_abc",
+    email: "a@example.com",
+    name: "Ada Lovelace",
+    profileImageUrl: null,
+    credits: 1,
+  };
+
   beforeEach(() => {
-    mockSingle.mockReset();
-    mockInsert.mockClear();
-    mockGetClerkUser.mockReset();
+    mockRpc.mockReset();
   });
 
-  it("returns the row when the user exists", async () => {
-    const row = { id: USER_ID, clerk_user_id: "user_abc", credits: 1 };
-    mockSingle.mockResolvedValue({ data: row, error: null });
+  it("creates the row through create_user_if_absent and answers the new row", async () => {
+    mockRpc.mockResolvedValue({ data: [TEST_USER], error: null });
 
-    expect(await ensureUserExists("user_abc")).toEqual(row);
-    expect(mockGetClerkUser).not.toHaveBeenCalled();
-  });
-
-  it("throws on a database failure, without calling Clerk or creating a user", async () => {
-    const dbError = { code: "08006", message: "connection failure" };
-    mockSingle.mockResolvedValue({ data: null, error: dbError });
-
-    await expect(ensureUserExists("user_abc")).rejects.toBe(dbError);
-    expect(mockGetClerkUser).not.toHaveBeenCalled();
-    expect(mockInsert).not.toHaveBeenCalled();
-  });
-
-  it("creates the user from Clerk when the row is missing", async () => {
-    const created = { id: USER_ID, clerk_user_id: "user_abc", credits: 1 };
-    mockSingle
-      .mockResolvedValueOnce({
-        data: null,
-        error: { code: "PGRST116", message: "no rows" },
-      })
-      .mockResolvedValueOnce({ data: created, error: null });
-    mockGetClerkUser.mockResolvedValue({
-      primaryEmailAddress: { emailAddress: "a@example.com" },
-      emailAddresses: [],
+    expect(await createUserIfAbsent(NEW_USER)).toEqual(TEST_USER);
+    expect(mockRpc).toHaveBeenCalledWith("create_user_if_absent", {
+      p_clerk_user_id: "user_abc",
+      p_email: "a@example.com",
+      p_name: "Ada Lovelace",
+      p_profile_image_url: null,
+      p_credits: 1,
     });
-
-    expect(await ensureUserExists("user_abc")).toEqual(created);
-    expect(mockInsert).toHaveBeenCalledTimes(1);
   });
 
-  it("returns null when the Clerk API fails in the fallback, as today", async () => {
-    mockSingle.mockResolvedValue({
+  it("answers null when a row for that Clerk id already exists", async () => {
+    mockRpc.mockResolvedValue({ data: [], error: null });
+
+    expect(await createUserIfAbsent(NEW_USER)).toBeNull();
+  });
+
+  it("throws when the database fails, so the caller answers 500", async () => {
+    const dbError = { code: "08006", message: "connection failure" };
+    mockRpc.mockResolvedValue({ data: null, error: dbError });
+
+    await expect(createUserIfAbsent(NEW_USER)).rejects.toBe(dbError);
+  });
+
+  it("never logs the email of a user it failed to create", async () => {
+    mockRpc.mockResolvedValue({
       data: null,
-      error: { code: "PGRST116", message: "no rows" },
+      error: { code: "08006", message: "connection failure" },
     });
-    mockGetClerkUser.mockRejectedValue(new Error("clerk down"));
 
-    expect(await ensureUserExists("user_abc")).toBeNull();
-    expect(mockInsert).not.toHaveBeenCalled();
+    await createUserIfAbsent(NEW_USER).catch(() => undefined);
+
+    expect(JSON.stringify(vi.mocked(logger.error).mock.calls)).not.toContain(
+      "a@example.com",
+    );
   });
 
-  it("throws when the database fails on the lookup after a lost creation race", async () => {
-    const dbError = { code: "08006", message: "connection failure" };
-    mockSingle
-      .mockResolvedValueOnce({
-        data: null,
-        error: { code: "PGRST116", message: "no rows" },
-      })
-      .mockResolvedValueOnce({
-        data: null,
-        error: { code: "23505", message: "duplicate key" },
-      })
-      .mockResolvedValueOnce({ data: null, error: dbError });
-    mockGetClerkUser.mockResolvedValue({
-      primaryEmailAddress: { emailAddress: "a@example.com" },
-      emailAddresses: [],
+  it("claims the welcome email only when the database says this call did", async () => {
+    mockRpc.mockResolvedValue({ data: false, error: null });
+    expect(await claimWelcomeEmail(USER_ID)).toBe(false);
+
+    mockRpc.mockResolvedValue({ data: true, error: null });
+    expect(await claimWelcomeEmail(USER_ID)).toBe(true);
+    expect(mockRpc).toHaveBeenCalledWith("claim_welcome_email", {
+      p_user_id: USER_ID,
+    });
+  });
+
+  it("answers false when the claim itself fails, so no email goes out", async () => {
+    mockRpc.mockResolvedValue({
+      data: null,
+      error: { code: "08006", message: "connection failure" },
     });
 
-    await expect(ensureUserExists("user_abc")).rejects.toBe(dbError);
+    expect(await claimWelcomeEmail(USER_ID)).toBe(false);
   });
 });

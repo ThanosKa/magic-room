@@ -1,8 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
-import { FREE_SIGNUP_CREDITS } from "@/lib/constants";
 import type { IUser } from "@/types";
 import type { Database } from "@/types/database";
+import type { NewUser } from "@/lib/user-account";
 import type {
   Charge,
   PurchaseGrant,
@@ -65,93 +65,37 @@ export async function getUserById(userId: string): Promise<IUser | null> {
   return data;
 }
 
-export async function createUser({
-  clerkUserId,
-  email,
-  initialCredits = FREE_SIGNUP_CREDITS,
-}: {
-  clerkUserId: string;
-  email: string;
-  initialCredits?: number;
-}): Promise<IUser | null> {
-  const { data, error } = await supabase
-    .from("users")
-    .insert([
-      {
-        clerk_user_id: clerkUserId,
-        email,
-        credits: initialCredits,
-      },
-    ])
-    .select()
-    .single();
+export async function createUserIfAbsent(user: NewUser): Promise<IUser | null> {
+  const { data, error } = await supabase.rpc("create_user_if_absent", {
+    p_clerk_user_id: user.clerkUserId,
+    p_email: user.email,
+    p_name: user.name,
+    p_profile_image_url: user.profileImageUrl,
+    p_credits: user.credits,
+  });
 
   if (error) {
     logger.error(
-      {
-        err: error,
-        errorCode: error.code,
-        errorMessage: error.message,
-        clerkUserId,
-        email,
-      },
+      { err: error, clerkUserId: user.clerkUserId },
       "Error creating user",
     );
-    return null;
+    throw error;
   }
 
-  return data;
+  return data[0] ?? null;
 }
 
-export async function ensureUserExists(
-  clerkUserId: string,
-): Promise<IUser | null> {
-  const user = await getUserByClerkId(clerkUserId);
+export async function claimWelcomeEmail(userId: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("claim_welcome_email", {
+    p_user_id: userId,
+  });
 
-  if (user) {
-    return user;
+  if (error) {
+    logger.error({ err: error, userId }, "Error claiming the welcome email");
+    return false;
   }
 
-  logger.warn(
-    { clerkUserId },
-    "User missing in Supabase - webhook may have failed, creating from Clerk API",
-  );
-
-  try {
-    const { clerkClient } = await import("@clerk/nextjs/server");
-    const client = await clerkClient();
-    const clerkUser = await client.users.getUser(clerkUserId);
-    const email =
-      clerkUser.primaryEmailAddress?.emailAddress ??
-      clerkUser.emailAddresses[0]?.emailAddress;
-
-    if (!email) {
-      logger.error(
-        { clerkUserId },
-        "No email found for Clerk user - cannot create user",
-      );
-      return null;
-    }
-
-    const newUser = await createUser({
-      clerkUserId,
-      email,
-      initialCredits: FREE_SIGNUP_CREDITS,
-    });
-
-    if (newUser) {
-      logger.info(
-        { clerkUserId, userId: newUser.id },
-        "User created from Clerk API fallback",
-      );
-      return newUser;
-    }
-  } catch (error) {
-    logger.error({ err: error, clerkUserId }, "Fallback user creation failed");
-    return null;
-  }
-
-  return getUserByClerkId(clerkUserId);
+  return data === true;
 }
 
 export async function updateUser({

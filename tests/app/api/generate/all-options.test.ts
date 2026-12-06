@@ -27,7 +27,7 @@ vi.mock("@/lib/supabase", async () => {
   const actual = await vi.importActual("@/lib/supabase");
   return {
     ...actual,
-    ensureUserExists: vi.fn(),
+    getUserByClerkId: vi.fn(),
   };
 });
 
@@ -62,6 +62,7 @@ const TEST_USER = {
   credits: 10,
   name: null,
   profile_image_url: null,
+  welcome_email_sent_at: null,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };
@@ -114,7 +115,7 @@ describe("Generate Route - all 14 styles and 14 room types", () => {
       remaining: 99,
       resetAt: Date.now() + 3600000,
     });
-    vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+    vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
     creditStore.charge.mockResolvedValue(true);
     vi.mocked(openrouterLib.generateDesign).mockResolvedValue({
       success: true,

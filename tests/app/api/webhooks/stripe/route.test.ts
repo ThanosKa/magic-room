@@ -30,7 +30,7 @@ vi.mock("@/lib/supabase", async () => {
   return {
     ...actual,
     getUserById: vi.fn(),
-    ensureUserExists: vi.fn(),
+    getUserByClerkId: vi.fn(),
   };
 });
 vi.mock("@/lib/stripe", async () => {
@@ -51,8 +51,13 @@ vi.mock("@/lib/redis", async () => {
 vi.mock("next/server", () => ({
   after: vi.fn(),
 }));
+vi.mock("@clerk/nextjs/server", () => ({
+  auth: vi.fn(),
+  clerkClient: vi.fn(() => Promise.reject(new Error("Not Found"))),
+}));
 vi.mock("@/lib/email", () => ({
   sendPurchaseEmail: vi.fn(() => Promise.resolve()),
+  sendWelcomeEmail: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/lib/logger", () => ({
   logger: {
@@ -324,6 +329,7 @@ describe("Stripe Webhook Route", () => {
       vi.mocked(stripeLib.parseWebhookEvent).mockResolvedValue(event);
       vi.mocked(redisLib.isWebhookProcessed).mockResolvedValue(false);
       vi.mocked(supabaseLib.getUserById).mockResolvedValue(null);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
 
       const body = JSON.stringify(event);
       const request = new Request("http://localhost:3000/api/webhooks/stripe", {

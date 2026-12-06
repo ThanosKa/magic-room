@@ -1,8 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
 import { z } from "zod";
 import { CREDIT_PACKAGES } from "@/lib/constants";
 import { createCheckoutSession } from "@/lib/stripe";
-import { ensureUserExists } from "@/lib/supabase";
+import { signedInUser } from "@/lib/user-account";
 import { logger } from "@/lib/logger";
 
 const CheckoutSchema = z.object({
@@ -11,21 +10,9 @@ const CheckoutSchema = z.object({
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    const user = await ensureUserExists(userId);
-    if (!user) {
-      return new Response(JSON.stringify({ error: "User not found" }), {
-        status: 404,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+    const account = await signedInUser();
+    if (!account.ok) return account.response;
+    const { user } = account;
 
     const body: unknown = await request.json();
     const parsed = CheckoutSchema.safeParse(body);
