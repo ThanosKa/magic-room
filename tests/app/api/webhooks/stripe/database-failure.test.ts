@@ -44,6 +44,7 @@ vi.mock("@/lib/redis", async () => {
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/email", () => ({
   sendPurchaseEmail: vi.fn(() => Promise.resolve()),
+  sendWelcomeEmail: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },

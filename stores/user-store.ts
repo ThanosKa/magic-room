@@ -10,6 +10,7 @@ const userResponseSchema = z.object({
     credits: z.number(),
     name: z.string().nullable(),
     profile_image_url: z.string().nullable(),
+    welcome_email_sent_at: z.string().nullable(),
     created_at: z.string().nullable(),
     updated_at: z.string().nullable(),
   }),

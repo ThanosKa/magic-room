@@ -5,6 +5,7 @@ import * as redisLib from "@/lib/redis";
 import { sendWelcomeEmail } from "@/lib/email";
 import { logger } from "@/lib/logger";
 import { after } from "next/server";
+import type { IUser } from "@/types";
 
 const verifyMock = vi.hoisted(() =>
   vi.fn<(payload: string, headers: Record<string, string>) => unknown>(),
@@ -51,7 +52,8 @@ vi.mock("@/lib/supabase", async () => {
     await vi.importActual<typeof import("@/lib/supabase")>("@/lib/supabase");
   return {
     ...actual,
-    createUser: vi.fn(),
+    createUserIfAbsent: vi.fn(),
+    claimWelcomeEmail: vi.fn(),
     getUserByClerkId: vi.fn(),
     updateUser: vi.fn(),
     deleteUser: vi.fn(),
@@ -76,13 +78,14 @@ vi.mock("@/lib/logger", () => ({
 
 const TEST_CLERK_USER_ID = "user_test_123";
 const TEST_EMAIL = "test@example.com";
-const TEST_USER = {
+const TEST_USER: IUser = {
   id: "db_user_123",
   clerk_user_id: TEST_CLERK_USER_ID,
   email: TEST_EMAIL,
   credits: 1,
   name: "Test User",
   profile_image_url: "https://example.com/avatar.jpg",
+  welcome_email_sent_at: null,
   created_at: "2025-01-01T00:00:00Z",
   updated_at: "2025-01-01T00:00:00Z",
 };
@@ -97,6 +100,17 @@ function createRequest(body: string): Request {
 async function mockSvixHeaders(values: Record<string, string>) {
   const { headers } = await import("next/headers");
   vi.mocked(headers).mockResolvedValue(new Headers(values));
+}
+
+function givenTheRowIsCreatedByThisCall() {
+  let row: IUser | null = null;
+  vi.mocked(supabaseLib.getUserByClerkId).mockImplementation(async () => row);
+  vi.mocked(supabaseLib.createUserIfAbsent).mockImplementation(async () => {
+    if (row) return null;
+    row = TEST_USER;
+    return row;
+  });
+  vi.mocked(supabaseLib.claimWelcomeEmail).mockResolvedValue(true);
 }
 
 describe("Clerk Webhook Route", () => {
@@ -128,26 +142,86 @@ describe("Clerk Webhook Route", () => {
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
 
-        vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
-        vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
-        vi.mocked(supabaseLib.updateUser).mockResolvedValue(TEST_USER);
+        givenTheRowIsCreatedByThisCall();
 
         const response = await POST(
           createRequest(JSON.stringify(eventPayload)),
         );
         expect(response.status).toBe(200);
-        expect(supabaseLib.createUser).toHaveBeenCalledWith({
+        expect(await response.text()).toBe("User created successfully");
+        expect(supabaseLib.createUserIfAbsent).toHaveBeenCalledWith({
           clerkUserId: TEST_CLERK_USER_ID,
           email: TEST_EMAIL,
-          initialCredits: 1,
+          name: "Test User",
+          profileImageUrl: "https://example.com/avatar.jpg",
+          credits: 1,
         });
-        expect(supabaseLib.updateUser).toHaveBeenCalledWith({
-          clerkUserId: TEST_CLERK_USER_ID,
-          updates: expect.objectContaining({
-            name: "Test User",
-            profileImageUrl: "https://example.com/avatar.jpg",
-          }),
+        expect(sendWelcomeEmail).toHaveBeenCalledWith({
+          to: TEST_EMAIL,
+          firstName: "Test",
+          lastName: "User",
         });
+      });
+
+      it("creates the User with the address Clerk marks as primary, not the first one", async () => {
+        const eventPayload = {
+          type: "user.created",
+          data: {
+            id: TEST_CLERK_USER_ID,
+            primary_email_address_id: "idn_primary",
+            email_addresses: [
+              { id: "idn_other", email_address: "old@example.com" },
+              { id: "idn_primary", email_address: TEST_EMAIL },
+            ],
+          },
+        };
+        await mockSvixHeaders({
+          "svix-id": "msg_primary",
+          "svix-timestamp": "1234567890",
+          "svix-signature": "v1,test",
+        });
+        verifyMock.mockReturnValue(eventPayload);
+        vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
+        givenTheRowIsCreatedByThisCall();
+
+        await POST(createRequest(JSON.stringify(eventPayload)));
+
+        expect(supabaseLib.createUserIfAbsent).toHaveBeenCalledWith(
+          expect.objectContaining({ email: TEST_EMAIL }),
+        );
+        expect(sendWelcomeEmail).toHaveBeenCalledWith(
+          expect.objectContaining({ to: TEST_EMAIL }),
+        );
+      });
+
+      it("sends no welcome email when the fallback created the row first", async () => {
+        const eventPayload = {
+          type: "user.created",
+          data: {
+            id: TEST_CLERK_USER_ID,
+            email_addresses: [{ email_address: TEST_EMAIL }],
+          },
+        };
+        await mockSvixHeaders({
+          "svix-id": "msg_lost_race",
+          "svix-timestamp": "1234567890",
+          "svix-signature": "v1,test",
+        });
+        verifyMock.mockReturnValue(eventPayload);
+        vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
+        vi.mocked(supabaseLib.getUserByClerkId)
+          .mockResolvedValueOnce(null)
+          .mockResolvedValue(TEST_USER);
+        vi.mocked(supabaseLib.createUserIfAbsent).mockResolvedValue(null);
+
+        const response = await POST(
+          createRequest(JSON.stringify(eventPayload)),
+        );
+
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe("User already exists");
+        expect(supabaseLib.claimWelcomeEmail).not.toHaveBeenCalled();
+        expect(sendWelcomeEmail).not.toHaveBeenCalled();
       });
 
       it("answers Clerk without waiting for the welcome email, and logs one that fails", async () => {
@@ -165,8 +239,7 @@ describe("Clerk Webhook Route", () => {
         });
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
-        vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
-        vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
+        givenTheRowIsCreatedByThisCall();
         let failWelcome: (error: Error) => void = () => {};
         vi.mocked(sendWelcomeEmail).mockImplementationOnce(
           () =>
@@ -203,10 +276,7 @@ describe("Clerk Webhook Route", () => {
         });
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
-        vi.mocked(supabaseLib.getUserByClerkId)
-          .mockResolvedValueOnce(null)
-          .mockResolvedValueOnce(TEST_USER);
-        vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
+        givenTheRowIsCreatedByThisCall();
 
         await POST(createRequest(JSON.stringify(eventPayload)));
         await POST(createRequest(JSON.stringify(eventPayload)));
@@ -244,7 +314,8 @@ describe("Clerk Webhook Route", () => {
           createRequest(JSON.stringify(eventPayload)),
         );
         expect(response.status).toBe(200);
-        expect(supabaseLib.createUser).not.toHaveBeenCalled();
+        expect(supabaseLib.createUserIfAbsent).not.toHaveBeenCalled();
+        expect(sendWelcomeEmail).not.toHaveBeenCalled();
       });
 
       it("answers a second delivery of the same svix id with 200 and creates the User once", async () => {
@@ -262,10 +333,7 @@ describe("Clerk Webhook Route", () => {
         });
         verifyMock.mockReturnValue(eventPayload);
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
-        vi.mocked(supabaseLib.getUserByClerkId)
-          .mockResolvedValueOnce(null)
-          .mockResolvedValueOnce(TEST_USER);
-        vi.mocked(supabaseLib.createUser).mockResolvedValue(TEST_USER);
+        givenTheRowIsCreatedByThisCall();
 
         const first = await POST(createRequest(JSON.stringify(eventPayload)));
         const second = await POST(createRequest(JSON.stringify(eventPayload)));
@@ -274,7 +342,8 @@ describe("Clerk Webhook Route", () => {
         expect(await first.text()).toBe("User created successfully");
         expect(second.status).toBe(200);
         expect(await second.text()).toBe("User already exists");
-        expect(supabaseLib.createUser).toHaveBeenCalledTimes(1);
+        expect(supabaseLib.createUserIfAbsent).toHaveBeenCalledTimes(1);
+        expect(sendWelcomeEmail).toHaveBeenCalledTimes(1);
       });
 
       it("should return 400 if no email found", async () => {
@@ -321,7 +390,9 @@ describe("Clerk Webhook Route", () => {
         vi.mocked(redisLib.markWebhookProcessed).mockResolvedValue(true);
 
         vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
-        vi.mocked(supabaseLib.createUser).mockResolvedValue(null);
+        vi.mocked(supabaseLib.createUserIfAbsent).mockRejectedValue(
+          new Error("connection refused"),
+        );
 
         const response = await POST(
           createRequest(JSON.stringify(eventPayload)),
@@ -675,7 +746,7 @@ describe("Clerk Webhook Route", () => {
 
         expect(response.status).toBe(500);
         expect(await response.text()).toBe("Error creating user");
-        expect(supabaseLib.createUser).not.toHaveBeenCalled();
+        expect(supabaseLib.createUserIfAbsent).not.toHaveBeenCalled();
         expect(sendWelcomeEmail).not.toHaveBeenCalled();
         expect(redisLib.markWebhookProcessed).not.toHaveBeenCalled();
       });

@@ -6,12 +6,13 @@ import { TEST_USER } from "@/lib/test-utils";
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
+  clerkClient: vi.fn(),
 }));
 vi.mock("@/lib/supabase", async () => {
   const actual = await vi.importActual("@/lib/supabase");
   return {
     ...actual,
-    ensureUserExists: vi.fn(),
+    getUserByClerkId: vi.fn(),
   };
 });
 vi.mock("@/lib/stripe", async () => {
@@ -29,7 +30,7 @@ vi.mock("@/lib/logger", () => ({
   },
 }));
 
-const { auth } = await import("@clerk/nextjs/server");
+const { auth, clerkClient } = await import("@clerk/nextjs/server");
 
 type AuthResult = Awaited<ReturnType<typeof auth>>;
 function mockAuth(userId: string | null) {
@@ -62,9 +63,10 @@ describe("Checkout Route", () => {
       expect(response.status).toBe(401);
     });
 
-    it("should return 404 when user is not found in database", async () => {
+    it("answers 404 when there is no row and Clerk cannot give the person either", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(null);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(null);
+      vi.mocked(clerkClient).mockRejectedValue(new Error("Not Found"));
 
       const request = new Request("http://localhost:3000/api/checkout", {
         method: "POST",
@@ -74,11 +76,12 @@ describe("Checkout Route", () => {
 
       const response = await POST(request);
       expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: "User not found" });
     });
 
     it("should return 400 for invalid packageId", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
 
       const request = new Request("http://localhost:3000/api/checkout", {
         method: "POST",
@@ -92,7 +95,7 @@ describe("Checkout Route", () => {
 
     it("should create checkout session for valid starter package", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockResolvedValue(
         mockCheckoutSession("cs_test_123", "https://checkout.stripe.com/..."),
       );
@@ -121,7 +124,7 @@ describe("Checkout Route", () => {
 
     it("should create checkout session for valid growth package", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockResolvedValue(
         mockCheckoutSession("cs_test_456", "https://checkout.stripe.com/..."),
       );
@@ -147,7 +150,7 @@ describe("Checkout Route", () => {
 
     it("should create checkout session for valid premium package", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockResolvedValue(
         mockCheckoutSession("cs_test_789", "https://checkout.stripe.com/..."),
       );
@@ -173,7 +176,7 @@ describe("Checkout Route", () => {
 
     it("should handle Stripe session creation errors", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
       vi.mocked(stripeLib.createCheckoutSession).mockRejectedValue(
         new Error("Stripe API error"),
       );
@@ -193,7 +196,7 @@ describe("Checkout Route", () => {
 
     it("should reject old package IDs (pro, ultimate)", async () => {
       mockAuth(TEST_USER.clerk_user_id);
-      vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(TEST_USER);
+      vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(TEST_USER);
 
       const request = new Request("http://localhost:3000/api/checkout", {
         method: "POST",

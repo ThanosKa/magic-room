@@ -1,5 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
-import { ensureUserExists } from "@/lib/supabase";
+import { signedInUser } from "@/lib/user-account";
 import { spendCredits } from "@/lib/credit-ledger";
 import { checkRateLimit } from "@/lib/redis";
 import { designRoom } from "@/lib/room-designer";
@@ -28,11 +27,17 @@ async function handleGenerate(request: Request): Promise<Response> {
   try {
     logger.info({}, "[Generate] POST request received");
 
-    const { userId: clerkUserId } = await auth();
-    if (!clerkUserId) {
-      return await designForGuest({ request });
-    }
-    logger.info({ userId: clerkUserId }, "[Generate] User authenticated");
+    const account = await signedInUser((rejection) =>
+      rejection === "signed-out"
+        ? designForGuest({ request })
+        : responseFor({ kind: rejection }),
+    );
+    if (!account.ok) return account.response;
+    const { user } = account;
+    logger.info(
+      { userId: user.clerk_user_id, credits: user.credits },
+      "[Generate] User loaded",
+    );
 
     const body: unknown = await request.json();
     const parsed = generateRequestSchema.safeParse(body);
@@ -53,17 +58,6 @@ async function handleGenerate(request: Request): Promise<Response> {
     logger.info(
       { roomType, theme, quality, creditCost, hasCustomPrompt: !!customPrompt },
       "[Generate] Request validated",
-    );
-
-    const user = await ensureUserExists(clerkUserId);
-    if (!user) {
-      logger.error({ userId: clerkUserId }, "[Generate] User not found");
-      return responseFor({ kind: "account-missing" });
-    }
-
-    logger.info(
-      { credits: user.credits, required: creditCost },
-      "[Generate] User loaded",
     );
 
     if (user.credits < creditCost) {

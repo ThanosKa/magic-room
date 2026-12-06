@@ -12,9 +12,15 @@ export type Intake<E> =
 const clerkUserDataSchema = z.object({
   id: z.string(),
   email_addresses: z
-    .array(z.object({ email_address: z.string().optional().catch(undefined) }))
+    .array(
+      z.object({
+        id: z.string().optional().catch(undefined),
+        email_address: z.string().optional().catch(undefined),
+      }),
+    )
     .optional()
     .catch(undefined),
+  primary_email_address_id: z.string().nullable().optional().catch(undefined),
   first_name: z.string().nullable().optional().catch(undefined),
   last_name: z.string().nullable().optional().catch(undefined),
   image_url: z.string().nullable().optional().catch(undefined),

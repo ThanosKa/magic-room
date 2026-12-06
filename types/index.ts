@@ -56,6 +56,7 @@ export type IUser = {
   credits: number;
   name: string | null;
   profile_image_url: string | null;
+  welcome_email_sent_at: string | null;
   created_at: string | null;
   updated_at: string | null;
 };

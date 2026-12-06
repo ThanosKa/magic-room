@@ -60,7 +60,7 @@ vi.mock("@/lib/supabase", async () => {
   const actual = await vi.importActual("@/lib/supabase");
   return {
     ...actual,
-    ensureUserExists: vi.fn(),
+    getUserByClerkId: vi.fn(),
   };
 });
 
@@ -220,7 +220,7 @@ describe("Guest design (signed out)", () => {
     expect(openrouterLib.generateDesign).toHaveBeenCalledWith(
       expect.objectContaining({ quality: "standard" }),
     );
-    expect(supabaseLib.ensureUserExists).not.toHaveBeenCalled();
+    expect(supabaseLib.getUserByClerkId).not.toHaveBeenCalled();
     expect(creditStore.charge).not.toHaveBeenCalled();
   });
 
@@ -313,13 +313,14 @@ describe("Signed-in design while guest design is on", () => {
       credits: 5,
       name: null,
       profile_image_url: null,
+      welcome_email_sent_at: null,
       created_at: null,
       updated_at: null,
     };
     vi.mocked(auth).mockResolvedValue({
       userId: user.clerk_user_id,
     } as AuthResult);
-    vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(user);
+    vi.mocked(supabaseLib.getUserByClerkId).mockResolvedValue(user);
     creditStore.charge.mockResolvedValue(true);
 
     const first = await send(guestRequest());

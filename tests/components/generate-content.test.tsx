@@ -201,6 +201,7 @@ function userRow(credits: number) {
     credits,
     name: null,
     profile_image_url: null,
+    welcome_email_sent_at: null,
     created_at: null,
     updated_at: null,
   };
