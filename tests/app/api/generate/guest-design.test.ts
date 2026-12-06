@@ -6,12 +6,23 @@ import * as openrouterLib from "@/lib/openrouter";
 import { auth } from "@clerk/nextjs/server";
 import { GUEST_DESIGNS_PER_DAY } from "@/lib/constants";
 import { visitorNetwork } from "@/lib/guest-design";
-import { inMemoryLedger } from "@/tests/lib/__fixtures__/in-memory-ledger";
+import type { CreditStore } from "@/lib/credit-ledger";
 
 type AuthResult = Awaited<ReturnType<typeof auth>>;
 type SetOptions = { nx?: boolean; ex?: number };
 
 const store = vi.hoisted(() => new Map<string, number | string>());
+
+const creditStore = vi.hoisted(() => ({
+  charge: vi.fn<CreditStore["charge"]>(),
+  refund: vi.fn<CreditStore["refund"]>(),
+  grantPurchase: vi.fn<CreditStore["grantPurchase"]>(),
+}));
+
+vi.mock("@/lib/credit-ledger", async (importActual) => {
+  const actual = await importActual<typeof import("@/lib/credit-ledger")>();
+  return { ...actual, ...actual.createCreditLedger(creditStore) };
+});
 
 vi.mock("@upstash/redis", () => ({
   Redis: class {
@@ -50,9 +61,6 @@ vi.mock("@/lib/supabase", async () => {
   return {
     ...actual,
     ensureUserExists: vi.fn(),
-    deductCreditsWithUsage: vi.fn(),
-    createTransaction: vi.fn(),
-    addCredits: vi.fn(),
   };
 });
 
@@ -195,7 +203,7 @@ describe("Guest design (signed out)", () => {
     expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
   });
 
-  it("makes one free Quick design without charging any credits", async () => {
+  it("makes one free Quick Guest design with no Charge", async () => {
     const { status, body } = await send(guestRequest({ token: GOOD_TOKEN }));
 
     expect(status).toBe(200);
@@ -207,7 +215,7 @@ describe("Guest design (signed out)", () => {
       expect.objectContaining({ quality: "standard" }),
     );
     expect(supabaseLib.ensureUserExists).not.toHaveBeenCalled();
-    expect(supabaseLib.deductCreditsWithUsage).not.toHaveBeenCalled();
+    expect(creditStore.charge).not.toHaveBeenCalled();
   });
 
   it("refuses a second guest design from the same IP on the same day", async () => {
@@ -287,7 +295,7 @@ describe("Guest design (signed out)", () => {
 });
 
 describe("Signed-in design while guest design is on", () => {
-  it("needs no Turnstile token, spends credits and leaves the guest cap alone", async () => {
+  it("needs no Turnstile token, makes a Charge and leaves the guest cap alone", async () => {
     const user = {
       id: "user_test_123",
       clerk_user_id: "clerk_user_123",
@@ -302,14 +310,7 @@ describe("Signed-in design while guest design is on", () => {
       userId: user.clerk_user_id,
     } as AuthResult);
     vi.mocked(supabaseLib.ensureUserExists).mockResolvedValue(user);
-    inMemoryLedger.reset();
-    inMemoryLedger.setBalance(user.id, user.credits);
-    vi.mocked(supabaseLib.deductCreditsWithUsage).mockImplementation(
-      inMemoryLedger.supabaseFunctions.deductCreditsWithUsage,
-    );
-    vi.mocked(supabaseLib.createTransaction).mockImplementation(
-      inMemoryLedger.supabaseFunctions.createTransaction,
-    );
+    creditStore.charge.mockResolvedValue(true);
 
     const first = await send(guestRequest());
     const second = await send(guestRequest({ quality: "ultra" }));
@@ -317,9 +318,15 @@ describe("Signed-in design while guest design is on", () => {
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     expect(fetch).not.toHaveBeenCalled();
-    expect(supabaseLib.deductCreditsWithUsage).toHaveBeenCalledWith({
+    expect(creditStore.charge).toHaveBeenNthCalledWith(1, {
       userId: user.id,
       amount: 1,
+      designId: expect.stringMatching(/^gen_/),
+    });
+    expect(creditStore.charge).toHaveBeenNthCalledWith(2, {
+      userId: user.id,
+      amount: 3,
+      designId: expect.stringMatching(/^gen_/),
     });
     expect(
       [...store.keys()].filter((key) => key.startsWith("guest-design:")),

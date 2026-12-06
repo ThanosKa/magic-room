@@ -3,6 +3,11 @@ import { logger } from "@/lib/logger";
 import { FREE_SIGNUP_CREDITS } from "@/lib/constants";
 import type { IUser } from "@/types";
 import type { Database } from "@/types/database";
+import type {
+  Charge,
+  PurchaseGrant,
+  PurchaseGrantOutcome,
+} from "@/lib/credit-ledger";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -214,18 +219,17 @@ export async function deleteUser(clerkUserId: string) {
 export async function deductCreditsWithUsage({
   userId,
   amount,
-}: {
-  userId: string;
-  amount: number;
-}) {
-  const { data, error } = await supabase.rpc("deduct_credits_with_usage", {
+  designId,
+}: Charge): Promise<boolean> {
+  const { data, error } = await supabase.rpc("charge_design", {
     p_user_id: userId,
     p_amount: amount,
+    p_design_id: designId,
   });
 
   if (error) {
     logger.error(
-      { err: error, userId, amount },
+      { err: error, userId, amount, generationId: designId },
       "Error deducting credits with usage row",
     );
     return false;
@@ -234,135 +238,48 @@ export async function deductCreditsWithUsage({
   return data === true;
 }
 
-export async function addCredits({
+export async function refundDesign({
   userId,
   amount,
-}: {
-  userId: string;
-  amount: number;
-}) {
-  const { data, error } = await supabase.rpc("add_credits", {
+  designId,
+}: Charge): Promise<boolean> {
+  const { data, error } = await supabase.rpc("refund_design", {
     p_user_id: userId,
     p_amount: amount,
+    p_design_id: designId,
   });
 
   if (error) {
-    logger.error({ err: error, userId, amount }, "Error adding credits");
+    logger.error(
+      { err: error, userId, amount, generationId: designId },
+      "Error refunding credits",
+    );
     return false;
   }
 
   return data === true;
 }
 
-export async function createTransaction({
-  userId,
-  type,
-  amount,
-  stripePaymentId,
-  metadata,
-}: {
-  userId: string;
-  type: "purchase" | "usage" | "bonus" | "refund";
-  amount: number;
-  stripePaymentId?: string;
-  metadata?: Record<string, unknown>;
-}) {
-  const { data, error } = await supabase
-    .from("transactions")
-    .insert([
-      {
-        user_id: userId,
-        type,
-        amount,
-        stripe_payment_id: stripePaymentId,
-        metadata,
-      },
-    ])
-    .select()
-    .single();
-
-  if (error) {
-    logger.error(
-      { err: error, userId, type, amount },
-      "Error creating transaction",
-    );
-    return null;
-  }
-
-  return data;
-}
-
 export async function grantPurchaseCredits({
   userId,
-  stripePaymentId,
+  paymentId,
   credits,
   metadata,
-}: {
-  userId: string;
-  stripePaymentId: string;
-  credits: number;
-  metadata: Record<string, unknown>;
-}) {
+}: PurchaseGrant): Promise<PurchaseGrantOutcome> {
   const { data, error } = await supabase.rpc("grant_purchase_credits", {
     p_user_id: userId,
-    p_stripe_payment_id: stripePaymentId,
+    p_stripe_payment_id: paymentId,
     p_credits: credits,
     p_metadata: metadata,
   });
 
   if (error) {
     logger.error(
-      { err: error, userId, stripePaymentId, credits },
+      { err: error, userId, stripePaymentId: paymentId, credits },
       "Error granting purchased credits",
     );
-    return null;
+    return "failed";
   }
 
-  return { granted: data === true };
-}
-
-export async function hasRefundForPrediction({
-  userId,
-  predictionId,
-}: {
-  userId: string;
-  predictionId: string;
-}) {
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("type", "refund")
-    .contains("metadata", { predictionId })
-    .limit(1);
-
-  if (error) {
-    logger.error(
-      { err: error, userId, predictionId },
-      "Error checking refund transaction",
-    );
-    return false;
-  }
-
-  return Array.isArray(data) && data.length > 0;
-}
-
-export async function deleteImageFromStorage({
-  bucketName,
-  path,
-}: {
-  bucketName: string;
-  path: string;
-}) {
-  const { error } = await supabase.storage.from(bucketName).remove([path]);
-
-  if (error) {
-    logger.error(
-      { err: error, bucketName, path },
-      "Error deleting image from storage",
-    );
-    return false;
-  }
-
-  return true;
+  return data === true ? "granted" : "already-granted";
 }

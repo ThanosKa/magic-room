@@ -9,10 +9,10 @@ Money and credit rules. Each one exists to keep a user from being charged twice,
 
 ## The generate route (`app/api/generate/route.ts`)
 
-- Order: auth → Zod → `ensureUserExists` → balance check (402) → `checkRateLimit` (429) → `spendCredits` (`deductCreditsWithUsage` → OpenRouter).
+- Order: auth → Zod → `ensureUserExists` → balance check (402) → `checkRateLimit` (429) → `spendCredits` (Charge → OpenRouter → Refund on any failure).
 - No Clerk user goes to `designForGuest` (`lib/guest-design.ts`) instead. Order: both Turnstile keys set, else 401 → Zod (400) → Quick only, else 401 → token present, else 403 → siteverify (`lib/turnstile.ts`, plain `fetch`; any failure, an unreachable siteverify included, is 403) → `claimGuestDesign` (429 with `code: "guest-used"` or `"guest-closed"`) → `designRoom`. Guests touch no credits. A failed or aborted design calls `releaseGuestDesign`, so the visitor can try again.
-- The route charges and refunds only through `spendCredits` in the credit ledger (`lib/credit-ledger.ts`), handing it the prompt and the OpenRouter call as the work, and has no Refund code of its own. The Charge and its `usage` row are written together or not at all: if either fails, the ledger answers `not-charged` (500 "Failed to deduct credits") and the Design never starts. After the Charge, the ledger gives every failure, a thrown error included, exactly one Refund. It answers `not-charged`, `delivered`, `refunded` or `refund-failed`, and the route maps each kind to its response.
-- The ledger's Refund adds the credits through `addCredits`, then writes a `refund` transaction. It answers `refunded` only when the credits were added, so the route never claims a refund that did not happen. `refund-failed` does not carry the Refund's error, so the route logs that line without it.
+- The route charges and refunds only through `spendCredits` in the credit ledger (`lib/credit-ledger.ts`), handing it the prompt and the OpenRouter call as the work, and has no Refund code of its own. The Charge and its `usage` row, which names the Design id, are written together or not at all: if either fails, the ledger answers `not-charged` (500 "Failed to deduct credits") and the Design never starts. After the Charge, the ledger gives every failure, a thrown error included, exactly one Refund. It answers `not-charged`, `delivered`, `refunded` or `refund-failed`, and the route maps each kind to its response.
+- The ledger's Refund is one SQL call, `refund_design` (`007`): it gives the Credits back and writes the `refund` row together, or does neither. It refunds only a Design that has a Charge for the same User and amount, and at most once per Design. The ledger answers `refunded` only when that call returned true, so the route never claims a refund that did not happen. `refund-failed` does not carry the Refund's error, so the route logs that line without it.
 - A 500 body with `success: false` is the client's signal that the credits came back (`components/generate/tool-messages.tsx`). Send it only on `refunded`.
 - Retrying a generation is the user's choice: an automatic retry spends credits or OpenRouter money a second time.
 - There is no `maxDuration`: Workers ignore it, and a request runs as long as the client stays connected. `generateDesign` gives up after `OPENROUTER_TIMEOUT_MS` (280 s), which ends in the refund. A wait over 100 s with OpenRouter has not been proven on the Worker.
@@ -20,15 +20,16 @@ Money and credit rules. Each one exists to keep a user from being charged twice,
 
 ## Balance writes
 
-- Change a balance only through a SQL function: `deductCreditsWithUsage` (`006`), `addCredits` (`005`) or `grantPurchaseCredits` (`004`). Each changes it in one database call, so requests landing together cannot overwrite each other. Never write a balance computed in app code.
-- Every usage, refund and purchase also writes a `transactions` row.
-- `tests/supabase/credit-functions.test.ts` runs these SQL functions for real on in-memory Postgres (PGlite, a dev dependency): it applies every file in `supabase/migrations/` in order after creating the Supabase roles and `auth.uid()` stand-ins. Add a new migration's function there. It cannot test two connections at once; the row lock guards that.
-- Migration `006_charge_with_usage_row.sql` adds `deduct_credits_with_usage`, which subtracts the amount and writes the `usage` row in one transaction (both or nothing). The ledger charges only through it. `deduct_credits` (`005`) stays in the database with no caller in the code, so rolling the code back needs no migration.
+- The Credit ledger (`lib/credit-ledger.ts`) owns every Balance write. It talks to storage through a `CreditStore` with three calls, each one all-or-nothing SQL function that also writes its `transactions` row: Charge (`charge_design`, `007`), Refund (`refund_design`, `007`) and Purchase grant (`grant_purchase_credits`, `004`). The production store is `deductCreditsWithUsage`, `refundDesign` and `grantPurchaseCredits` in `lib/supabase.ts`; nothing else imports them. Each changes the Balance in one database call, so requests landing together cannot overwrite each other. Never write a balance computed in app code.
+- Migration `007_refund_keyed_by_design.sql` adds a `design_id` column on `transactions`, one unique index per type (one Charge and one Refund per Design), and the two functions. Rows from before 007 keep `design_id` empty. `deduct_credits`, `add_credits` (`005`) and `deduct_credits_with_usage` (`006`) stay in the database with no caller in the code, so rolling the code back needs no migration. Why the Refund requires a matching Charge: `docs/adr/0006-refund-requires-a-matching-charge.md`.
+- `tests/supabase/credit-functions.test.ts` runs these SQL functions for real on in-memory Postgres (PGlite, a dev dependency), through `tests/supabase/migrated-database.ts`: it applies every file in `supabase/migrations/` in order after creating the Supabase roles and `auth.uid()` stand-ins. Add a new migration's function there.
+- `tests/lib/credit-ledger.contract.ts` is the one Credit ledger contract suite. `pnpm test` runs it on PGlite (`tests/lib/credit-ledger.test.ts`); `pnpm test:db` runs it on the local stack through the production Supabase client (`tests/lib/credit-ledger.db.test.ts`, `vitest.db.config.ts`), which also tests two connections at once. `pnpm test:db` reads the stack's URLs and key from `supabase status`, skips unless both URLs point at this machine, and is not part of `pnpm check`; run `supabase db reset` first when a migration is new. The suite raises faults inside the SQL functions with test triggers and runs the reconciliation query below after every scenario.
+- Route tests replace the ledger's store with `vi.fn()` calls through `createCreditLedger` and never mock the Supabase credit functions. The one exception is `prompt-baseline.test.ts`, which stays as recorded and still stubs `deductCreditsWithUsage`, so the production ledger keeps charging through that name.
 
 ## Stripe webhook (`app/api/webhooks/stripe/route.ts`)
 
 - Verify first: `receiveStripeEvent` (`lib/webhook-intake.ts`) reads the raw body and awaits `parseWebhookEvent`; a missing or bad signature returns its 401 response unchanged. It uses `constructEventAsync`, because the sync `constructEvent` throws on Workers and every real event would look like a bad signature.
-- Grant only through `grantPurchase` in `lib/credit-ledger.ts`, which calls the `grant_purchase_credits` SQL function (`supabase/migrations/004_atomic_purchase_grant.sql`) via `grantPurchaseCredits` in `lib/supabase.ts`. It writes the transaction and adds the credits together, and a unique index allows one purchase row per payment. This is what stops double grants.
+- Grant only through `grantPurchase` in `lib/credit-ledger.ts`, which calls the `grant_purchase_credits` SQL function (`supabase/migrations/004_atomic_purchase_grant.sql`) through the ledger's store. It writes the transaction and adds the credits together, and a unique index allows one purchase row per payment. This is what stops double grants.
 - A failed grant returns 500 so Stripe redelivers. `isWebhookProcessed({ webhookType: "stripe", eventId })` before any work and `markWebhookProcessed` after the grant only save work: the Redis key lasts 24 hours and a Redis error fails open.
 - Grant credits only when `payment_status` is `paid` or `no_payment_required`, and only from `metadata.packageId` looked up in `CREDIT_PACKAGES`.
 - Resolve the user from `metadata.userId` or `client_reference_id`: Supabase UUID first, then Clerk id.
@@ -66,30 +67,45 @@ Money and credit rules. Each one exists to keep a user from being charged twice,
 
 ## Reconciliation query
 
-Every User's Balance must equal 1 (the Free sign-up credit) plus their purchase, bonus and refund rows, minus their usage rows, and no User may have more refunds than charges of the same amount. Run it read-only (the Supabase SQL editor, or `psql` on the local stack); zero rows means the Balances and the Credit ledger agree. Before migration 006 a Charge could land without its `usage` row, so an old mismatch is history, not a live bug: compare its dates with the release that fixed it.
+Every User's Balance must equal 1 (the Free sign-up credit) plus their purchase, bonus and refund rows, minus their usage rows. Every `refund` row that names a Design must have that Design's `usage` row, with the same User and amount. Rows written before migration 007 name no Design, so for those the query counts instead: no User may have more of them as refunds than as charges of the same amount. Run it read-only (the Supabase SQL editor, or `psql` on the local stack); zero rows means the Balances and the Credit ledger agree. Before migration 006 a Charge could land without its `usage` row, so an old mismatch is history, not a live bug: compare its dates with the release that fixed it. The Credit ledger contract tests (`tests/lib/credit-ledger.contract.ts`) run the block below after every scenario, so keep it the first `sql` block under this heading.
 
 ```sql
 -- Read-only. Each row is a problem: a Balance that disagrees with the Credit ledger,
--- or a refund with no matching usage.
+-- a refund for a Design with no matching usage, or (rows without a Design id)
+-- more refunds than charges of one amount.
 WITH ledger AS (
   SELECT u.id AS user_id, u.credits,
          1 + COALESCE(SUM(CASE WHEN t.type = 'usage' THEN -ABS(t.amount) ELSE ABS(t.amount) END), 0) AS expected
   FROM users u LEFT JOIN transactions t ON t.user_id = u.id
   GROUP BY u.id, u.credits
 ),
-refunds_by_amount AS (
+unmatched_refunds AS (
+  SELECT r.user_id, r.design_id, r.amount
+  FROM transactions r
+  WHERE r.type = 'refund' AND r.design_id IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM transactions c
+      WHERE c.type = 'usage' AND c.design_id = r.design_id
+        AND c.user_id = r.user_id AND c.amount = r.amount
+    )
+),
+old_refunds_by_amount AS (
   SELECT user_id, ABS(amount) AS amount,
          COUNT(*) FILTER (WHERE type = 'refund') AS refunds,
          COUNT(*) FILTER (WHERE type = 'usage') AS usages
-  FROM transactions WHERE type IN ('refund', 'usage')
+  FROM transactions WHERE type IN ('refund', 'usage') AND design_id IS NULL
   GROUP BY user_id, ABS(amount)
 )
 SELECT user_id, 'balance differs from ledger' AS problem,
        credits AS actual, expected
 FROM ledger WHERE credits <> expected
 UNION ALL
-SELECT user_id, 'more refunds than charges of ' || amount || ' credits',
+SELECT user_id, 'refund for Design ' || design_id || ' has no matching usage',
+       amount, NULL
+FROM unmatched_refunds
+UNION ALL
+SELECT user_id, 'more refunds than charges of ' || amount || ' credits (rows without a Design id)',
        refunds, usages
-FROM refunds_by_amount WHERE refunds > usages
+FROM old_refunds_by_amount WHERE refunds > usages
 ORDER BY 1, 2;
 ```
