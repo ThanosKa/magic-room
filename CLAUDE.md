@@ -42,7 +42,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 - Room photos and generated images live only in memory (no bucket, no column, sizes only in logs): the site promises this to every user.
 - `lib/supabase.ts`, `lib/stripe.ts`, `lib/redis.ts` and `lib/openrouter.ts` are server-only modules.
 - Resolve the user with `ensureUserExists(clerkUserId)`: `getUserByClerkId` alone left new users stuck on "User not found" in production.
-- Error bodies are `{ error: string }`; a Zod failure is 400 `{ error: "Invalid input", issues }`, 402 means not enough credits, a 500 says `"Internal server error"`.
+- Error bodies are `{ error: string }`; a Zod failure is 400 `{ error: "Invalid input", issues }`, 402 means not enough credits, a 500 says `"Internal server error"`. Every `/api/generate` body also carries a `code`, and `lib/generate-response.ts` alone writes those responses (`responseFor`) and reads them in the browser (`readDesignAnswer`): add a case there, never a `new Response` in the route (ADR 0007).
 - Domain models in `types/index.ts`, `lib/seo/pruned.ts` and `lib/seo/*-data.ts` carry an `I` prefix (`IUser`, `IBlogPost`); other types do not.
 - Hydration error #418 came twice: from plain `useUser` (use `useHydratedUser`, `hooks/use-hydrated-user.ts`) and from dates formatted without a fixed `timeZone` (the Worker renders in UTC; use `formatPostDate` in `lib/seo/post-date.ts`).
 - `logger` (`lib/logger.ts`, Pino) takes the context first; on the Workers runtime it writes through the console.
