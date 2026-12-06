@@ -12,7 +12,7 @@ AI interior design web app: upload one room photo, pick a room type and a style,
 - Guest design: with both Turnstile keys set (`lib/guest-design-config.ts`), a signed-out visitor gets one free Quick design per IP per day; `/api/generate` sends a request with no Clerk user to `designForGuest` (`lib/guest-design.ts`): Turnstile check, then the Redis claim, then the design, with no credits. Without the keys it answers 401 as before.
 - `proxy.ts` protects pages (`/profile`, and `/generate` unless guest design is on) and lets `/api/*` through, so each API route calls `auth()` itself. Both webhooks verify the raw body through `lib/webhook-intake.ts`.
 - `lib/seo/`: data and helpers behind the marketing pages in `app/` and `components/seo/`.
-- Zustand stores: one per domain in `stores/`.
+- Client state: the User and Balance in one Zustand store (`stores/user-store.ts`); the generate screen's state in `components/generate/generate-screen.ts`, a pure `transition(state, event)` that returns the next state and the side effects to run (ADR 0009), tested in `tests/components/generate/generate-screen.test.ts`.
 - User-facing failure text: `components/generate/tool-messages.tsx` for the generate tool, `sonner` toasts elsewhere.
 - Terms: `GLOSSARY.md`.
 - Before working on credits, the generate route, prompts, model slugs, webhooks, the rate limit or the schema, read `.claude/docs/credits-and-webhooks.md`.

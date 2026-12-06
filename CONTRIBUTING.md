@@ -168,7 +168,8 @@ git commit -m "refactor: optimize image processing logic"
 
 ### State Management
 
-- **Zustand**: Use for global state (user credits, generation status)
+- **Zustand**: Use for global state (the User and Balance)
+- **Screen state with rules**: a pure `transition(state, event)` module that returns the next state and its side effects, like `components/generate/generate-screen.ts`
 - **Server state**: Use Supabase for persistent data
 - **Local state**: Use React hooks for component-specific state
 

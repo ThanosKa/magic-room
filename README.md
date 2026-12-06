@@ -216,7 +216,7 @@ magic-room/
 │   ├── openrouter.ts     # AI model integration
 │   ├── stripe.ts         # Payment processing
 │   └── supabase.ts       # Database client
-├── stores/               # Zustand state management
+├── stores/               # Zustand store for the User and Balance
 ├── supabase/             # Database migrations and seed data
 ├── tests/                # Test files
 └── .github/              # GitHub configuration
@@ -230,7 +230,7 @@ magic-room/
 - **AI Processing**: Synchronous OpenRouter API calls with Google Gemini and OpenAI image models
 - **Privacy**: Images processed in-memory only, no persistent storage
 - **Rate Limiting**: Upstash Redis for abuse prevention (100 generations/hour per user)
-- **State Management**: Zustand for client-side state (credits, generation status)
+- **State Management**: Zustand for the User and Balance; the generate screen's state is a pure transition module (`components/generate/generate-screen.ts`)
 - **Validation**: Zod schemas for type-safe API validation
 - **Logging**: Structured logging with Pino
 
