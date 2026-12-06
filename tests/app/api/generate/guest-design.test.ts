@@ -155,7 +155,10 @@ describe("Guest design (signed out)", () => {
     const { status, body } = await send(guestRequest());
 
     expect(status).toBe(403);
-    expect(body).toEqual({ error: "Verification required" });
+    expect(body).toEqual({
+      error: "Verification required",
+      code: "not-verified",
+    });
     expect(fetch).not.toHaveBeenCalled();
     expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
   });
@@ -164,7 +167,10 @@ describe("Guest design (signed out)", () => {
     const refused = await send(guestRequest({ token: "forged" }));
 
     expect(refused.status).toBe(403);
-    expect(refused.body).toEqual({ error: "Verification failed" });
+    expect(refused.body).toEqual({
+      error: "Verification failed",
+      code: "not-verified",
+    });
     expect(openrouterLib.generateDesign).not.toHaveBeenCalled();
 
     const allowed = await send(guestRequest({ token: GOOD_TOKEN }));
@@ -251,7 +257,10 @@ describe("Guest design (signed out)", () => {
     const retry = await send(guestRequest({ token: GOOD_TOKEN }));
 
     expect(failed.status).toBe(500);
-    expect(failed.body).toMatchObject({ success: false });
+    expect(failed.body).toMatchObject({
+      success: false,
+      code: "failed-refunded",
+    });
     expect(retry.status).toBe(200);
   });
 
@@ -281,7 +290,7 @@ describe("Guest design (signed out)", () => {
     const { status, body } = await send(guestRequest({ token: GOOD_TOKEN }));
 
     expect(status).toBe(401);
-    expect(body).toEqual({ error: "Unauthorized" });
+    expect(body).toEqual({ error: "Unauthorized", code: "signed-out" });
     expect(fetch).not.toHaveBeenCalled();
   });
 

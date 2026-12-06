@@ -1,11 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
-import { IGenerateResponse } from "@/types";
 import { ensureUserExists } from "@/lib/supabase";
 import { spendCredits } from "@/lib/credit-ledger";
 import { checkRateLimit } from "@/lib/redis";
 import { designRoom } from "@/lib/room-designer";
 import { designForGuest } from "@/lib/guest-design";
 import { generateRequestSchema } from "@/lib/generate-request";
+import { responseFor } from "@/lib/generate-response";
 import { keepAliveUntilSettled } from "@/lib/keep-alive";
 import { logger } from "@/lib/logger";
 import { QUALITY_OPTIONS } from "@/lib/constants";
@@ -42,13 +42,10 @@ async function handleGenerate(request: Request): Promise<Response> {
         { issues: parsed.error.issues },
         "[Generate] Validation failed",
       );
-      return new Response(
-        JSON.stringify({ error: "Invalid input", issues: parsed.error.issues }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+      return responseFor({
+        kind: "invalid-input",
+        issues: parsed.error.issues,
+      });
     }
 
     const { base64Image, roomType, theme, quality, customPrompt } = parsed.data;
@@ -61,10 +58,7 @@ async function handleGenerate(request: Request): Promise<Response> {
     const user = await ensureUserExists(clerkUserId);
     if (!user) {
       logger.error({ userId: clerkUserId }, "[Generate] User not found");
-      return new Response(JSON.stringify({ error: "User not found" }), {
-        status: 404,
-        headers: { "Content-Type": "application/json" },
-      });
+      return responseFor({ kind: "account-missing" });
     }
 
     logger.info(
@@ -77,10 +71,7 @@ async function handleGenerate(request: Request): Promise<Response> {
         { credits: user.credits, required: creditCost },
         "[Generate] Insufficient credits",
       );
-      return new Response(JSON.stringify({ error: "Insufficient credits" }), {
-        status: 402,
-        headers: { "Content-Type": "application/json" },
-      });
+      return responseFor({ kind: "not-enough-credits" });
     }
 
     const rateLimitResult = await checkRateLimit(user.id);
@@ -89,18 +80,11 @@ async function handleGenerate(request: Request): Promise<Response> {
         { remaining: rateLimitResult.remaining },
         "[Generate] Rate limit exceeded",
       );
-      return new Response(
-        JSON.stringify({
-          error: "Rate limit exceeded",
-          message: "You're making requests too quickly. Please wait a moment.",
-          remaining: rateLimitResult.remaining,
-          resetAt: rateLimitResult.resetAt,
-        }),
-        {
-          status: 429,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+      return responseFor({
+        kind: "too-many",
+        remaining: rateLimitResult.remaining,
+        resetAt: rateLimitResult.resetAt,
+      });
     }
     logger.info({}, "[Generate] Rate limit check passed");
 
@@ -129,13 +113,7 @@ async function handleGenerate(request: Request): Promise<Response> {
 
     switch (spend.kind) {
       case "not-charged":
-        return new Response(
-          JSON.stringify({ error: "Failed to deduct credits" }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          },
-        );
+        return responseFor({ kind: "not-charged" });
 
       case "delivered": {
         const totalDuration = Date.now() - startTime;
@@ -147,16 +125,10 @@ async function handleGenerate(request: Request): Promise<Response> {
           },
           "[Generate] Request complete",
         );
-
-        const response: IGenerateResponse = {
-          success: true,
-          predictionId: designId,
-          outputUrls: spend.value,
-        };
-
-        return new Response(JSON.stringify(response), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
+        return responseFor({
+          kind: "design",
+          designId,
+          images: spend.value,
         });
       }
 
@@ -172,29 +144,17 @@ async function handleGenerate(request: Request): Promise<Response> {
             { generationId: designId, creditCost },
             "[Generate] Route error - credits refunded",
           );
-          return new Response(
-            JSON.stringify({
-              error: "Failed to generate images",
-              success: false,
-            }),
-            { status: 500, headers: { "Content-Type": "application/json" } },
-          );
+          return responseFor({ kind: "failed-refunded" });
         }
 
         logger.warn(
           { generationId: designId, error: failure.message, creditCost },
           "[Generate] Generation failed - credits refunded",
         );
-        return new Response(
-          JSON.stringify({
-            error: failure.message || "Failed to generate images",
-            success: false,
-          }),
-          {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          },
-        );
+        return responseFor({
+          kind: "failed-refunded",
+          message: failure.message,
+        });
       }
 
       case "refund-failed": {
@@ -209,12 +169,12 @@ async function handleGenerate(request: Request): Promise<Response> {
         } else {
           logRouteError({ startTime, generationId: designId });
         }
-        return internalServerError();
+        return responseFor({ kind: "failed" });
       }
     }
   } catch (error) {
     logRouteError({ startTime, generationId, err: error });
-    return internalServerError();
+    return responseFor({ kind: "failed" });
   }
 }
 
@@ -229,11 +189,4 @@ function logRouteError({
 }): void {
   const totalDuration = Date.now() - startTime;
   logger.error({ err, totalDuration, generationId }, "[Generate] Route error");
-}
-
-function internalServerError(): Response {
-  return new Response(JSON.stringify({ error: "Internal server error" }), {
-    status: 500,
-    headers: { "Content-Type": "application/json" },
-  });
 }

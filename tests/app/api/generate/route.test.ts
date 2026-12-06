@@ -323,7 +323,10 @@ describe("Generate Route - Quality Feature", () => {
       const response = await POST(request);
 
       expect(response.status).toBe(500);
-      expect(await response.json()).toMatchObject({ success: false });
+      expect(await response.json()).toMatchObject({
+        success: false,
+        code: "failed-refunded",
+      });
       expect(creditStore.charge).toHaveBeenCalledWith(chargeOf(2));
       expect(creditStore.refund).toHaveBeenCalledOnce();
       expect(creditStore.refund).toHaveBeenCalledWith(theCharge());
@@ -371,6 +374,7 @@ describe("Generate Route - Quality Feature", () => {
         expect(response.status).toBe(500);
         expect(await response.json()).toEqual({
           error: "Internal server error",
+          code: "failed",
         });
         expect(creditStore.refund).toHaveBeenCalledOnce();
         expect(creditStore.refund).toHaveBeenCalledWith(theCharge());

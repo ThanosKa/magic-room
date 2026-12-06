@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertCircle, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { DesignAnswer } from "@/lib/design-request";
+import type { DesignAnswer } from "@/lib/generate-response";
 import { FREE_SIGNUP_CREDITS } from "@/lib/constants";
 import { cn, formatCredits } from "@/lib/utils";
 
@@ -137,11 +137,13 @@ export function messageFor({
         action: { label: "Sign in again", onClick: signInAgain },
       };
 
-    case "photo-rejected":
+    case "invalid-input":
       return {
         tone: "error",
-        title: "Photo not accepted",
-        text: "We couldn't use this photo, and you were not charged. Try another photo.",
+        title: "Choices not accepted",
+        text: guest
+          ? "We couldn't use these choices, so no design was made and your free design was not used. Reload the page and try again."
+          : "We couldn't use these choices, so no design was made and you were not charged. Reload the page and try again.",
       };
 
     case "timed-out":
