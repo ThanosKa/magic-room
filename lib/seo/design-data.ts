@@ -2455,7 +2455,7 @@ const META_TEMPLATES = [
   (themeName: string, roomName: string) =>
     `${themeName} ${roomName} design, tried on your own space before you spend a euro on furniture. Upload one photo, get an AI redesign in 60 seconds.`,
   (themeName: string, roomName: string) =>
-    `${themeName} ${roomName} ideas rendered on your own photo, not a showroom. AI returns a redesign in 60 seconds. Photos never stored, 1 free credit.`,
+    `${themeName} ${roomName} ideas rendered on your own photo, not a showroom. AI returns a redesign in 60 seconds. Your photo is not saved. 1 free credit.`,
 ] as const;
 
 const META_OVERRIDES: Record<

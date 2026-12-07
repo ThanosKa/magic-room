@@ -191,7 +191,7 @@ export const COMPETITORS: ICompetitorData[] = [
       "Magic Room is designed for straightforward room redesign without the complexity of a professional platform",
       "Magic Room's credit model is pay-as-you-go with no ongoing subscription commitment",
       "Magic Room provides a faster path from photo to redesigned room for homeowners who do not need professional staging features",
-      "Magic Room never stores uploaded photos; DecorAI keeps uploads and outputs while your account is active unless you ask for deletion (decorai.io/privacy, as of November 2026)",
+      "Magic Room does not save uploaded photos; DecorAI keeps uploads and outputs while your account is active unless you ask for deletion (decorai.io/privacy, as of November 2026)",
     ],
     faqs: [
       {
@@ -271,7 +271,7 @@ export const COMPETITORS: ICompetitorData[] = [
       "Magic Room does one job, interior room redesign, with 14 room types and 14 styles to pick from",
       "Magic Room credits never expire and there is no monthly fee",
       "Magic Room uses Google Gemini and OpenAI multimodal models, which read your photo and your instruction together so the room's structure stays in place",
-      "Magic Room never stores your room photos; Reimagine Home keeps uploads while your account is active and may use them to train its own models unless you opt out (reimaginehome.ai/privacy-policy, as of November 2026)",
+      "Magic Room does not save your room photos; Reimagine Home keeps uploads while your account is active and may use them to train its own models unless you opt out (reimaginehome.ai/privacy-policy, as of November 2026)",
     ],
     faqs: [
       {
@@ -356,7 +356,7 @@ export const COMPETITORS: ICompetitorData[] = [
       "Switching is immediate — there is no library to migrate, since both tools generate from a photo you already have. If you use Interior AI's example catalogue for inspiration, that remains freely browsable after you stop paying. Run the same source photo through Magic Room's free credit and compare how closely each output preserves your room's actual walls, windows and proportions; that is the dimension where the two approaches diverge most.",
     magicRoomAdvantages: [
       "Magic Room uses Google Gemini and OpenAI multimodal models, which read your photo and your instruction together so walls, windows and layout stay in place",
-      "Magic Room never stores uploaded room photos; Interior AI stores them and says only you can access them",
+      "Magic Room does not save uploaded room photos; Interior AI stores them and says only you can access them",
       'Each Magic Room style sends a short written brief to the model with your photo, for example "Scandinavian design, light wood, cozy, warm"',
     ],
     faqs: [
@@ -436,7 +436,7 @@ export const COMPETITORS: ICompetitorData[] = [
       "There is nothing to export: both tools start from a photo you already have. Your GenRoom designs stay in your GenRoom account while it exists. Magic Room's free credit lets you run one of the same photos through before you spend anything, then compare the two results side by side. If you rely on GenRoom's brush edits, floor-plan rooms or 3D walkthroughs, keep it for those, because Magic Room makes one redesign per run and has no editing studio.",
     magicRoomAdvantages: [
       "Magic Room credits never expire; GenRoom's expire 180 days after purchase",
-      "Magic Room never stores uploaded room photos or generated images; GenRoom keeps them in your account",
+      "Magic Room does not save uploaded room photos or generated images; GenRoom keeps them in your account",
       "Magic Room shows what each run costs before you start: Quick is 1 credit, Pro 2 and Ultra 3, from €0.25 to €0.50 per Quick design depending on the pack",
       "Every design carries full commercial rights, the free credit included",
     ],

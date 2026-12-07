@@ -22,7 +22,7 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "What happens to my photos?",
     answer:
-      "Your photos are processed in-memory only and never stored on our servers. Images are sent directly to the AI as base64 data, processed, and deleted immediately after your results are returned. We never use your photos for AI training, and no image ever touches a storage bucket.",
+      "Magic Room does not save your photo: there is no storage bucket and no image column in our database. The photo is sent as base64 data through OpenRouter to a Google or OpenAI image model, which makes the design under that provider's terms, and it is held only in memory while the design is made.",
   },
   {
     question: "Can I use the designs for commercial projects?",

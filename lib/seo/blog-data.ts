@@ -509,7 +509,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         question: "Do AI design tools use my photos to train their models?",
         answer:
-          "Policies vary significantly between tools. Magic Room explicitly does not use uploaded images for model training. Many other tools do not make equivalent commitments. If privacy is important, check the tool's privacy policy specifically for training data policies before uploading room photographs.",
+          "Policies vary significantly between tools. Magic Room does not save your photo; other tools keep uploads while your account is active, and some may use them for training unless you opt out. If privacy is important, check the tool's privacy policy specifically for training data policies before uploading room photographs.",
       },
       {
         question: "Which AI model is best for room design?",
@@ -1270,7 +1270,7 @@ export const BLOG_POSTS: IBlogPost[] = [
           [
             "Magic Room",
             "Google Gemini and OpenAI multimodal AI",
-            "Never stored — in-memory only",
+            "Not saved by Magic Room",
             "Credits from EUR 9.99, no subscription",
             "1 credit on signup",
           ],
@@ -1338,7 +1338,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         question: "Do AI interior design tools store my photos?",
         answer:
-          "This varies by tool. Magic Room processes photos in-memory and deletes them immediately after generation — they are never stored on servers. DecorAI and Reimagine Home say they keep uploads while your account is active (their privacy pages, November 2026). Interior AI says it stores photos and only you can access them, with no retention period given (interiorai.com/pricing, November 2026). Always check the privacy policy before uploading photos of your home.",
+          "This varies by tool. Magic Room does not save your photo; it is held in memory while the design is made. DecorAI and Reimagine Home say they keep uploads while your account is active (their privacy pages, November 2026). Interior AI says it stores photos and only you can access them, with no retention period given (interiorai.com/pricing, November 2026). Always check the privacy policy before uploading photos of your home.",
       },
     ],
   },
