@@ -116,10 +116,10 @@ export function VsPageContent({
           <p className={`${BODY_CLASS} mt-3`}>
             Magic Room is the better choice if photo privacy and one-time
             pricing matter to you: it runs Google Gemini and OpenAI image models
-            does not save your uploaded
-            photos, and sells one-time credits from €9.99 instead of a
-            subscription. {competitor.name} is the better choice if you need its
-            specific extra features or already have a workflow built around it.
+            does not save your uploaded photos, and sells one-time credits from
+            €9.99 instead of a subscription. {competitor.name} is the better
+            choice if you need its specific extra features or already have a
+            workflow built around it.
           </p>
         </div>
       </ComparisonHero>

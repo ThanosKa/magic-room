@@ -54,7 +54,8 @@ const HOW_IT_WORKS = [
     title: "Upload a photo of your room",
     body: (
       <>
-        Any smartphone photo works. Drag it onto the upload area — it is not saved on our servers once your design is made.
+        Any smartphone photo works. Drag it onto the upload area — it is not
+        saved on our servers once your design is made.
       </>
     ),
   },
