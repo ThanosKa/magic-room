@@ -68,7 +68,7 @@ Quick gives fast ideas for your room. Pro gives a bolder, magazine-style makeove
 - Outputs per run: one redesign.
 - Failed runs: the credits are refunded to the balance automatically.
 - Commercial rights: Included on every design, free credit too — real estate listings, client presentations, Airbnb listings, renovation decks.
-- Photo storage: Never. Images are sent as base64, processed in memory, and dropped. No storage bucket, no database row, no AI training use.
+- Photo storage: Magic Room does not save your photo. Images are sent as base64, processed in memory, and dropped. No storage bucket and no database row. The photo goes through OpenRouter to a Google or OpenAI image model, under their terms.
 - Credit expiry: Never. The account stores an integer balance that only decrements on use.
 - Rate limit: 100 generations per hour per account.
 

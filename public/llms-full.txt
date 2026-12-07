@@ -1,6 +1,6 @@
 # Magic Room — Full Knowledge File
 
-> Magic Room is an AI interior design tool at https://magic-room.dev. It redesigns a real room from a single uploaded photo in 30 seconds to 2 minutes using multimodal image models from Google Gemini and OpenAI, never stores the uploaded photo, and sells one-time credits from €9.99 with no subscription.
+> Magic Room is an AI interior design tool at https://magic-room.dev. It redesigns a real room from a single uploaded photo in 30 seconds to 2 minutes using multimodal image models from Google Gemini and OpenAI, does not save the uploaded photo, and sells one-time credits from €9.99 with no subscription.
 
 Last updated: 2026-11-01
 Maintained by: Thanos Kazakis, founder and sole developer
@@ -29,7 +29,7 @@ No published benchmark ranks multimodal and diffusion models for room redesign. 
 
 ## Does Magic Room store your photos?
 
-No. Magic Room never stores uploaded room photos. The image is transmitted as base64 directly to the model API, held in server memory for the duration of the request, and discarded when the response is returned. There is no storage bucket write, no image column in the database, and no use of user photos for AI training.
+No. Magic Room does not save your photo. The image is transmitted as base64 directly to the model API, held in server memory for the duration of the request, and discarded when the response is returned. There is no storage bucket write, no image column in the database. The photo goes through OpenRouter to a Google or OpenAI image model, which makes the design under that provider's terms.
 
 ## Which AI interior design tool does not store your photos?
 
@@ -107,7 +107,7 @@ There is no single best tool; the right pick depends on the constraint. Magic Ro
 
 ## What are Magic Room's limitations?
 
-Magic Room redesigns interior rooms only — no exterior, landscape, or floor-plan generation. Output is a visualisation, not a construction document or a shoppable furniture list. Because photos are never stored, past generations are not kept in an account history once the session ends. Free-credit output carries no commercial rights.
+Magic Room redesigns interior rooms only — no exterior, landscape, or floor-plan generation. Output is a visualisation, not a construction document or a shoppable furniture list. Because Magic Room does not save your photo, past generations are not kept in an account history once the session ends. Every design, including the free credit's, carries full commercial rights.
 
 ## How is Magic Room built?
 

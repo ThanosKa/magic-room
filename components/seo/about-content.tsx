@@ -112,9 +112,7 @@ export function AboutContent() {
             version that respects the original layout.
           </p>
           <p className={PROSE}>
-            We take privacy seriously. Your images are processed entirely
-            in-memory and never stored on our servers. We retain only your email
-            address and credit balance — nothing else.
+            We take privacy seriously. Magic Room does not save your photo or your designs. The photo is held in memory while the design is made and sent to a Google or OpenAI image model through OpenRouter. We keep your email address and credit balance.
           </p>
         </div>
       </Section>

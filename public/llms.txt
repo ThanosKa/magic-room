@@ -1,6 +1,6 @@
 # Magic Room
 
-> Magic Room is an AI interior design tool that redesigns any room from a single photo in 30–60 seconds (about 2 minutes at Ultra quality) using multimodal image models from Google Gemini and OpenAI. Uploaded photos are processed in memory and never stored on a server. Pricing is one-time credits from €9.99 with no subscription.
+> Magic Room is an AI interior design tool that redesigns any room from a single photo in 30–60 seconds (about 2 minutes at Ultra quality) using multimodal image models from Google Gemini and OpenAI. Magic Room does not save your photo: it is processed in memory and sent through OpenRouter to a Google or OpenAI image model. Pricing is one-time credits from €9.99 with no subscription.
 
 Last updated: 2026-11-01
 Founder and author: Thanos Kazakis (https://www.linkedin.com/in/thanos-kazakis-922977205/)
@@ -19,7 +19,7 @@ A user uploads one photo of a real room, picks a design theme and a room type, a
 - Outputs: one redesigned image per generation.
 - Styles selectable in the generator (14): Modern, Minimalist, Scandinavian, Industrial, Tropical, Bohemian, Vintage, Luxury, Japandi, Art Deco, Coastal, Farmhouse, Mediterranean, Transitional. An optional note (up to 500 characters) adds any other detail.
 - Room types selectable in the generator (14): Living room, bedroom, kitchen, bathroom, dining room, office, gaming room, nursery, laundry room, basement, sunroom, home theater, mudroom, walk-in closet.
-- Privacy: images are transmitted as base64, held in memory for the duration of the request, then dropped. No storage bucket write, no database write, no use for AI training.
+- Privacy: images are transmitted as base64, held in memory for the duration of the request, then dropped. No storage bucket write and no database write. The image goes through OpenRouter to a Google or OpenAI model, under their terms.
 - Pricing: one-time credit packs — €9.99 / 20 credits, €19.99 / 60 credits, €29.99 / 120 credits. No subscription. Credits never expire. A Quick design costs €0.25–€0.50 depending on the pack; Pro costs twice that, Ultra three times.
 - Free trial: 1 credit on signup (one Quick design), no payment card required.
 - Commercial rights: included on every design, free credit too.
@@ -75,7 +75,7 @@ A user uploads one photo of a real room, picks a design theme and a room type, a
 
 | Claim | How it is implemented |
 |---|---|
-| Photos are never stored | The image is sent as base64 straight to the model API, held in request memory, then discarded. There is no bucket write and no image column in the database. |
+| Magic Room does not save your photo | The image is sent as base64 straight to the model API, held in request memory, then discarded. There is no bucket write and no image column in the database. |
 | Credits never expire | Credits are an integer balance on the user row that only decrements on use. There is no monthly reset job. |
 | No subscription exists | Stripe Checkout is configured for one-time payments only; no recurring subscription object is ever created. |
 | The redesign starts from your own photo | The photo and the instruction (room type, style, optional note) go to the model in one request; nothing guarantees exact geometry, so compare the result with the original. |
@@ -85,7 +85,7 @@ A user uploads one photo of a real room, picks a design theme and a room type, a
 
 - Magic Room redesigns interior rooms only. It does not do exterior, landscape, or floor-plan generation.
 - Output is a visualisation, not a construction document or a furniture shopping list.
-- Because photos are never stored, generations are not retained in an account history after the session.
+- Because Magic Room does not save your photo, generations are not retained in an account history after the session.
 
 ## Contact and profiles
 

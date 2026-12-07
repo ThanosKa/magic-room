@@ -36,7 +36,7 @@ function buildRows(competitor: ICompetitorData): ComparisonRow[] {
     },
     {
       feature: "Image storage",
-      magicRoom: "Never stored — processed in memory only",
+      magicRoom: "Not saved by Magic Room",
       competitor: competitor.imageStorage,
     },
     {
