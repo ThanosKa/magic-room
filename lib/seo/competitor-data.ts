@@ -228,6 +228,8 @@ export const COMPETITORS: ICompetitorData[] = [
     slug: "reimaginehome",
     name: "Reimagine Home",
     searchName: "REimagineHome",
+    metaTitle: "REimagineHome Alternatives — €9.99 Once, No Subscription",
+    updatedDate: "2026-12-09",
     metaDescription:
       "Reimagine Home costs $14 to $99 a month; Magic Room is €9.99 once for 20 credits that never expire. Side by side on price, photo storage and free trial.",
     website: "reimaginehome.ai",
