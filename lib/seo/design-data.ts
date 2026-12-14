@@ -2462,6 +2462,11 @@ const META_OVERRIDES: Record<
   string,
   { title: string; metaDescription: string }
 > = {
+  "art-deco-bedroom": {
+    title: "Art Deco Bedroom Ideas: Headboards, Lighting, Colours | Magic Room",
+    metaDescription:
+      "Art Deco bedroom ideas that work today: the headboard, brass, sconces and jewel tones, plus costs. See them on a photo of your own room. No subscription.",
+  },
   "modern-bathroom": {
     title: "Modern Bathroom Design Ideas on Your Photo | Magic Room",
     metaDescription:
@@ -2470,7 +2475,7 @@ const META_OVERRIDES: Record<
 };
 
 const COMBINATION_UPDATED_DATES: Record<string, string> = {
-  "art-deco-bedroom": "2026-11-23",
+  "art-deco-bedroom": "2026-12-14",
   "modern-living-room": "2026-12-04",
   "modern-sunroom": "2026-11-25",
   "scandinavian-bedroom": "2026-11-18",
