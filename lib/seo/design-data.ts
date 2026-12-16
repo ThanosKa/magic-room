@@ -2467,6 +2467,11 @@ const META_OVERRIDES: Record<
     metaDescription:
       "Art Deco bedroom ideas that work today: the headboard, brass, sconces and jewel tones, plus costs. See them on a photo of your own room. No subscription.",
   },
+  "modern-sunroom": {
+    title: "Modern Sunroom Ideas: Frames, Floors, Shading | Magic Room",
+    metaDescription:
+      "Modern and contemporary sunroom ideas: slim frames, one pale floor, low seating and shading. See them on a photo of your own sunroom or conservatory. No subscription.",
+  },
   "modern-bathroom": {
     title: "Modern Bathroom Design Ideas on Your Photo | Magic Room",
     metaDescription:
@@ -2477,7 +2482,7 @@ const META_OVERRIDES: Record<
 const COMBINATION_UPDATED_DATES: Record<string, string> = {
   "art-deco-bedroom": "2026-12-14",
   "modern-living-room": "2026-12-04",
-  "modern-sunroom": "2026-11-25",
+  "modern-sunroom": "2026-12-16",
   "scandinavian-bedroom": "2026-11-18",
 };
 
