@@ -2472,6 +2472,11 @@ const META_OVERRIDES: Record<
     metaDescription:
       "Modern and contemporary sunroom ideas: slim frames, one pale floor, low seating and shading. See them on a photo of your own sunroom or conservatory. No subscription.",
   },
+  "modern-living-room": {
+    title: "Modern Living Room Design Ideas: Layout, Colours | Magic Room",
+    metaDescription:
+      "Modern living room design ideas: a clear seating layout, a calm palette and fewer, better pieces. See them on a photo of your own room. No subscription.",
+  },
   "modern-bathroom": {
     title: "Modern Bathroom Design Ideas on Your Photo | Magic Room",
     metaDescription:
@@ -2481,7 +2486,7 @@ const META_OVERRIDES: Record<
 
 const COMBINATION_UPDATED_DATES: Record<string, string> = {
   "art-deco-bedroom": "2026-12-14",
-  "modern-living-room": "2026-12-04",
+  "modern-living-room": "2026-12-18",
   "modern-sunroom": "2026-12-16",
   "scandinavian-bedroom": "2026-11-18",
 };
