@@ -2455,13 +2455,28 @@ const META_TEMPLATES = [
   (themeName: string, roomName: string) =>
     `${themeName} ${roomName} design, tried on your own space before you spend a euro on furniture. Upload one photo, get an AI redesign in 60 seconds.`,
   (themeName: string, roomName: string) =>
-    `${themeName} ${roomName} ideas rendered on your own photo, not a showroom. AI returns a redesign in 60 seconds. Photos never stored, 1 free credit.`,
+    `${themeName} ${roomName} ideas rendered on your own photo, not a showroom. AI returns a redesign in 60 seconds. Your photo is not saved. 1 free credit.`,
 ] as const;
 
 const META_OVERRIDES: Record<
   string,
   { title: string; metaDescription: string }
 > = {
+  "art-deco-bedroom": {
+    title: "Art Deco Bedroom Ideas: Headboards, Lighting, Colours | Magic Room",
+    metaDescription:
+      "Art Deco bedroom ideas that work today: the headboard, brass, sconces and jewel tones, plus costs. See them on a photo of your own room. No subscription.",
+  },
+  "modern-sunroom": {
+    title: "Modern Sunroom Ideas: Frames, Floors, Shading | Magic Room",
+    metaDescription:
+      "Modern and contemporary sunroom ideas: slim frames, one pale floor, low seating and shading. See them on a photo of your own sunroom or conservatory. No subscription.",
+  },
+  "modern-living-room": {
+    title: "Modern Living Room Design Ideas: Layout, Colours | Magic Room",
+    metaDescription:
+      "Modern living room design ideas: a clear seating layout, a calm palette and fewer, better pieces. See them on a photo of your own room. No subscription.",
+  },
   "modern-bathroom": {
     title: "Modern Bathroom Design Ideas on Your Photo | Magic Room",
     metaDescription:
@@ -2470,9 +2485,9 @@ const META_OVERRIDES: Record<
 };
 
 const COMBINATION_UPDATED_DATES: Record<string, string> = {
-  "art-deco-bedroom": "2026-11-23",
-  "modern-living-room": "2026-12-04",
-  "modern-sunroom": "2026-11-25",
+  "art-deco-bedroom": "2026-12-14",
+  "modern-living-room": "2026-12-18",
+  "modern-sunroom": "2026-12-16",
   "scandinavian-bedroom": "2026-11-18",
 };
 

@@ -50,11 +50,11 @@ Magic Room costs €9.99 for 20 credits, €19.99 for 60 credits, or €29.99 fo
 
 ## What one credit buys
 
-| Quality | Credits per design | Model (via OpenRouter) | Wait | Cost per design |
-|---|---|---|---|---|
-| Quick | 1 credit | google/gemini-nano-banana-2.1 | 30–60 seconds | €0.25–€0.50 |
-| Pro | 2 credits | google/gemini-3-pro-image | 30–60 seconds | €0.50–€1.00 |
-| Ultra | 3 credits | openai/gpt-5.4-image-2 | about 2 minutes | €0.75–€1.50 |
+| Quality | Credits per design | Model (via OpenRouter)        | Wait            | Cost per design |
+| ------- | ------------------ | ----------------------------- | --------------- | --------------- |
+| Quick   | 1 credit           | google/gemini-nano-banana-2.1 | 30–60 seconds   | €0.25–€0.50     |
+| Pro     | 2 credits          | google/gemini-3-pro-image     | 30–60 seconds   | €0.50–€1.00     |
+| Ultra   | 3 credits          | openai/gpt-5.4-image-2        | about 2 minutes | €0.75–€1.50     |
 
 Quick gives fast ideas for your room. Pro gives a bolder, magazine-style makeover. Ultra keeps the room's layout most closely and looks the most real. Each run returns one redesign that you can compare with your original photo. The cost range depends on which pack the credits came from.
 
@@ -68,19 +68,19 @@ Quick gives fast ideas for your room. Pro gives a bolder, magazine-style makeove
 - Outputs per run: one redesign.
 - Failed runs: the credits are refunded to the balance automatically.
 - Commercial rights: Included on every design, free credit too — real estate listings, client presentations, Airbnb listings, renovation decks.
-- Photo storage: Never. Images are sent as base64, processed in memory, and dropped. No storage bucket, no database row, no AI training use.
+- Photo storage: Magic Room does not save your photo. Images are sent as base64, processed in memory, and dropped. No storage bucket and no database row. The photo goes through OpenRouter to a Google or OpenAI image model, under their terms.
 - Credit expiry: Never. The account stores an integer balance that only decrements on use.
 - Rate limit: 100 generations per hour per account.
 
 ## How Magic Room pricing compares to alternatives
 
-| Tool | Billing model | Subscription required | Unused credits |
-|---|---|---|---|
-| Magic Room | One-time credit packs | No | Never expire |
-| RoomGPT | One-time credits (prices on roomgpt.io/buy-credits) | No | Remain valid indefinitely |
-| Interior AI | Monthly or yearly subscription | Yes | Plan allowance per billing period |
-| Reimagine Home | Monthly subscription with a credit allowance, $14–$99 a month | Yes | Not stated on the pricing page |
-| DecorAI | Monthly, half-yearly or yearly subscription, unlimited images | Yes (the trial asks for a card) | No image credits; you pay per period |
+| Tool           | Billing model                                                 | Subscription required           | Unused credits                       |
+| -------------- | ------------------------------------------------------------- | ------------------------------- | ------------------------------------ |
+| Magic Room     | One-time credit packs                                         | No                              | Never expire                         |
+| RoomGPT        | One-time credits (prices on roomgpt.io/buy-credits)           | No                              | Remain valid indefinitely            |
+| Interior AI    | Monthly or yearly subscription                                | Yes                             | Plan allowance per billing period    |
+| Reimagine Home | Monthly subscription with a credit allowance, $14–$99 a month | Yes                             | Not stated on the pricing page       |
+| DecorAI        | Monthly, half-yearly or yearly subscription, unlimited images | Yes (the trial asks for a card) | No image credits; you pay per period |
 
 Competitor pricing changes often; check each vendor's own pricing page for current figures (roomgpt.io/fulfillment, interiorai.com/pricing, reimaginehome.ai/pricing, decorai.io/pricing). Read on 2026-12-06. The stable difference from the subscriptions: Magic Room sells credits once that never expire, and it does not save your photo.
 
