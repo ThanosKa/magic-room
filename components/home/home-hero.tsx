@@ -123,7 +123,7 @@ export function HomeHero() {
           >
             Upload one photo of your room and get a redesign in under a minute.
             Fourteen styles, fourteen room types, no subscription, and your
-            photo is never stored.
+            Magic Room does not save your photo.
           </p>
 
           <div

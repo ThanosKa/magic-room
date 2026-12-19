@@ -54,7 +54,7 @@ const breadcrumb = breadcrumbSchema([
 
 const product = softwareApplicationSchema({
   description:
-    "Privacy-first AI interior design tool and a pay-per-use alternative to RoomGPT, Interior AI, DecorAI, Reimagine Home, and GenRoom. One-time credit packages from €9.99, no subscription, photos never stored.",
+    "Privacy-first AI interior design tool and a pay-per-use alternative to RoomGPT, Interior AI, DecorAI, Reimagine Home, and GenRoom. One-time credit packages from €9.99, no subscription, Magic Room does not save your photo.",
   includeOffers: true,
 });
 
@@ -408,7 +408,7 @@ export default function AlternativesHubPage() {
               },
               {
                 who: "Photo privacy is your deciding factor",
-                pick: "Magic Room. Images are held in memory for the duration of the request and never written to a storage bucket or used for training. No competitor in this comparison makes an equivalent commitment.",
+                pick: "Magic Room. It does not save your photo: the image is held in memory while the design is made and never written to a storage bucket. Compared tools keep uploads while your account is active.",
               },
             ].map((row) => (
               <div key={row.who} className="rounded-2xl bg-paper-2 p-6 md:p-7">

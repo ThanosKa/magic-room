@@ -509,7 +509,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         question: "Do AI design tools use my photos to train their models?",
         answer:
-          "Policies vary significantly between tools. Magic Room explicitly does not use uploaded images for model training. Many other tools do not make equivalent commitments. If privacy is important, check the tool's privacy policy specifically for training data policies before uploading room photographs.",
+          "Policies vary significantly between tools. Magic Room does not save your photo; other tools keep uploads while your account is active, and some may use them for training unless you opt out. If privacy is important, check the tool's privacy policy specifically for training data policies before uploading room photographs.",
       },
       {
         question: "Which AI model is best for room design?",
@@ -1270,7 +1270,7 @@ export const BLOG_POSTS: IBlogPost[] = [
           [
             "Magic Room",
             "Google Gemini and OpenAI multimodal AI",
-            "Never stored — in-memory only",
+            "Not saved by Magic Room",
             "Credits from EUR 9.99, no subscription",
             "1 credit on signup",
           ],
@@ -1338,19 +1338,20 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         question: "Do AI interior design tools store my photos?",
         answer:
-          "This varies by tool. Magic Room processes photos in-memory and deletes them immediately after generation — they are never stored on servers. DecorAI and Reimagine Home say they keep uploads while your account is active (their privacy pages, November 2026). Interior AI says it stores photos and only you can access them, with no retention period given (interiorai.com/pricing, November 2026). Always check the privacy policy before uploading photos of your home.",
+          "This varies by tool. Magic Room does not save your photo; it is held in memory while the design is made. DecorAI and Reimagine Home say they keep uploads while your account is active (their privacy pages, November 2026). Interior AI says it stores photos and only you can access them, with no retention period given (interiorai.com/pricing, November 2026). Always check the privacy policy before uploading photos of your home.",
       },
     ],
   },
   {
     slug: "bedroom-redesign-with-ai",
-    title: "Redesign Your Bedroom with AI: 8 Styles to Try in 2026",
+    title: "AI Bedroom Design: Redesign Your Bedroom from a Photo (2026)",
     metaDescription:
-      "How to redesign your bedroom with AI: photograph the room the right way, pick styles that translate well, and turn the AI result into what to buy.",
+      "AI bedroom design: upload one photo of your bedroom, pick one of 14 styles and get a redesign of the same room in 30 seconds to 2 minutes. How to shoot it and what to buy first.",
     publishedDate: "2026-02-18",
-    updatedDate: "2026-11-27",
+    updatedDate: "2026-12-11",
     readingTime: 6,
     keywords: [
+      "AI bedroom design",
       "bedroom redesign AI",
       "AI bedroom makeover",
       "redesign bedroom with AI",
@@ -1362,7 +1363,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         type: "paragraph",
         content:
-          "Redesigning a bedroom with AI is slightly different from redesigning a living room or kitchen. The bedroom is used primarily for sleep, which means lighting quality and furniture arrangement around the bed are more critical than in other rooms. It is also a more personal space — the AI output needs to feel like somewhere you would actually want to sleep, not just an impressive image. AI tools generate a complete bedroom redesign in 30–60 seconds from a single photo, replacing what would otherwise require weeks of back-and-forth with an interior designer at $100–$500 per hour.",
+          "AI bedroom design means uploading one photo of your bedroom, choosing a style, and getting back an image of that same room redesigned: new bed, walls, textiles and lighting on your own layout. In Magic Room it takes 30 to 60 seconds at Quick and Pro quality and about 2 minutes at Ultra. A bedroom is different from a living room or kitchen: it is used for sleep, so lighting and the arrangement around the bed matter more, and the result has to look like somewhere you would want to sleep, not just an impressive image. The steps below cover how to photograph the room, which styles translate well, and how to turn the result into purchases.",
       },
       {
         type: "h2",
@@ -1399,7 +1400,7 @@ export const BLOG_POSTS: IBlogPost[] = [
         type: "cta",
         heading: "Generate your bedroom redesign",
         subtext:
-          "Upload a photo of your bedroom and see it transformed in modern, Scandinavian, bohemian, or luxury style in under a minute.",
+          "Upload a photo of your bedroom and see it transformed in modern, Scandinavian, bohemian, or luxury style in 30 seconds to 2 minutes, depending on quality.",
       },
       {
         type: "h2",
@@ -1420,6 +1421,8 @@ export const BLOG_POSTS: IBlogPost[] = [
       "scandinavian-bedroom",
       "modern-bedroom",
       "luxury-bedroom",
+      "japandi-bedroom",
+      "bohemian-bedroom",
     ],
     faqs: [
       {
@@ -1436,6 +1439,11 @@ export const BLOG_POSTS: IBlogPost[] = [
         question: "Will AI keep my bedroom's actual layout and dimensions?",
         answer:
           "Magic Room sends your bedroom photo and the style instruction to Google Gemini or OpenAI image models together, so the redesign starts from your own room. Check that window positions, room proportions and architectural features match your room before you buy anything based on it.",
+      },
+      {
+        question: "Which bedroom styles can I choose in Magic Room?",
+        answer:
+          "Fourteen: Modern, Minimalist, Scandinavian, Industrial, Tropical, Bohemian, Vintage, Luxury, Japandi, Art Deco, Coastal, Farmhouse, Mediterranean and Transitional. Choose Bedroom as the room type, pick one style, and add an optional note of up to 500 characters, for example the wall colour or a piece to keep. Each run returns one image, so change one detail at a time to compare.",
       },
     ],
   },
