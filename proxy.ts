@@ -13,14 +13,15 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
     return NextResponse.next();
   }
 
+  const isGeneratePage = req.nextUrl.pathname.startsWith("/generate");
+  if (isGeneratePage && isGuestDesignEnabled()) {
+    return NextResponse.next();
+  }
+
   try {
     const { clerkMiddleware, createRouteMatcher } =
       await import("@clerk/nextjs/server");
-    const isProtected = createRouteMatcher(
-      isGuestDesignEnabled()
-        ? ["/profile(.*)"]
-        : ["/generate(.*)", "/profile(.*)"],
-    );
+    const isProtected = createRouteMatcher(["/generate(.*)", "/profile(.*)"]);
 
     return clerkMiddleware(async (auth, request) => {
       if (isProtected(request)) {
@@ -33,8 +34,5 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-  ],
+  matcher: ["/generate(.*)", "/profile(.*)", "/(api|trpc)(.*)"],
 };

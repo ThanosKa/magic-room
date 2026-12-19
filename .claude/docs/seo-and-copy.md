@@ -23,7 +23,7 @@ Copy has to keep saying what these earlier fixes settled:
 ## Crawling and indexing
 
 - `robots.txt` is the static `public/robots.txt`: a dynamic `app/robots.ts` failed on Vercel cold starts and Google reported it unreachable.
-- `proxy.ts` falls through with `NextResponse.next()` when Clerk errors, so `robots.txt` and `sitemap.xml` stay reachable. Keep that `try/catch`.
+- `proxy.ts` does not run on `robots.txt`, `sitemap.xml` or any marketing page, so a Clerk outage cannot make them unreachable; on the paths it does run, it falls through with `NextResponse.next()` when Clerk fails to load. Keep that `try/catch`.
 - `app/sitemap.ts` uses hand-set per-surface dates: bump only the surface you changed, and never use `new Date()`. Every URL it lists must:
   1. render (no 404): derive slugs from the same data modules the routes use, never from a hand-kept copy;
   2. be indexable (no `robots: { index: false }` on the route);

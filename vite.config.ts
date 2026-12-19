@@ -4,6 +4,7 @@ import babel from "@rolldown/plugin-babel";
 import { reactCompilerPreset } from "@vitejs/plugin-react";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
+import { staticAssetsAdapter } from "@vinext/cloudflare/cache/static-assets-adapter";
 import { findPublicEnvProblems } from "./lib/public-env";
 
 export default defineConfig(({ command, mode }) => {
@@ -21,6 +22,8 @@ export default defineConfig(({ command, mode }) => {
   return {
     plugins: [
       vinext({
+        cache: { cdn: staticAssetsAdapter() },
+        prerender: { routes: "*" },
         images: { optimizer: imagesOptimizer() },
       }),
       babel({ presets: [reactCompilerPreset()] }),
