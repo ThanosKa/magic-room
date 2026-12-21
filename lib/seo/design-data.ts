@@ -2477,6 +2477,11 @@ const META_OVERRIDES: Record<
     metaDescription:
       "Modern living room design ideas: a clear seating layout, a calm palette and fewer, better pieces. See them on a photo of your own room. No subscription.",
   },
+  "scandinavian-bedroom": {
+    title: "Scandinavian Bedroom Ideas: Wood, Linen, Lighting | Magic Room",
+    metaDescription:
+      "Scandinavian bedroom ideas: light wood, linen bedding and warm low lighting. See them on a photo of your own bedroom before you buy. No subscription.",
+  },
   "modern-bathroom": {
     title: "Modern Bathroom Design Ideas on Your Photo | Magic Room",
     metaDescription:
@@ -2488,7 +2493,7 @@ const COMBINATION_UPDATED_DATES: Record<string, string> = {
   "art-deco-bedroom": "2026-12-14",
   "modern-living-room": "2026-12-18",
   "modern-sunroom": "2026-12-16",
-  "scandinavian-bedroom": "2026-11-18",
+  "scandinavian-bedroom": "2026-12-21",
 };
 
 const META_DESCRIPTION_MAX_LENGTH = 158;
