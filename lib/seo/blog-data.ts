@@ -849,10 +849,10 @@ export const BLOG_POSTS: IBlogPost[] = [
     slug: "industrial-kitchen-design-ideas",
     title: "Industrial Kitchen Design: 15 Ideas That Actually Work",
     metaDescription:
-      "Practical design ideas for creating an industrial kitchen. Covers materials, appliances, cabinetry, lighting, and how to adapt the style to domestic use.",
+      "Industrial kitchen design in 15 ideas: worktops, shelving, sinks, lighting and floors, what to change first, and how to get the look in a small or rented kitchen.",
     publishedDate: "2026-01-26",
-    updatedDate: "2026-03-25",
-    readingTime: 6,
+    updatedDate: "2026-12-23",
+    readingTime: 7,
     keywords: [
       "industrial kitchen design ideas",
       "industrial style kitchen",
@@ -862,6 +862,44 @@ export const BLOG_POSTS: IBlogPost[] = [
     excerpt:
       "The industrial kitchen references commercial cooking infrastructure — steel, open shelving, exposed utilities — and translates it into a domestic setting that is honest about what a kitchen is actually for.",
     sections: [
+      {
+        type: "paragraph",
+        content:
+          "Industrial kitchen design borrows from commercial kitchens: steel or concrete worktops, open shelving, exposed brick or pipes, dark or metal-fronted units and plain metal pendant lights. You do not need a loft, because the materials and fittings carry most of the look in an ordinary kitchen.",
+      },
+      {
+        type: "h2",
+        text: "15 industrial kitchen design ideas",
+      },
+      {
+        type: "ordered-list",
+        items: [
+          "Brushed stainless steel worktops: heat-resistant and easy to clean, and they show scratches less than polished steel.",
+          "Concrete worktops: warmer than steel, but seal them and wipe up wine, citrus and vinegar quickly.",
+          "Open steel shelving in place of some or all upper cabinets, for the things you use every day.",
+          "Flat, plain cabinet fronts in dark grey or black, with no routed detail.",
+          "Plywood fronts with steel bar handles, if an all-dark kitchen would feel too heavy.",
+          "A reclaimed wood shelf, island top or table to balance the metal.",
+          "A professional-style range cooker with cast iron grates.",
+          "A stainless or painted steel extractor hood, left on show.",
+          "A Belfast sink with the pipework visible underneath.",
+          "A tall tap in brushed steel, gunmetal or matte black.",
+          "Cage, dome or adjustable-arm pendants over the island or table.",
+          "A black track light aimed at the work surfaces.",
+          "Exposed brick on one wall, where the house has it behind the plaster.",
+          "Large dark porcelain tiles or polished concrete underfoot.",
+          "A rail with hooks for pans and utensils, which adds storage and the working-kitchen feel at once.",
+        ],
+      },
+      {
+        type: "h2",
+        text: "What should you change first in a small or rented kitchen?",
+      },
+      {
+        type: "paragraph",
+        content:
+          "Start with the changes you can undo: handles, pendant shades, a freestanding steel trolley or island, a hanging rail and one or two shelves. Check what your lease allows before drilling or changing a tap. In a small kitchen, keep the walls and ceiling light and let the metal and wood provide the contrast, and open only one run of shelving so the room does not read as cluttered.",
+      },
       {
         type: "paragraph",
         content:
@@ -927,7 +965,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         type: "paragraph",
         content:
-          "The overall lighting impression in an industrial kitchen should feel functional and deliberate — like a room where the lighting has been positioned to serve the work rather than to create atmosphere. Atmosphere comes from the materials themselves rather than from decorative lighting effects. AI tools can generate an industrial kitchen redesign from a photo of your existing kitchen in 30–60 seconds, which is a practical way to assess how different pendant styles, worktop materials, and cabinetry choices would read in your specific space before committing to any purchases.",
+          "The overall lighting impression in an industrial kitchen should feel functional and deliberate — like a room where the lighting has been positioned to serve the work rather than to create atmosphere. Atmosphere comes from the materials themselves rather than from decorative lighting effects. AI tools can generate an industrial kitchen redesign from a photo of your existing kitchen in 30–60 seconds on Quick or Pro quality, or about 2 minutes on Ultra, which is a practical way to assess how different pendant styles, worktop materials, and cabinetry choices would read in your specific space before committing to any purchases.",
       },
     ],
     relatedDesignSlugs: [
