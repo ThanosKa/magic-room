@@ -31,11 +31,11 @@ export type IBlogPost = {
 export const BLOG_POSTS: IBlogPost[] = [
   {
     slug: "how-to-redesign-living-room-with-ai",
-    title: "Redesign Your Living Room with AI: 7 Steps (2026 Guide)",
+    title: "AI Living Room Design from a Photo: How to Redesign Yours",
     metaDescription:
-      "How to redesign your living room with AI: take a photo the AI can use, pick a style that fits your space, read the output and decide what to do next.",
+      "AI living room design from one photo: how to shoot it, pick from 14 styles, what to type in the note, how long it takes and what it costs.",
     publishedDate: "2026-02-10",
-    updatedDate: "2026-11-11",
+    updatedDate: "2026-12-25",
     readingTime: 7,
     keywords: [
       "redesign living room AI",
@@ -49,7 +49,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         type: "paragraph",
         content:
-          "Three years ago, the only way to visualise a redesigned living room was to hire an interior designer, use specialist CAD software, or simply buy furniture and see how it looked. AI design tools have changed that calculation significantly. Today you can upload a phone photo of your living room and see it transformed into a completely different style within a minute — a process that used to take weeks with a human designer.",
+          "AI living room design works from one photo: you upload a picture of your room, pick a style, and get back a redesigned image of that same room. In Magic Room, Quick and Pro designs take 30 to 60 seconds and Ultra takes about 2 minutes. A new account gets one free credit, enough for one Quick design, and after that credits come in one-time packs from €9.99 for 20, with no subscription.",
       },
       {
         type: "h2",
@@ -93,10 +93,32 @@ export const BLOG_POSTS: IBlogPost[] = [
           "The AI generates a visualisation of what the style could look like in your room, but implementing it requires actual decisions about furniture, materials, and paint. Use the AI output as a directional reference rather than a shopping list. The proportions, the colour relationships, and the overall balance between furniture and empty space are the useful information to extract from the result.",
       },
       {
+        type: "h2",
+        text: "Which living room styles can you try, and what should you type?",
+      },
+      {
+        type: "paragraph",
+        content:
+          "You can choose from 14 styles: Modern, Minimalist, Scandinavian, Industrial, Tropical, Bohemian, Vintage, Luxury, Japandi, Art Deco, Coastal, Farmhouse, Mediterranean and Transitional. Next to the style there is an optional note of up to 500 characters. Use it for what a style name cannot say, for example:",
+      },
+      {
+        type: "unordered-list",
+        items: [
+          "Keep the sofa and the wooden floor, change everything else.",
+          "Warm white walls, more light, a large rug under the seating.",
+          "Add closed storage along the wall for toys and cables.",
+        ],
+      },
+      {
+        type: "paragraph",
+        content:
+          "A note is a request, not a guarantee, so compare the result with your photo. Ultra (3 credits) is the tier built to keep your room's layout and look the most real; Quick (1 credit) suits trying out directions first.",
+      },
+      {
         type: "cta",
         heading: "Generate your living room redesign",
         subtext:
-          "Upload a photo and see your living room in modern, Scandinavian, industrial, Japandi, or any of 14 design styles. Results in under a minute.",
+          "Upload a photo and see your living room in modern, Scandinavian, industrial, Japandi, or any of 14 design styles. Quick and Pro take 30 to 60 seconds, Ultra about 2 minutes.",
       },
       {
         type: "h2",
