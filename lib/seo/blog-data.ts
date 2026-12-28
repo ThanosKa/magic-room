@@ -336,7 +336,7 @@ export const BLOG_POSTS: IBlogPost[] = [
     metaDescription:
       "Modern vs minimalist interior design: what each style really means, the practical differences between them, and how to pick the right one for your space.",
     publishedDate: "2026-02-06",
-    updatedDate: "2026-11-09",
+    updatedDate: "2026-12-28",
     readingTime: 6,
     keywords: [
       "modern vs minimalist design",
@@ -350,7 +350,12 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         type: "paragraph",
         content:
-          "The confusion between modern and minimalist interior design is understandable — both styles use clean lines, uncluttered spaces, and restrained colour palettes. But they come from different design traditions, serve different philosophical purposes, and produce noticeably different rooms when applied consistently.",
+          "Modern design follows an early twentieth-century style: clean lines, honest materials and furniture chosen for function, with room for art, texture and a few accents. Minimalist design is stricter: it keeps only what serves a purpose and treats empty space as part of the design. In short, a modern room can be full as long as it is edited; a minimalist room has to stay spare.",
+      },
+      {
+        type: "paragraph",
+        content:
+          "The two are easy to confuse — both styles use clean lines, uncluttered spaces, and restrained colour palettes. But they come from different design traditions, serve different philosophical purposes, and produce noticeably different rooms when applied consistently.",
       },
       {
         type: "h2",
@@ -391,6 +396,7 @@ export const BLOG_POSTS: IBlogPost[] = [
           "Modern interiors often mix materials deliberately for contrast; minimalist interiors tend to use a single material palette with minimal variation",
           "Modern rooms can work with existing furniture if the pieces are well-made; minimalist rooms often require investment in storage infrastructure before the visual approach becomes achievable",
           "Modern design has a fixed historical reference point; minimalism is an ongoing practice rather than a style period",
+          "Modern rooms can carry bold accent colours and art; minimalist rooms usually stay with a narrow, quiet palette and very little on the walls",
         ],
       },
       {
@@ -400,7 +406,7 @@ export const BLOG_POSTS: IBlogPost[] = [
       {
         type: "paragraph",
         content:
-          "The most honest way to decide is to consider your actual lifestyle rather than the aesthetic you aspire to. If you have a large collection of books, meaningful objects acquired over time, or family members who use the room intensively, minimalism imposes a maintenance burden that can become stressful rather than calming. A well-executed modern room can accommodate all of these realities while still achieving the clarity and order that draws people to both styles. AI tools can generate both a modern and a minimalist version of your specific room in under 60 seconds each, making it practical to compare how each approach reads in your actual space before committing to any purchases.",
+          "The most honest way to decide is to consider your actual lifestyle rather than the aesthetic you aspire to. If you have a large collection of books, meaningful objects acquired over time, or family members who use the room intensively, minimalism imposes a maintenance burden that can become stressful rather than calming. A well-executed modern room can accommodate all of these realities while still achieving the clarity and order that draws people to both styles. AI tools can generate both a modern and a minimalist version of your specific room in 30 to 60 seconds each on Quick or Pro (about 2 minutes on Ultra), making it practical to compare how each approach reads in your actual space before committing to any purchases.",
       },
       {
         type: "cta",
