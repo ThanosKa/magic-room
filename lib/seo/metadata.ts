@@ -98,7 +98,7 @@ export function createMetadata(input?: CreateMetadataInput): Metadata {
 export function homeMetadata(): Metadata {
   return createMetadata({
     title: {
-      absolute: "AI Interior Design: Redesign Any Room From One Photo (2026)",
+      absolute: "Magic Room: AI Interior Design From One Photo",
     },
     description: `Turn one room photo into an AI redesign in 30 s to 2 min, powered by Gemini and OpenAI. Magic Room does not save your photo. ${ENTRY_PRICE} once, 1 free credit.`,
     path: "",
