@@ -1,3 +1,10 @@
+import { FREE_SIGNUP_CREDITS, QUALITY_OPTIONS } from "@/lib/constants";
+import { isGuestDesignOffered } from "@/lib/guest-design-config";
+
+const FREE_ANSWER = isGuestDesignOffered()
+  ? `Yes. You can try one ${QUALITY_OPTIONS.standard.name} design on your own room photo without an account (the number of free guest designs is limited each day). Sign up free to download it, and a new account gets ${FREE_SIGNUP_CREDITS} credit for another ${QUALITY_OPTIONS.standard.name} design.`
+  : `Yes. Every new account receives ${FREE_SIGNUP_CREDITS} free credit on signup so you can try the AI before purchasing.`;
+
 export type HomeFaqItem = {
   question: string;
   answer: string;
@@ -7,17 +14,16 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "What is Magic Room?",
     answer:
-      "Magic Room is an AI interior design tool that transforms any room from a single photo. Upload a picture of your room, pick a design style, and the AI generates a redesigned version of that room in 30–60 seconds (about 2 minutes on Ultra quality). Magic Room uses Google Gemini and OpenAI image models and never stores your photos — images are processed in-memory and deleted immediately. Pricing starts at €9.99 for 20 credits, with no subscription and commercial rights included.",
+      "Magic Room is an AI interior design tool that transforms any room from a single photo. Upload a picture of your room, pick a design style, and the AI generates a redesigned version of that room in 30–60 seconds (about 2 minutes on Ultra quality). Magic Room uses Google Gemini and OpenAI image models and does not save your photo: it is processed in memory and sent through OpenRouter to the image model. Pricing starts at €9.99 for 20 credits, with no subscription and commercial rights included.",
   },
   {
     question: "How does Magic Room work?",
     answer:
-      "Magic Room uses Google Gemini and OpenAI image models via OpenRouter to analyze your uploaded room photo and generate professional interior design variations. The AI preserves your room's original structure and layout while applying your chosen style. Each generation takes 30-60 seconds and produces a redesigned image you can compare with your original photo.",
+      "Magic Room uses Google Gemini and OpenAI image models via OpenRouter to analyze your uploaded room photo and generate professional interior design variations. The photo goes to the model with your room type and style, so the design starts from your own room, though exact layout is not guaranteed. Each generation takes 30-60 seconds (about 2 minutes on Ultra) and produces a redesigned image you can compare with your original photo.",
   },
   {
     question: "Is it free to use?",
-    answer:
-      "Yes — every new account receives 1 free credit on signup so you can try the AI before purchasing. Additional credits start at €9.99 for 20 credits (roughly €0.50 per Quick design). Credits never expire, so you can use them at your own pace with no subscription required.",
+    answer: `${FREE_ANSWER} Additional credits start at €9.99 for 20 credits (roughly €0.50 per Quick design). Credits never expire, so you can use them at your own pace with no subscription required.`,
   },
   {
     question: "What happens to my photos?",

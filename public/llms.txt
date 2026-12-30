@@ -9,7 +9,7 @@ Machine-readable pricing: https://magic-room.dev/pricing.md
 
 ## What Magic Room does
 
-A user uploads one photo of a real room, picks a design theme and a room type, and the AI returns a photorealistic redesign of that exact room in the chosen style. The original room geometry — walls, windows, floor, doorways — is preserved; only styling, finishes, and furnishings change. Outputs are used as renovation planning references, real-estate virtual staging, and interior-design client presentations.
+A user uploads one photo of a real room, picks a design theme and a room type, and the AI returns a photorealistic redesign of that exact room in the chosen style. The design starts from that photo; exact geometry is not guaranteed, so compare the result with the original. Outputs are used as renovation planning references, real-estate virtual staging, and interior-design client presentations.
 
 ## Core facts
 
@@ -21,7 +21,7 @@ A user uploads one photo of a real room, picks a design theme and a room type, a
 - Room types selectable in the generator (14): Living room, bedroom, kitchen, bathroom, dining room, office, gaming room, nursery, laundry room, basement, sunroom, home theater, mudroom, walk-in closet.
 - Privacy: images are transmitted as base64, held in memory for the duration of the request, then dropped. No storage bucket write and no database write. The image goes through OpenRouter to a Google or OpenAI model, under their terms.
 - Pricing: one-time credit packs — €9.99 / 20 credits, €19.99 / 60 credits, €29.99 / 120 credits. No subscription. Credits never expire. A Quick design costs €0.25–€0.50 depending on the pack; Pro costs twice that, Ultra three times.
-- Free trial: 1 credit on signup (one Quick design), no payment card required.
+- Free trial: One Quick design can be tried without an account (the number of free guest designs is limited each day; sign up free to download it). A new account also gets 1 credit (one more Quick design), no payment card required.
 - Commercial rights: included on every design, free credit too.
 - Rate limit: 100 generations per hour per account.
 - Stack: Next.js on Cloudflare Workers, Clerk authentication, Stripe one-time checkout, Supabase for the credit balance only.

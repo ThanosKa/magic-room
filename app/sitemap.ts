@@ -16,6 +16,7 @@ const CLAIMS_2026_11_LAST_UPDATED = new Date("2026-11-09");
 const WAIT_TIME_2026_11_LAST_UPDATED = new Date("2026-11-27");
 const COMPETITOR_FACTS_2026_12_LAST_UPDATED = new Date("2026-12-06");
 const HOME_TITLE_2026_12_LAST_UPDATED = new Date("2026-12-28");
+const GUEST_DESIGN_COPY_LAST_UPDATED = new Date("2026-12-30");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_URL;
@@ -23,13 +24,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const corePages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
-      lastModified: HOME_TITLE_2026_12_LAST_UPDATED,
+      lastModified: GUEST_DESIGN_COPY_LAST_UPDATED,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${baseUrl}/pricing`,
-      lastModified: COMPETITOR_FACTS_2026_12_LAST_UPDATED,
+      lastModified: GUEST_DESIGN_COPY_LAST_UPDATED,
       changeFrequency: "monthly",
       priority: 0.8,
     },
