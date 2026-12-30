@@ -8,6 +8,7 @@ import {
   TWITTER_HANDLE,
 } from "./config";
 import { CREDIT_PACKAGES } from "@/lib/constants";
+import { isGuestDesignOffered } from "@/lib/guest-design-config";
 
 const ENTRY_PACK = CREDIT_PACKAGES[0];
 const ENTRY_PRICE = `€${(ENTRY_PACK.priceCents / 100).toFixed(2)}`;
@@ -100,7 +101,9 @@ export function homeMetadata(): Metadata {
     title: {
       absolute: "Magic Room: AI Interior Design From One Photo",
     },
-    description: `Turn one room photo into an AI redesign in 30 s to 2 min, powered by Gemini and OpenAI. Magic Room does not save your photo. ${ENTRY_PRICE} once, 1 free credit.`,
+    description: isGuestDesignOffered()
+      ? `Free AI room design to try, no account: upload one photo and get a redesign in 30 s to 2 min. Your photo is not saved. Packs from ${ENTRY_PRICE} once.`
+      : `Turn one room photo into an AI redesign in 30 s to 2 min, powered by Gemini and OpenAI. Magic Room does not save your photo. ${ENTRY_PRICE} once, 1 free credit.`,
     path: "",
     keywords: [
       "ai interior design tools",

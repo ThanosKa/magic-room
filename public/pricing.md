@@ -2,17 +2,18 @@
 
 > Magic Room is an AI interior design tool that redesigns a room from one photo. Pricing is one-time credit packages from €9.99. There is no subscription, credits never expire, and every new account gets 1 free credit with no payment card required.
 
-Last updated: 2026-11-01
+Last updated: 2026-12-30
 Pricing page: https://magic-room.dev/pricing
 Generate page: https://magic-room.dev/generate
 
 ## Direct answer: how much does Magic Room cost?
 
-Magic Room costs €9.99 for 20 credits, €19.99 for 60 credits, or €29.99 for 120 credits — all one-time payments, not subscriptions. A Quick design uses 1 credit, so that is €0.50, €0.33 and €0.25 per Quick design. Pro designs use 2 credits and Ultra designs use 3. A free tier gives 1 Quick design with no card required.
+Magic Room costs €9.99 for 20 credits, €19.99 for 60 credits, or €29.99 for 120 credits — all one-time payments, not subscriptions. A Quick design uses 1 credit, so that is €0.50, €0.33 and €0.25 per Quick design. Pro designs use 2 credits and Ultra designs use 3. One Quick design can be tried without an account (the number of free guest designs is limited each day; sign up free to download it). A free account gives 1 more Quick design with no card required.
 
 ## Free tier
 
 - Price: €0
+- Without an account: one Quick design to try, limited each day; sign up free to download it
 - Credits: 1 credit on signup (one Quick design)
 - Payment card required: No
 - Commercial rights: Yes, the same as paid credits
@@ -63,7 +64,7 @@ Quick gives fast ideas for your room. Pro gives a bolder, magazine-style makeove
 - Billing model: one-time credit packages. No monthly or annual subscription exists — Stripe Checkout creates a one-time payment, never a recurring billing object.
 - Currency: EUR. Stripe converts at checkout for other currencies.
 - Cost per design: €0.25–€0.50 at Quick, €0.50–€1.00 at Pro, €0.75–€1.50 at Ultra, depending on pack.
-- Free trial: 1 Quick design, no payment card required.
+- Free trial: 1 Quick design without an account, then 1 more with a free account; no payment card required.
 - Generation time: 30–60 seconds at Quick and Pro, about 2 minutes at Ultra.
 - Outputs per run: one redesign.
 - Failed runs: the credits are refunded to the balance automatically.

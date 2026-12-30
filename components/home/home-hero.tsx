@@ -12,6 +12,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
+import { isGuestDesignOffered } from "@/lib/guest-design-config";
 
 const IMG = "/images/designs";
 const CYCLE_MS = 3600;
@@ -26,7 +27,9 @@ const DIAL = [
 ];
 
 const STRIP = [
-  "1 free design, no card",
+  isGuestDesignOffered()
+    ? "Try 1 design free, no account"
+    : "1 free design, no card",
   "30 s to 2 min per run",
   "from €0.25 a design",
 ];

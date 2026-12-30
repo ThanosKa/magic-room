@@ -13,6 +13,7 @@ import { LINK_CLASS } from "@/components/seo/comparison-layout";
 import { useHydratedUser } from "@/hooks/use-hydrated-user";
 import { CREDIT_PACKAGES as PACKS, QUALITY_OPTIONS } from "@/lib/constants";
 import { cn, formatCredits } from "@/lib/utils";
+import { isGuestDesignOffered } from "@/lib/guest-design-config";
 import type { IPricingComparisonRow } from "@/lib/seo/competitor-data";
 
 type Pack = (typeof PACKS)[number];
@@ -140,7 +141,9 @@ const FAQS = [
   },
   {
     q: "Is there a free version of Magic Room?",
-    a: "Yes. Every new account gets 1 free credit on signup with no payment card required. That credit produces one full Quick design: a redesigned version of your room.",
+    a: isGuestDesignOffered()
+      ? "Yes. You can try one Quick design on your own room photo without an account (the number of free guest designs is limited each day); sign up free to download it. Every new account also gets 1 free credit with no payment card required, for one more Quick design."
+      : "Yes. Every new account gets 1 free credit on signup with no payment card required. That credit produces one full Quick design: a redesigned version of your room.",
   },
   {
     q: "Is there a subscription?",
@@ -226,6 +229,8 @@ export function PricingContent({
             credit. A Quick design uses 1 credit, Pro 2 and Ultra 3. Credits
             never expire, and every new account gets 1 free design with no card
             required.
+            {isGuestDesignOffered() &&
+              " You can also try one Quick design before signing up."}
           </p>
         </div>
 
