@@ -5,7 +5,7 @@
 - Metadata `lib/seo/metadata.ts`; JSON-LD `lib/seo/schema.ts`; internal link blocks `lib/seo/internal-links.ts`.
 - Blog posts `lib/seo/blog-data.ts`; design pages `lib/seo/design-data.ts` and `lib/seo/priority-pages.ts`; competitor pages `lib/seo/competitor-data.ts`.
 - AI fact files `public/llms.txt`, `public/llms-full.txt`, `public/pricing.md`.
-- Audience and voice `.agents/product-marketing-context.md`. Its product facts are out of date (old credit counts, Gemini only): take audience and wording from it, facts from the code.
+- Audience and voice `.agents/product-marketing-context.md`. Take audience and wording from it, facts from the code.
 
 ## Product facts
 
